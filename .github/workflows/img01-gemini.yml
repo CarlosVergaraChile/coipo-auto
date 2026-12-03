@@ -21,7 +21,7 @@ jobs:
           import os,json,urllib.request,urllib.error
           prompt="""IMG-01: Investiga demanda efectiva de resonancia magnética Santa Cruz, Colchagua, Cardenal Caro y O'Higgins 2019-2026. Identifica fuentes oficiales DEIS REM REMASEP Fonasa MLE, enlaces directos a archivos, códigos, diccionarios, cobertura y metodología reproducible. Distingue residencia y prestación, adquisición de imágenes y teleinformes. No inventes cifras ni enlaces. Indica explícitamente si no puedes navegar o verificar fuentes. Entrega plan concreto de extracción Python y hallazgos verificables, en español. No incluyas datos personales."""
           payload={"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"maxOutputTokens":3000}}
-          req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",data=json.dumps(payload).encode(),headers={"x-goog-api-key":os.environ["GEMINI_KEY"],"Content-Type":"application/json"})
+          req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",data=json.dumps(payload).encode(),headers={"x-goog-api-key":os.environ["GEMINI_KEY"],"Content-Type":"application/json"})
           try:
               with urllib.request.urlopen(req,timeout=100) as r: result=json.load(r)
           except urllib.error.HTTPError as e:
