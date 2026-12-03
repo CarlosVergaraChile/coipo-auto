@@ -23,7 +23,9 @@ jobs:
           try:
               with urllib.request.urlopen(req,timeout=25) as r: data=json.load(r)
           except urllib.error.HTTPError as e:
-              raise SystemExit("Anthropic HTTP "+str(e.code))
+              detail=json.loads(e.read()).get("error",{})
+              msg=str(detail.get("message","")).replace(key,"[REDACTED]")
+              raise SystemExit("Anthropic HTTP "+str(e.code)+" "+str(detail.get("type",""))+" "+msg[:400])
           print("Authentication OK")
           for model in data.get("data",[]): print(model["id"])
           PY
