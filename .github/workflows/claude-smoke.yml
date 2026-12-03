@@ -1,0 +1,29 @@
+name: Claude API smoke test
+on:
+  push:
+    paths:
+      - '.github/workflows/claude-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate credentials and list models
+        env:
+          ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.ANTHROPIC_APY_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          key=os.environ.get("ANTHROPIC_KEY")
+          if not key: raise SystemExit("Missing secret")
+          req=urllib.request.Request("https://api.anthropic.com/v1/models",headers={"x-api-key":key,"anthropic-version":"2023-06-01"})
+          try:
+              with urllib.request.urlopen(req,timeout=25) as r: data=json.load(r)
+          except urllib.error.HTTPError as e:
+              raise SystemExit("Anthropic HTTP "+str(e.code))
+          print("Authentication OK")
+          for model in data.get("data",[]): print(model["id"])
+          PY
