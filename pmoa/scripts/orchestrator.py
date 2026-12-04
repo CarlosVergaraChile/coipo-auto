@@ -15,19 +15,19 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import fcntl
 from graphlib import TopologicalSorter
-import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import sys
 import tempfile
 import zlib
 
 if __package__:
-    from . import approvals
+    from . import approvals, auditor
 else:
     import approvals
+    import auditor
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -196,30 +196,8 @@ def order_tasks(tasks):
     return [by_id[task_id] for task_id in TopologicalSorter(graph).static_order()]
 
 
-def verify_evidence(root, criteria, commit):
-    evidence = []
-    for index, criterion in enumerate(criteria):
-        relative = PurePosixPath(criterion["path"])
-        path = root.joinpath(*relative.parts)
-        # Reject symlinks in the full path, including evidence directory parents.
-        if path.resolve() != path.absolute() or not path.is_file():
-            return []
-        with path.open("rb") as file:
-            content = file.read(1_048_577)
-        if len(content) > 1_048_576 or not content.strip():
-            return []
-        if "contains" in criterion and criterion["contains"].encode() not in content:
-            return []
-        evidence.append({
-            "criterion": index,
-            "path": criterion["path"],
-            "sha256": hashlib.sha256(content).hexdigest(),
-            "commit": commit,
-        })
-    return evidence
-
-
-def process_tasks(state, save, evidence_root, commit, run_id):
+def process_tasks(state, save, evidence_root, commit, run_id, *,
+                  audit_requested=False, audit_enabled=False, audit_key=None):
     if state["last_run_id"] == run_id:
         return
     tasks = order_tasks(state["tasks"])
@@ -229,6 +207,14 @@ def process_tasks(state, save, evidence_root, commit, run_id):
         task["status"] = status
         task["timestamps"]["updated_at"] = now()
         save(state)
+
+    def reserve_llm():
+        if state.get("audit_llm_run_id"):
+            return False
+        # Persist the reservation before the potentially billable request.
+        state["audit_llm_run_id"] = run_id
+        save(state)
+        return True
 
     for task in tasks:
         status = task["status"]
@@ -249,10 +235,10 @@ def process_tasks(state, save, evidence_root, commit, run_id):
         transition(task, "locked")
         transition(task, "running")
         transition(task, "auditing")
-        try:
-            evidence = verify_evidence(evidence_root, task["acceptance_criteria"], commit)
-        except OSError:
-            evidence = []
+        evidence, task["audit"] = auditor.audit_task(
+            evidence_root, task["acceptance_criteria"], commit, run_id,
+            requested=audit_requested, enabled=audit_enabled, key=audit_key, reserve=reserve_llm,
+        )
         if evidence:
             task["evidence"] = evidence
             if task.get("requires_approval"):
@@ -298,6 +284,9 @@ class IssueStore:
         for task in state["tasks"]:
             lines.append(f"- `{task['id']}` · **{task['status']}** · "
                          f"attempts {task['attempt_count']}/{MAX_ATTEMPTS}")
+            if receipt := task.get("audit"):
+                lines.append(f"  - P3 audit: {receipt['verdict']} ({receipt['reason']})"
+                             f" · cross-check: {receipt['cross_check']}")
             for decision in task.get("approvals", []):
                 lines.append(f"  - {decision['decision']} by `{decision['actor']}`"
                              f" · attempt {decision['attempt']} · {decision['at']}")
@@ -350,7 +339,13 @@ def run(root, store, project, issue, commit, run_id, use_gemini=False, decision=
                         store.save(state)
             save_local(path, state)
             return
-        process_tasks(state, save, evidence_root, commit, run_id)
+        audit_requested = any(label["name"] == auditor.AUDIT_LABEL for label in issue.get("labels", []))
+        audit_enabled = os.environ.get("PMOA_AUDIT_LLM_ENABLED") == "true"
+        process_tasks(
+            state, save, evidence_root, commit, run_id,
+            audit_requested=audit_requested, audit_enabled=audit_enabled,
+            audit_key=os.environ.get("GEMINI_KEY") if audit_requested and audit_enabled else None,
+        )
         save_local(path, state)
 
 
