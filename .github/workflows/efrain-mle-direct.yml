@@ -1,0 +1,36 @@
+name: Efrain MLE direct evidence
+on:
+  push:
+    branches: [efrain/mle-direct]
+    paths: ['.github/workflows/efrain-mle-direct.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download official dataset
+        run: |
+          mkdir -p evidence
+          curl --fail --location --retry 1 --max-time 480 'https://www.fonasa.cl/assets/datos-abiertos/Regimen_de_Prestaciones/MLE%202024.zip' -o mle.zip 2>evidence/download.log
+          sha256sum mle.zip > evidence/sha256.txt
+      - name: Inspect schema without publishing patient records
+        run: |
+          python - <<'PY'
+          import zipfile,json
+          with zipfile.ZipFile('mle.zip') as z:
+              names=[n for n in z.namelist() if n.lower().endswith('.csv')]
+              assert len(names)==1, names
+              with z.open(names[0]) as f:
+                  header=f.readline(65536).decode('latin-1').strip()
+              with open('evidence/schema.json','w') as out:
+                  json.dump({'member':names[0],'header':header,'uncompressed_bytes':z.getinfo(names[0]).file_size},out,ensure_ascii=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mle-evidence
+          path: evidence/
+          retention-days: 7
