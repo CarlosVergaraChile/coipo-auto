@@ -1,282 +1,100 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>PMO Cockpit</title>
-  <style>
-    :root {
-      font-family: system-ui, sans-serif;
-      color: #162f35;
-      background: #f3f6f2;
-      --muted: #4a6063;
-      --line: #d4dfd8;
-      --accent: #00614e;
-      --dark: #0d322f;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    a { color: var(--accent); }
-    button, input, textarea, .button { font: inherit; }
-    button, .button {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 48px; padding: .68rem 1rem; border: 1px solid var(--line);
-      border-radius: 8px; background: #fff; color: var(--dark); font-weight: 680;
-      cursor: pointer; text-align: center; text-decoration: none;
-    }
-    button:hover, .button:hover { border-color: var(--accent); }
-    :focus-visible { outline: 3px solid #007b65; outline-offset: 3px; }
-    .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .primary:hover { background: #004c3e; }
-    [aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
-    .hero { background: var(--dark); color: #effbf4; padding: 2rem 1rem; }
-    .wrap, main { max-width: 72rem; margin-inline: auto; }
-    .hero a { color: #aee7cb; font-size: .9rem; }
-    h1, h2 { letter-spacing: -.035em; }
-    h1 { margin: .35rem 0; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1; }
-    h2 { margin: 0 0 .8rem; font-size: 1.45rem; }
-    p { line-height: 1.55; }
-    main { display: grid; gap: 1rem; padding: 1rem; }
-    .stack { display: grid; gap: 1rem; align-content: start; min-width: 0; }
-    section { min-width: 0; padding: 1rem; background: white; border: 1px solid var(--line); border-radius: 12px; }
-    form { display: grid; gap: .65rem; }
-    label { display: block; font-weight: 650; }
-    :is(input, textarea) {
-      width: 100%; padding: .75rem; border: 1px solid #96aba5;
-      border-radius: 8px; color: inherit; background: #fbfdfb;
-    }
-    textarea { resize: vertical; }
-    .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .35rem; }
-    .actions > * { flex: 1 1 max-content; }
-    .muted, .status { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
-    .status { margin: .35rem 0 0; }
-    .status:empty { display: none; }
-    .rules { margin-top: .9rem; padding: .8rem; border-radius: 8px; background: #edf4ef;
-      white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.55; font-size: .92rem; }
-    .queue { list-style: none; margin: .9rem 0 0; padding: 0; }
-    .queue li { border-top: 1px solid var(--line); padding: .8rem 0; overflow-wrap: anywhere; }
-    .queue p { margin: .25rem 0; }
-    .approved { color: #00563d; background: #e7f8ee; }
-    .rejected { color: #842b22; background: #fff0ed; }
-    @media (min-width: 52rem) {
-      .hero { padding: 2.75rem 1.5rem; }
-      main { padding: 1.5rem; grid-template-columns: 1.35fr 1fr; align-items: start; }
-      section { padding: 1.4rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PMO Cockpit</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#18342f;background:#f2f6f2;--green:#075c49;--line:#d5e0da}
+*{box-sizing:border-box}body{margin:0}header{padding:2rem 1rem;background:#103b35;color:#f2fff7}header,main{padding-inline:max(1rem,calc((100vw - 1100px)/2))}header a{color:#a9e9cb}h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.05;margin:.4rem 0}h2{line-height:1.2}main{display:grid;gap:1rem;padding-block:1rem}.cols{display:grid;gap:1rem}section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;min-width:0}label{font-weight:700}textarea,input{width:100%;padding:.8rem;border:1px solid #94aaa1;border-radius:9px;font:inherit;color:inherit;background:#fcfefc}textarea{resize:vertical}button,.button{display:inline-flex;justify-content:center;align-items:center;min-height:50px;padding:.7rem 1rem;border:1px solid #b7c8bf;border-radius:9px;background:#fff;color:#173c34;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}button:hover,.button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #16856b;outline-offset:2px}.primary{background:var(--green);color:white;border-color:var(--green)}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}.actions>*{flex:1 1 180px}.muted,.status{color:#4d6560;font-size:.92rem}.status:empty{display:none}.rules{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border-radius:9px;background:#eef4ef;font-size:.92rem}.queue{padding:0;list-style:none}.queue li{border-top:1px solid var(--line);padding:.8rem 0}.queue p{margin:.3rem 0}.yes{color:#075c3c;background:#e5f5eb}.no{color:#8a2e24;background:#fff0ed}@media(min-width:850px){.cols{grid-template-columns:1.2fr .8fr}main{grid-template-columns:1.35fr 1fr;align-items:start}main>.cols{grid-column:1}main>section{grid-column:2;grid-row:1}}
+</style>
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <a href="https://github.com/CarlosVergaraChile/coipo-auto">CarlosVergaraChile / coipo-auto</a>
-      <h1>PMO Cockpit</h1>
-    </div>
-  </header>
-  <main>
-    <div class="stack">
-      <section aria-labelledby="request-heading">
-        <h2 id="request-heading">Nuevo encargo</h2>
-        <form id="request-form">
-          <label for="request">Encargo en lenguaje natural</label>
-          <textarea id="request" rows="5" maxlength="500" required placeholder="Valida el auditor P3 con la suite de pruebas y registra el resultado."></textarea>
-          <label for="criterion">Texto literal esperado en la evidencia</label>
-          <input id="criterion" maxlength="160" value="Resultado: aprobado" required>
-          <p class="muted">La tarea solicitará aprobación humana. La evidencia se guardará como <code>resultado.txt</code>.</p>
-          <div class="actions">
-            <button class="primary" type="submit" id="copy-order">Copiar orden para Codex</button>
-            <a class="button" id="new-issue" target="_blank" rel="noopener noreferrer" aria-disabled="true">Abrir Issue en GitHub</a>
-          </div>
-          <p id="request-status" class="status" role="status"></p>
-        </form>
-      </section>
-      <section aria-labelledby="approval-heading">
-        <h2 id="approval-heading">Bandeja de aprobación móvil</h2>
-        <p class="muted">Registra la decisión en este navegador. Abre el Issue y aplica la etiqueta en GitHub para que PMOA la procese.</p>
-        <form id="queue-form">
-          <label for="issue-number">Número de Issue</label>
-          <input id="issue-number" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" required placeholder="31">
-          <button type="submit">Añadir Issue a la bandeja</button>
-        </form>
-        <p id="queue-status" class="status" role="status"></p>
-        <ul class="queue" id="queue"></ul>
-      </section>
-    </div>
-    <section aria-labelledby="rules-heading">
-      <h2 id="rules-heading">Regla fija para IAs</h2>
-      <div class="actions">
-        <button type="button" id="copy-rules">Copiar regla</button>
-        <a class="button" href="rules.txt">Abrir texto plano</a>
-      </div>
-      <p id="rules-status" class="status" role="status"></p>
-      <pre class="rules" id="rules"></pre>
-    </section>
-  </main>
-  <script>
-    "use strict";
-
-    const repo = "https://github.com/CarlosVergaraChile/coipo-auto";
-    const storageKey = "pmo-cockpit.approvals.v1";
-    const includeIssueNumber = /^[1-9][0-9]{0,14}$/;
-    const decisions = ["pmoa:approved", "pmoa:rejected"];
-    const byId = (id) => document.getElementById(id);
-    const request = byId("request");
-    const criterion = byId("criterion");
-    const issueLink = byId("new-issue");
-    const requestStatus = byId("request-status");
-    const queue = byId("queue");
-    const queueStatus = byId("queue-status");
-    const rules = "Reglas operativas de PMOA v1.1\n\n1. Encargos. Recibe el encargo en lenguaje natural. Define el objetivo, el alcance y los criterios de aceptación verificables antes de ejecutar. Usa un Issue de CarlosVergaraChile/coipo-auto y un bloque pmoa con tareas explícitas. Incluye depends_on cuando haya dependencias y requires_approval: true cuando se requiera el cierre humano.\n\n2. Ramas y producción. Parte de main actualizado y trabaja en una rama dedicada. Protege main: integra cambios mediante un Pull Request revisado y autorizado. Cualquier despliegue en producción o gasto requiere autorización explícita. El despliegue de Hostinger sigue su workflow manual con confirmación, respaldo, verificación HTTP y rollback.\n\n3. Evidencia. Guarda la evidencia verificable y sin secretos en pmoa/evidence/issue-\u003cN>/, donde N es el número real del Issue. Usa rutas relativas a ese directorio en acceptance_criteria. Registra la ruta, el commit y el SHA-256 de los bytes exactos en la evidencia de cierre.\n\n4. Auditoría P3. Usa por defecto la verificación determinista de todos los criterios con auditor.py y conserva su veredicto. El flujo estándar no consume LLM. La comprobación cruzada opcional con Gemini requiere autorización explícita, pmoa:audit-llm, PMOA_AUDIT_LLM_ENABLED=true y GEMINI_KEY. Su límite es una llamada por Issue y el criterio determinista decide el resultado.\n\n5. Cierre humano. Espera needs_approval y revisa el veredicto y el SHA-256 en el Issue. Una persona autorizada aplica pmoa:approved o pmoa:rejected en GitHub. El router registra al responsable y la decisión. Comprueba done después de aprobar. Si se rechaza, conserva la evidencia del resultado y respeta el máximo de tres intentos.\n";
-
-    function makeIssue() {
-      const task = request.value.trim();
-      const expected = criterion.value.trim();
-      if (!task || !expected) return null;
-
-      const title = Array.from(task.replace(/\s+/g, " ")).slice(0, 100).join("");
-      const plan = [{
-        id: "encargo",
-        title,
-        depends_on: [],
-        assigned_agent: "codex",
-        requires_approval: true,
-        acceptance_criteria: [{ path: "resultado.txt", contains: expected }],
-      }];
-      const block = ["```pmoa", JSON.stringify(plan, null, 2), "```"].join("\n");
-      return { title, body: block + "\n\n## Encargo\n\n" + task };
-    }
-
-    function updateActions() {
-      const issue = makeIssue();
-      const url = issue && new URL(repo + "/issues/new");
-      if (url) {
-        url.search = new URLSearchParams({ title: issue.title, body: issue.body });
-        issueLink.href = url.href;
-      } else {
-        issueLink.removeAttribute("href");
-      }
-      issueLink.setAttribute("aria-disabled", String(!issue));
-      byId("copy-order").disabled = !issue;
-    }
-
-    async function copyText(text, status, message) {
-      try {
-        await navigator.clipboard.writeText(text);
-        status.textContent = message;
-      } catch {
-        const field = document.createElement("textarea");
-        field.value = text;
-        field.readOnly = true;
-        field.setAttribute("aria-label", "Texto para copiar");
-        status.replaceChildren(field);
-        field.focus();
-        field.select();
-        if (document.execCommand("copy")) status.textContent = message;
-        else status.prepend("Selecciona y copia el texto. ");
-      }
-    }
-
-    function readQueue() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-        if (!Array.isArray(saved)) return [];
-        return saved.filter((item) => item && typeof item.number === "string" &&
-          includeIssueNumber.test(item.number) && (item.label === null || decisions.includes(item.label)));
-      } catch {
-        queueStatus.textContent = "El almacenamiento local no está disponible.";
-        return [];
-      }
-    }
-
-    const entries = readQueue();
-
-    function writeQueue() {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(entries));
-        return true;
-      } catch {
-        queueStatus.textContent = "La bandeja se conserva solo mientras esta página esté abierta.";
-        return false;
-      }
-    }
-
-    function renderQueue() {
-      queue.replaceChildren();
-      if (!entries.length) {
-        const empty = document.createElement("li");
-        empty.className = "muted";
-        empty.textContent = "Todavía no hay Issues en esta bandeja.";
-        queue.append(empty);
-      }
-      for (const entry of entries) {
-        const row = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = repo + "/issues/" + entry.number;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Abrir #" + entry.number + " en GitHub";
-        const state = document.createElement("p");
-        state.className = "muted";
-        state.textContent = entry.label ? "Decisión local: " + entry.label : "Pendiente de decisión local";
-        const actions = document.createElement("div");
-        actions.className = "actions";
-        for (const label of decisions) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = label === decisions[0] ? "approved" : "rejected";
-          button.textContent = label;
-          button.setAttribute("aria-pressed", String(entry.label === label));
-          button.addEventListener("click", () => {
-            entry.label = label;
-            const stored = writeQueue();
-            for (const choice of actions.children) {
-              choice.setAttribute("aria-pressed", String(choice.textContent === label));
-            }
-            state.textContent = "Decisión local: " + label;
-            const message = stored ? "Decisión guardada en este navegador." : "Decisión guardada solo en esta página.";
-            void copyText(label, queueStatus, message + " Etiqueta copiada. Aplícala en GitHub.");
-          });
-          actions.append(button);
-        }
-        row.append(link, state, actions);
-        queue.append(row);
-      }
-    }
-
-    byId("request-form").addEventListener("input", updateActions);
-    byId("request-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const issue = makeIssue();
-      if (!issue) return;
-      const order = [
-        "Trabaja en CarlosVergaraChile/coipo-auto. Sigue AGENTS.md y usa una rama dedicada desde main.",
-        "Vincula el encargo al número real del Issue antes de publicar la evidencia.",
-        "Guarda resultado.txt en pmoa/evidence/issue-<N>/ y documenta las comprobaciones reales.",
-        "Verifica los criterios con P3, informa el SHA-256 y deja el cierre para aprobación humana.",
-        "",
-        issue.body,
-      ].join("\n");
-      void copyText(order, requestStatus, "Orden copiada para Codex.");
-    });
-    byId("queue-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const number = byId("issue-number").value.trim();
-      if (!includeIssueNumber.test(number)) return;
-      if (entries.some((entry) => entry.number === number)) {
-        queueStatus.textContent = "El Issue #" + number + " ya está en la bandeja.";
-        return;
-      }
-      entries.unshift({ number, label: null });
-      if (writeQueue()) queueStatus.textContent = "Issue #" + number + " añadido a la bandeja.";
-      event.currentTarget.reset();
-      renderQueue();
-    });
-    byId("rules").textContent = rules;
-    byId("copy-rules").addEventListener("click", () => {
-      void copyText(rules, byId("rules-status"), "Regla copiada.");
-    });
-    renderQueue();
-    updateActions();
-  </script>
+<header><a href="https://github.com/CarlosVergaraChile/coipo-auto">CarlosVergaraChile / coipo-auto</a><h1>PMO Cockpit</h1><div>Encargos claros, evidencia verificable, cierre humano.</div></header>
+<main>
+<div class="cols">
+<section>
+<h2>Nuevo encargo</h2>
+<label for="request">Describe el encargo en lenguaje natural</label>
+<textarea id="request" rows="5" maxlength="2000" placeholder="Ej.: Valida el flujo de auditoría P3 y deja evidencia de la suite." required></textarea>
+<label for="criterion">Criterio verificable (texto literal)</label>
+<input id="criterion" maxlength="300" value="Resultado: aprobado">
+<p class="muted">La orden y el Issue incluirán un bloque pmoa. Ajusta el criterio para que corresponda al resultado real.</p>
+<div class="actions"><button class="primary" id="copy-order" type="button">Copiar orden para Codex</button><a class="button" id="issue-link" target="_blank" rel="noopener noreferrer" aria-disabled="true">Abrir Issue en GitHub</a></div>
+<p class="status" id="request-status" role="status"></p>
+</section>
+<section>
+<h2>Bandeja móvil de aprobación</h2>
+<p class="muted">Las decisiones se guardan en este navegador y se copian como etiquetas. Para que PMOA las procese, aplícalas también en la Issue de GitHub.</p>
+<label for="issue-number">Número de Issue</label>
+<input id="issue-number" inputmode="numeric" pattern="[1-9][0-9]{0,14}" placeholder="31">
+<div class="actions"><button id="add-issue" type="button">Añadir a la bandeja</button></div>
+<p class="status" id="queue-status" role="status"></p><ul class="queue" id="queue"></ul>
+</section>
+</div>
+<section>
+<h2>Regla fija para IAs</h2>
+<p class="muted">Aplica estas reglas a Gemini, ChatGPT, Claude, DeepSeek y cualquier agente que trabaje en este repositorio.</p>
+<pre class="rules" id="rules">Cargando reglas operativas…</pre>
+<div class="actions"><button id="copy-rules" type="button">Copiar regla en 1 clic</button><a class="button" href="rules.txt">Abrir texto plano</a></div>
+<p class="status" id="rules-status" role="status"></p>
+</section>
+</main>
+<script>
+"use strict";
+const repo="https://github.com/CarlosVergaraChile/coipo-auto";
+const key="pmo-cockpit.approvals.v1";
+const validNumber=/^[1-9][0-9]{0,14}$/;
+const labels=["pmoa:approved","pmoa:rejected"];
+const $=id=>document.getElementById(id);
+const request=$("request"), criterion=$("criterion"), link=$("issue-link");
+let ruleText="";
+function makeIssue(){
+ const task=request.value.trim(), check=criterion.value.trim();
+ if(!task||!check)return null;
+ const title=Array.from(task.replace(/\s+/g," ")).slice(0,100).join("");
+ const plan=[{id:"encargo",title,depends_on:[],assigned_agent:"codex",requires_approval:true,acceptance_criteria:[{path:"resultado.txt",contains:check}]}];
+ const body="\u0060\u0060\u0060pmoa\n"+JSON.stringify(plan,null,2)+"\n\u0060\u0060\u0060\n\n## Encargo\n\n"+task;
+ return {title,body};
+}
+function refresh(){
+ const issue=makeIssue();
+ if(issue){const url=new URL(repo+"/issues/new");url.search=new URLSearchParams({title:issue.title,body:issue.body});link.href=url.href}
+ else link.removeAttribute("href");
+ link.setAttribute("aria-disabled",String(!issue));
+}
+async function copy(text,status,message){
+ try{await navigator.clipboard.writeText(text);status.textContent=message}
+ catch{status.textContent="No se pudo copiar automáticamente. Selecciona el texto visible y cópialo."}
+}
+request.addEventListener("input",refresh);
+$("criterion").addEventListener("input",refresh);
+$("copy-order").addEventListener("click",()=>{
+ const issue=makeIssue();if(!issue)return;
+ const order="Trabaja en CarlosVergaraChile/coipo-auto. Sigue AGENTS.md. Usa una rama dedicada desde main y entrega un Pull Request.\nGuarda la evidencia real en pmoa/evidence/issue-<N>/, calcula SHA-256 y verifica los criterios con auditoría P3 determinista. No uses LLM para auditar por defecto. Deja el cierre a una persona con pmoa:approved o pmoa:rejected.\n\n"+issue.body;
+ void copy(order,$("request-status"),"Orden copiada para Codex.");
+});
+let items=[];
+try{const stored=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(stored))items=stored.filter(x=>x&&validNumber.test(x.number)&&[null,...labels].includes(x.label))}
+catch{$("queue-status").textContent="El almacenamiento local no está disponible."}
+function save(){try{localStorage.setItem(key,JSON.stringify(items));return true}catch{return false}}
+function render(){
+ const list=$("queue");list.replaceChildren();
+ if(!items.length){const li=document.createElement("li");li.className="muted";li.textContent="La bandeja está vacía.";list.append(li)}
+ for(const item of items){
+  const li=document.createElement("li"),a=document.createElement("a"),state=document.createElement("p"),actions=document.createElement("div");
+  a.href=repo+"/issues/"+item.number;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir Issue #"+item.number;
+  state.className="muted";state.textContent=item.label?"Decisión local: "+item.label:"Pendiente de decisión";
+  actions.className="actions";
+  for(const label of labels){const button=document.createElement("button");button.type="button";button.textContent=label;button.className=label===labels[0]?"yes":"no";button.setAttribute("aria-pressed",String(item.label===label));button.addEventListener("click",()=>{item.label=label;save();render();void copy(label,$("queue-status"),"Etiqueta copiada. Aplícala en GitHub para registrar la decisión.")});actions.append(button)}
+  li.append(a,state,actions);list.append(li)
+ }
+}
+$("add-issue").addEventListener("click",()=>{const number=$("issue-number").value.trim();if(!validNumber.test(number)){$("queue-status").textContent="Escribe un número de Issue válido.";return}if(items.some(x=>x.number===number)){$("queue-status").textContent="Ese Issue ya está en la bandeja.";return}items.unshift({number,label:null});save();$("issue-number").value="";$("queue-status").textContent="Issue añadido a la bandeja local.";render()});
+$("copy-rules").addEventListener("click",()=>{if(ruleText)void copy(ruleText,$("rules-status"),"Regla operativa copiada.")});
+fetch("rules.txt").then(r=>{if(!r.ok)throw Error("No se pudo leer rules.txt");return r.text()}).then(text=>{ruleText=text;$("rules").textContent=text}).catch(()=>{$("rules").textContent="Consulta el archivo rules.txt del repositorio."});
+render();refresh();
+</script>
 </body>
 </html>
