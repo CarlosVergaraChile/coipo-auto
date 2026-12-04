@@ -28,13 +28,13 @@ jobs:
           def post(url,body,headers):
               req=urllib.request.Request(url,json.dumps(body).encode(),headers={"Content-Type":"application/json",**headers})
               with urllib.request.urlopen(req,timeout=150) as r: return json.load(r)
-          prompt=os.environ["TASK"]+" Usa búsqueda web si disponible. Solo datos 2026, fuentes y enlaces verificables, no inventes. Declara ausencias. Español. No datos personales."
+          prompt=os.environ["TASK"]+" No tienes búsqueda web habilitada. No afirmes haber verificado fuentes ni inventes cifras o enlaces. Entrega únicamente un plan de extracción y criterios de auditoría para datos 2026. Español. No datos personales."
           try:
-              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"tools":[{"google_search":{}}],"generationConfig":{"maxOutputTokens":2500}},{"x-goog-api-key":os.environ["KEY"]})
+              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"maxOutputTokens":1200}},{"x-goog-api-key":os.environ["KEY"]})
           except urllib.error.HTTPError as e:
               detail=e.read().decode(errors='replace').replace(os.environ['KEY'],'[REDACTED]')
               print('Gemini HTTP',e.code,detail[:3500]); raise SystemExit(1)
           c=data["candidates"][0]
-          body="Investigación Gemini — pendiente de auditoría.\n\n"+"\n".join(p.get("text","") for p in c.get("content",{}).get("parts",[]))+"\n\nGrounding metadata:\n"+json.dumps(c.get("groundingMetadata",{}),ensure_ascii=False)[:18000]
+          body="Plan metodológico Gemini sin navegación — no constituye evidencia empírica.\n\n"+"\n".join(p.get("text","") for p in c.get("content",{}).get("parts",[]))+"\n\nGrounding metadata:\n"+json.dumps(c.get("groundingMetadata",{}),ensure_ascii=False)[:18000]
           post("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/"+os.environ["ISSUE"]+"/comments",{"body":body},{"Authorization":"Bearer "+os.environ["GH_TOKEN"],"User-Agent":"coipo-research"})
           PY
