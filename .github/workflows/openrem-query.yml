@@ -31,7 +31,8 @@ jobs:
                 if not r.ok: raise RuntimeError(f"{path}: HTTP {r.status}")
                 return r.json()
               est=post("/establecimientos_filtrados",{"filtros":{"servicio_salud":"SS_15"}})
-              out["establishments"]=est.get("establecimientos",[])[:250]
+              out["establishment_count"]=len(est.get("establecimientos",[]))
+              out["hospitals"]=[{k:e.get(k) for k in ("codigo","nombre","comuna")} for e in est.get("establecimientos",[]) if "HOSPITAL" in e.get("tipo","")]
               structure=post("/obtener_estructura_jerarquica",{"series":["A","BS"],"anos":[2026]})
               def walk(x,path=()):
                 if isinstance(x,dict):
@@ -40,7 +41,12 @@ jobs:
                   for i,v in enumerate(x): yield from walk(v,path+(str(i),))
                 elif "resonancia" in str(x).lower(): yield {"path":path,"value":x}
               out["matches"]=list(walk(structure))
-              out["structure_preview"]=json.dumps(structure,ensure_ascii=False)[:10000]
+              out["match_context"]=[]
+              for m in out["matches"][:30]:
+                node=structure
+                for k in m["path"][:-1]: node=node[int(k)] if isinstance(node,list) else node[k]
+                out["match_context"].append({"path":m["path"],"parent":str(node)[:800]})
+              out["structure_preview"]=json.dumps(structure,ensure_ascii=False)[:5000]
               b.close()
           except Exception as e: out["error"]=str(e)
           body="OpenREM consulta regional 2026: establecimientos y diccionario, no cantidades de producción.\n\n"+json.dumps(out,ensure_ascii=False)[:55000]
