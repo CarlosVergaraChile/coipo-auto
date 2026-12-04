@@ -1,0 +1,45 @@
+name: OpenREM targeted extraction
+on:
+  push:
+    paths: ['.github/workflows/openrem-extract.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: pip install playwright
+      - run: python -m playwright install chromium
+      - run: |
+          python - <<'PY'
+          import os,json,urllib.request,re
+          from playwright.sync_api import sync_playwright
+          base="https://openrem.lapapista.cl"
+          report={}
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page(accept_downloads=True)
+              calls=[]
+              page.on("response",lambda r: calls.append({"url":r.url,"status":r.status}) if r.request.resource_type in ("xhr","fetch") else None)
+              page.goto(base+"/descargas_masivas",wait_until="domcontentloaded",timeout=60000)
+              page.wait_for_timeout(5000)
+              page.locator("#filtroServicioSalud").select_option("SS_15",force=True)
+              page.wait_for_timeout(3000)
+              report["controls"]=page.locator("input,button,select").evaluate_all("(els)=>els.map(e=>({tag:e.tagName,id:e.id,type:e.type,value:e.value,text:e.innerText,visible:!!e.getClientRects().length})).filter(e=>e.visible||e.id)")
+              report["text"]=page.locator("body").inner_text()[:12000]
+              report["calls"]=calls
+              for name in ["descargas_masivas","api","exportaciones_diferidas"]:
+                  r=page.request.get(base+"/static/js/"+name+".js")
+                  s=r.text()
+                  report[name]=[line.strip()[:500] for line in s.splitlines() if re.search(r'fetch\(|/api/|exportar|hojas_disponibles|secciones_disponibles',line,re.I)][:100]
+              b.close()
+          body="OpenREM fase 2: filtro O Higgins aplicado; inspección de parámetros de exportación. No constituye descarga de producción.\n\n"+json.dumps(report,ensure_ascii=False)[:55000]
+          req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/9/comments",json.dumps({"body":body}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json","User-Agent":"coipo-openrem"})
+          with urllib.request.urlopen(req) as r: print("Evidence comment",json.load(r)["id"])
+          PY
