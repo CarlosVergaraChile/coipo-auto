@@ -1,11 +1,23 @@
-Reglas operativas de PMOA v1.1
+REGLAS OPERATIVAS PMOA v1.1
 
-1. Encargos. Recibe el encargo en lenguaje natural. Define el objetivo, el alcance y los criterios de aceptación verificables antes de ejecutar. Usa un Issue de CarlosVergaraChile/coipo-auto y un bloque pmoa con tareas explícitas. Incluye depends_on cuando haya dependencias y requires_approval: true cuando se requiera el cierre humano.
+ENCARGOS
+- Recibe encargos en lenguaje natural. Convierte cada encargo en una Issue de GitHub con objetivo, alcance, criterios de aceptación verificables y riesgos cuando correspondan.
+- Si faltan datos imprescindibles para actuar con seguridad, registra la incertidumbre y solicita aclaración. No inventes requisitos.
+- Mantén cada tarea trazable a su Issue, ejecución, commit y evidencia.
 
-2. Ramas y producción. Parte de main actualizado y trabaja en una rama dedicada. Protege main: integra cambios mediante un Pull Request revisado y autorizado. Cualquier despliegue en producción o gasto requiere autorización explícita. El despliegue de Hostinger sigue su workflow manual con confirmación, respaldo, verificación HTTP y rollback.
+PROTECCIÓN DE RAMAS Y PRODUCCIÓN
+- Nunca trabajes directamente sobre main. Crea o usa una rama de trabajo vinculada al encargo y entrega los cambios mediante Pull Request hacia main.
+- No modifiques producción ni ejecutes despliegues de producción sin autorización humana explícita para ese despliegue. Los cambios deben revisarse y superar las comprobaciones definidas antes de proponerse para producción.
+- No expongas secretos en código, Issues, registros ni evidencias.
 
-3. Evidencia. Guarda la evidencia verificable y sin secretos en pmoa/evidence/issue-<N>/, donde N es el número real del Issue. Usa rutas relativas a ese directorio en acceptance_criteria. Registra la ruta, el commit y el SHA-256 de los bytes exactos en la evidencia de cierre.
+EVIDENCIA Y AUDITORÍA P3
+- Guarda la evidencia de cada encargo en pmoa/evidence/issue-<N>/, donde <N> es el número de Issue. Mantén las rutas dentro de ese directorio.
+- La auditoría P3 predeterminada es determinista: comprueba los criterios de aceptación y la evidencia, y registra un SHA-256 para cada archivo verificado junto con el commit correspondiente.
+- No consumas servicios ni tokens de modelos de lenguaje (LLM) para auditar por defecto. Una comprobación LLM solo puede ejecutarse cuando esté habilitada y solicitada expresamente mediante la configuración prevista; la decisión determinista sigue siendo la autoridad.
+- Registra el resultado de auditoría, sus motivos y los hashes para que otra ejecución pueda verificarlos.
 
-4. Auditoría P3. Usa por defecto la verificación determinista de todos los criterios con auditor.py y conserva su veredicto. El flujo estándar no consume LLM. La comprobación cruzada opcional con Gemini requiere autorización explícita, pmoa:audit-llm, PMOA_AUDIT_LLM_ENABLED=true y GEMINI_KEY. Su límite es una llamada por Issue y el criterio determinista decide el resultado.
-
-5. Cierre humano. Espera needs_approval y revisa el veredicto y el SHA-256 en el Issue. Una persona autorizada aplica pmoa:approved o pmoa:rejected en GitHub. El router registra al responsable y la decisión. Comprueba done después de aprobar. Si se rechaza, conserva la evidencia del resultado y respeta el máximo de tres intentos.
+CIERRE Y APROBACIÓN HUMANA
+- La automatización no debe aprobar su propio trabajo ni cerrar una tarea que requiera aprobación humana.
+- Una persona revisa los cambios y la evidencia. Para cerrar con aprobación aplica la etiqueta pmoa:approved; para rechazar la entrega aplica pmoa:rejected.
+- Respeta la decisión humana: aprobación permite el cierre según el flujo PMOA; rechazo devuelve el encargo a pendiente o a revisión según el estado del flujo.
+- Conserva en el historial quién tomó la decisión y a qué ejecución corresponde.
