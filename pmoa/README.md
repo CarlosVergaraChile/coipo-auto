@@ -1,0 +1,23 @@
+# PMOA v1.1
+
+`python3 pmoa/scripts/cockpit.py` genera `pmoa/state/cockpit_summary.json` a partir de `pmoa/state/tasks.json`. El router también publica este resumen como artefacto por ejecución, con el estado del Issue procesado. El contador de correcciones excluye el intento inicial. El máximo total es de tres intentos.
+
+Para solicitar aprobación, agrega `"requires_approval": true` a la especificación de la tarea en el bloque `pmoa` del Issue. Tras verificar la evidencia, el router deja una sola solicitud pendiente por Issue. Una persona con permiso de escritura, mantenimiento o administración puede aplicar `pmoa:approved` o `pmoa:rejected`. El comentario registra su usuario, la decisión y el intento. Si hay otro ciclo, vuelve a aplicar la etiqueta cuando aparezca la nueva solicitud. La aprobación cierra la tarea con la evidencia verificada. El rechazo la devuelve a pendiente para el próximo ciclo o la escala si consumió los tres intentos.
+
+## Workflow manual de Hostinger
+
+Selecciona una ruta administrada y activa `confirm_production` para autorizar el despliegue. El job usa el entorno `hostinger-production`. La configuración pertenece a ese entorno.
+
+| Ajuste | Valor esperado |
+|---|---|
+| `HOSTINGER_SOURCE_SHA` | SHA completo del commit de `CarlosVergaraChile/cartera-staging`. |
+| `HOSTINGER_HOST`, `HOSTINGER_PORT`, `HOSTINGER_USER` | Destino SSH. |
+| `HOSTINGER_FINGERPRINT` | Huella SHA256 de la clave ed25519 de Hostinger, obtenida por un canal de confianza. |
+| `HOSTINGER_WEBROOT`, `HOSTINGER_BACKUP_ROOT` | Rutas absolutas en el mismo sistema de archivos. El respaldo debe quedar fuera del directorio público y tener permisos 700. |
+| `HOSTINGER_ORIGIN` | Origen público HTTPS, sin ruta. |
+| Secreto `HOSTINGER_SSH_KEY` | Clave privada del usuario de despliegue. |
+| Secreto `HOSTINGER_SOURCE_TOKEN` | Token de lectura cuando el repositorio fuente exige credenciales adicionales. |
+
+El servidor debe disponer de Bash, GNU coreutils, tar, curl, diff y flock. El despliegue conserva los archivos existentes ajenos al paquete y verifica HTTP 200 y el SHA256 del contenido de las páginas de control. Para `finanzas/` verifica Novis y Equifax. Un fallo de verificación activa la restauración en el servidor. Si la ruta era nueva, el respaldo registra su ausencia y el rollback restablece ese estado.
+
+El artefacto del workflow contiene `pmoa/state/hostinger_deploy_evidence.json`. Si se pierde la confirmación del servidor, el resultado queda bloqueado con fase `remote_result_unconfirmed`, para distinguirlo de un rollback confirmado. El respaldo permanece en el servidor bajo el identificador de respaldo registrado.

@@ -1,0 +1,43 @@
+name: PMOA router
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Issue number to process
+        required: true
+        type: number
+
+concurrency:
+  group: pmoa-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  route:
+    # The job lock also serializes manual dispatches against Issue events.
+    concurrency:
+      group: pmoa-issue-${{ github.event.issue.number || inputs.issue_number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Route issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 pmoa/scripts/orchestrator.py
+      - name: Build cockpit summary
+        run: python3 pmoa/scripts/cockpit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pmoa-cockpit
+          path: pmoa/state/cockpit_summary.json
+          if-no-files-found: error
