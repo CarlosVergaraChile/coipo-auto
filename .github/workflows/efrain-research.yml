@@ -1,0 +1,38 @@
+name: Efrain research agents
+on:
+  push:
+    paths: ['.github/workflows/efrain-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [{"issue":9,"prompt":"Demanda RM 2026 Santa Cruz Colchagua Cardenal Caro: busca fuentes oficiales y archivos descargables, producción efectiva, códigos y cortes."},{"issue":10,"prompt":"Competencia RM Santa Cruz y alrededores diciembre 2026: equipos físicos, precios, convenios, horarios y disponibilidad; distingue publicidad de evidencia."},{"issue":11,"prompt":"Compras públicas RM 2026 Hospital Santa Cruz y red O Higgins: identifica IDs, cantidades, precios, adjudicación y ejecución."},{"issue":12,"prompt":"Alternativas de adquisición RM 1.5T Chile 2026: arriendo, pago por examen, leasing, instalación, mantenimiento, permisos y garantías."}]
+    env:
+      KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_JEY }}
+      GH_TOKEN: ${{ github.token }}
+      TASK: ${{ matrix.task.prompt }}
+      ISSUE: ${{ matrix.task.issue }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          def post(url,body,headers):
+              req=urllib.request.Request(url,json.dumps(body).encode(),headers={"Content-Type":"application/json",**headers})
+              with urllib.request.urlopen(req,timeout=150) as r: return json.load(r)
+          prompt=os.environ["TASK"]+" Usa búsqueda web si disponible. Solo datos 2026, fuentes y enlaces verificables, no inventes. Declara ausencias. Español. No datos personales."
+          try:
+              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"tools":[{"google_search":{}}],"generationConfig":{"maxOutputTokens":2500}},{"x-goog-api-key":os.environ["KEY"]})
+          except urllib.error.HTTPError as e:
+              print("Gemini HTTP",e.code); raise SystemExit(1)
+          c=data["candidates"][0]
+          body="Investigación Gemini — pendiente de auditoría.\n\n"+"\n".join(p.get("text","") for p in c.get("content",{}).get("parts",[]))+"\n\nGrounding metadata:\n"+json.dumps(c.get("groundingMetadata",{}),ensure_ascii=False)[:18000]
+          post("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/"+os.environ["ISSUE"]+"/comments",{"body":body},{"Authorization":"Bearer "+os.environ["GH_TOKEN"],"User-Agent":"coipo-research"})
+          PY
