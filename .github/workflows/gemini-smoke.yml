@@ -20,14 +20,11 @@ jobs:
           key = os.environ.get("GEMINI_KEY")
           if not key:
               raise SystemExit("Secret missing")
-          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models", headers={"x-goog-api-key":key})
+          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent", data=json.dumps({"contents":[{"parts":[{"text":"Reply OK"}]}],"generationConfig":{"maxOutputTokens":8}}).encode(), headers={"x-goog-api-key":key,"Content-Type":"application/json"})
           try:
               with urllib.request.urlopen(req, timeout=25) as r:
                   data=json.load(r)
-                  print("Authentication OK; model count:",len(data.get("models",[])))
-                  for m in data.get("models",[]):
-                      if "generateContent" in m.get("supportedGenerationMethods",[]):
-                          print(m["name"])
+                  print("HTTP",r.status,"usage",data.get("usageMetadata")); assert data.get("candidates")
           except urllib.error.HTTPError as e:
               raise SystemExit("API HTTP status: "+str(e.code))
           PY
