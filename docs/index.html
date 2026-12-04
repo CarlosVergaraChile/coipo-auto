@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PMO Cockpit</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#18342f;background:#f2f6f2;--green:#075c49;--line:#d5e0da}
+*{box-sizing:border-box}body{margin:0}header{padding:2rem 1rem;background:#103b35;color:#f2fff7}header,main{padding-inline:max(1rem,calc((100vw - 1080px)/2))}header a{color:#a9e9cb}h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.05;margin:.4rem 0}h2{line-height:1.2}main{display:grid;gap:1rem;padding-block:1rem}.columns{display:grid;gap:1rem}section{background:white;border:1px solid var(--line);border-radius:14px;padding:1rem;min-width:0}label{font-weight:700}textarea,input{display:block;width:100%;padding:.8rem;border:1px solid #94aaa1;border-radius:9px;font:inherit;color:inherit;background:#fcfefc}textarea{resize:vertical}button,.button{display:inline-flex;justify-content:center;align-items:center;min-height:50px;padding:.7rem 1rem;border:1px solid #b7c8bf;border-radius:9px;background:#fff;color:#173c34;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #16856b;outline-offset:2px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}.actions>*{flex:1 1 180px}.muted,.status{color:#4d6560;font-size:.92rem}.status:empty{display:none}.rules{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border-radius:9px;background:#eef4ef;font-size:.92rem}.queue{padding:0;list-style:none}.queue li{border-top:1px solid var(--line);padding:.8rem 0}.queue p{margin:.3rem 0}.yes{color:#075c3c;background:#e5f5eb}.no{color:#8a2e24;background:#fff0ed}@media(min-width:850px){.columns{grid-template-columns:1.2fr .8fr}main{grid-template-columns:1.35fr 1fr;align-items:start}main>.columns{grid-column:1}main>section{grid-column:2;grid-row:1}}
+</style>
+</head>
+<body>
+<header><a href="https://github.com/CarlosVergaraChile/coipo-auto">CarlosVergaraChile / coipo-auto</a><h1>PMO Cockpit</h1><div>Encargos claros, evidencia verificable, cierre humano.</div></header>
+<main>
+<div class="columns">
+<section>
+<h2>Nuevo encargo</h2>
+<label for="request">Describe el encargo en lenguaje natural</label>
+<textarea id="request" rows="5" maxlength="2000" placeholder="Ej.: Valida el flujo de auditoría P3 y registra la evidencia." required></textarea>
+<label for="criterion">Criterio verificable (texto literal)</label>
+<input id="criterion" maxlength="300" value="Resultado: aprobado">
+<p class="muted">El Issue incluirá un bloque pmoa y requerirá aprobación humana.</p>
+<div class="actions"><button class="primary" id="copy-order" type="button">Copiar orden para Codex</button><a class="button" id="issue-link" target="_blank" rel="noopener noreferrer" aria-disabled="true">Abrir Issue en GitHub</a></div>
+<p class="status" id="request-status" role="status"></p>
+</section>
+<section>
+<h2>Bandeja móvil de aprobación</h2>
+<p class="muted">La decisión local se guarda en este navegador y se copia como etiqueta. Aplícala también en GitHub para que PMOA la procese.</p>
+<label for="issue-number">Número de Issue</label><input id="issue-number" inputmode="numeric" pattern="[1-9][0-9]{0,14}" placeholder="31">
+<div class="actions"><button id="add-issue" type="button">Añadir a la bandeja</button></div>
+<p class="status" id="queue-status" role="status"></p><ul class="queue" id="queue"></ul>
+</section>
+</div>
+<section>
+<h2>Regla fija para IAs</h2>
+<p class="muted">Para Gemini, ChatGPT, Claude, DeepSeek y cualquier agente que trabaje en este repositorio.</p>
+<pre class="rules" id="rules">Cargando reglas…</pre>
+<div class="actions"><button id="copy-rules" type="button">Copiar regla en 1 clic</button><a class="button" href="rules.txt">Abrir texto plano</a></div>
+<p class="status" id="rules-status" role="status"></p>
+</section>
+</main>
+<script>
+"use strict";
+const repo="https://github.com/CarlosVergaraChile/coipo-auto", storageKey="pmo-cockpit.approvals.v1";
+const validNumber=/^[1-9][0-9]{0,14}$/, labels=["pmoa:approved","pmoa:rejected"], $=id=>document.getElementById(id);
+let rulesText="";
+function issueData(){
+ const task=$("request").value.trim(), criterion=$("criterion").value.trim();
+ if(!task||!criterion)return null;
+ const title=Array.from(task.replace(/\s+/g," ")).slice(0,100).join("");
+ const plan=[{id:"encargo",title,depends_on:[],assigned_agent:"codex",requires_approval:true,acceptance_criteria:[{path:"resultado.txt",contains:criterion}]}];
+ const body="\u0060\u0060\u0060pmoa\n"+JSON.stringify(plan,null,2)+"\n\u0060\u0060\u0060\n\n## Encargo\n\n"+task;
+ return {title,body};
+}
+function updateLink(){const data=issueData(),a=$("issue-link");if(data){const u=new URL(repo+"/issues/new");u.search=new URLSearchParams({title:data.title,body:data.body});a.href=u.href}else a.removeAttribute("href");a.setAttribute("aria-disabled",String(!data))}
+async function copyText(text,status,message){try{await navigator.clipboard.writeText(text);status.textContent=message}catch{status.textContent="No se pudo copiar automáticamente. Selecciona y copia el texto visible."}}
+$("request").addEventListener("input",updateLink);$("criterion").addEventListener("input",updateLink);
+$("copy-order").addEventListener("click",()=>{const d=issueData();if(!d)return;const order="Trabaja en CarlosVergaraChile/coipo-auto y sigue AGENTS.md. Parte de main en una rama dedicada y abre un Pull Request. Guarda evidencia en pmoa/evidence/issue-<N>/ y registra SHA-256. Ejecuta auditoría P3 determinista, sin consumo LLM por defecto. Deja el cierre a una persona mediante pmoa:approved o pmoa:rejected.\n\n"+d.body;void copyText(order,$("request-status"),"Orden copiada para Codex.")});
+let entries=[];try{const v=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(v))entries=v.filter(x=>x&&validNumber.test(x.number)&&[null,...labels].includes(x.label))}catch{$("queue-status").textContent="El almacenamiento local no está disponible."}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(entries));return true}catch{return false}}
+function render(){const list=$("queue");list.replaceChildren();if(!entries.length){const li=document.createElement("li");li.className="muted";li.textContent="La bandeja está vacía.";list.append(li)}
+ for(const item of entries){const li=document.createElement("li"),a=document.createElement("a"),state=document.createElement("p"),actions=document.createElement("div");a.href=repo+"/issues/"+item.number;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir Issue #"+item.number;state.className="muted";state.textContent=item.label?"Decisión local: "+item.label:"Pendiente de decisión";actions.className="actions";
+ for(const label of labels){const b=document.createElement("button");b.type="button";b.textContent=label;b.className=label===labels[0]?"yes":"no";b.setAttribute("aria-pressed",String(item.label===label));b.addEventListener("click",()=>{item.label=label;save();render();void copyText(label,$("queue-status"),"Etiqueta copiada. Aplícala en GitHub.")});actions.append(b)}li.append(a,state,actions);list.append(li)}}
+$("add-issue").addEventListener("click",()=>{const n=$("issue-number").value.trim();if(!validNumber.test(n)){$("queue-status").textContent="Escribe un número de Issue válido.";return}if(entries.some(x=>x.number===n)){$("queue-status").textContent="Ese Issue ya está en la bandeja.";return}entries.unshift({number:n,label:null});save();$("issue-number").value="";$("queue-status").textContent="Issue añadido a la bandeja local.";render()});
+$("copy-rules").addEventListener("click",()=>{if(rulesText)void copyText(rulesText,$("rules-status"),"Regla operativa copiada.")});
+fetch("rules.txt").then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{rulesText=t;$("rules").textContent=t}).catch(()=>{$("rules").textContent="Consulta docs/rules.txt en el repositorio."});
+render();updateLink();
+</script>
+</body>
+</html>
