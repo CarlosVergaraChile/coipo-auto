@@ -193,6 +193,17 @@
               "format": "date-time"
             }
           }
+        },
+        "requires_approval": {
+          "type": "boolean",
+          "default": false
+        },
+        "approvals": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/approval"
+          }
         }
       },
       "allOf": [
@@ -200,7 +211,10 @@
           "if": {
             "properties": {
               "status": {
-                "const": "done"
+                "enum": [
+                  "done",
+                  "needs_approval"
+                ]
               }
             }
           },
@@ -239,6 +253,47 @@
           }
         }
       ]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "actor",
+        "actor_id",
+        "attempt",
+        "run_id",
+        "at"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"
+        },
+        "actor_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   }
 }

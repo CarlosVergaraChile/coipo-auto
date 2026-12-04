@@ -23,6 +23,11 @@ import re
 import sys
 import tempfile
 import zlib
+
+if __package__:
+    from . import approvals
+else:
+    import approvals
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -144,6 +149,8 @@ def plan_tasks(issue, project, use_gemini=False):
                        for dep in dependencies)
                 or len(set(dependencies)) != len(dependencies)):
             raise ValueError(f"Invalid dependencies for task {task_id}")
+        if type(spec.get("requires_approval", False)) is not bool:
+            raise ValueError(f"Invalid requires_approval for task {task_id}")
         criteria = spec.get("acceptance_criteria")
         if not isinstance(criteria, list) or not 1 <= len(criteria) <= 5:
             raise ValueError(f"Expected 1 to 5 criteria for task {task_id}")
@@ -167,6 +174,8 @@ def plan_tasks(issue, project, use_gemini=False):
             "depends_on": dependencies,
             "assigned_agent": spec["assigned_agent"],
             "status": "pending",
+            "requires_approval": spec.get("requires_approval", False),
+            "approvals": [],
             "attempt_count": 0,
             "attempt_run_ids": [],
             "acceptance_criteria": criteria,
@@ -233,6 +242,8 @@ def process_tasks(state, save, evidence_root, commit, run_id):
         if task["attempt_count"] >= MAX_ATTEMPTS:
             transition(task, "escalated")
             continue
+        if task.get("requires_approval") and any(t["status"] == "needs_approval" for t in tasks):
+            continue
         task["attempt_count"] += 1
         task["attempt_run_ids"].append(run_id)
         transition(task, "locked")
@@ -244,8 +255,11 @@ def process_tasks(state, save, evidence_root, commit, run_id):
             evidence = []
         if evidence:
             task["evidence"] = evidence
-            transition(task, "done")
-            completed.add(task["id"])
+            if task.get("requires_approval"):
+                transition(task, "needs_approval")
+            else:
+                transition(task, "done")
+                completed.add(task["id"])
         else:
             transition(task, "escalated" if task["attempt_count"] >= MAX_ATTEMPTS else "pending")
     state["last_run_id"] = run_id
@@ -284,7 +298,12 @@ class IssueStore:
         for task in state["tasks"]:
             lines.append(f"- `{task['id']}` · **{task['status']}** · "
                          f"attempts {task['attempt_count']}/{MAX_ATTEMPTS}")
-            if task["status"] == "done":
+            for decision in task.get("approvals", []):
+                lines.append(f"  - {decision['decision']} by `{decision['actor']}`"
+                             f" · attempt {decision['attempt']} · {decision['at']}")
+            if task["status"] == "needs_approval":
+                lines.append("  - Apply `pmoa:approved` or `pmoa:rejected` to decide.")
+            if task["evidence"]:
                 for item in task["evidence"]:
                     lines.append(f"  - `{item['path']}` · SHA-256 `{item['sha256']}`"
                                  f" · commit `{item['commit']}`")
@@ -302,10 +321,12 @@ class IssueStore:
             request_json(url, self.headers, "PATCH", {"body": body})
 
 
-def run(root, store, project, issue, commit, run_id, use_gemini=False):
+def run(root, store, project, issue, commit, run_id, use_gemini=False, decision=None):
     path = root / "pmoa/state/tasks.json"
     with exclusive_lock(path):
         state = store.load()
+        if state is None and decision is not None:
+            return
         if state is None:
             state = {"tasks": plan_tasks(issue, project, use_gemini), "last_run_id": None}
             store.save(state)
@@ -315,7 +336,22 @@ def run(root, store, project, issue, commit, run_id, use_gemini=False):
             store.save(current)
             save_local(path, current)
 
+        if decision is not None:
+            label, actor = decision
+            if actor.get("type") == "User" and re.fullmatch(
+                r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", actor.get("login", "")
+            ):
+                url = f"{store.repo_url}/collaborators/{actor['login']}/permission"
+                shared = request_json(url, store.headers)
+                if shared.get("user", {}).get("id") == actor.get("id"):
+                    if approvals.apply_label(
+                        state, label, actor, shared["permission"], run_id, now(), issue.get("updated_at")
+                    ):
+                        store.save(state)
+            save_local(path, state)
+            return
         process_tasks(state, save, evidence_root, commit, run_id)
+        save_local(path, state)
 
 
 def main():
@@ -339,9 +375,13 @@ def main():
         store = IssueStore(repository, issue["number"], token)
     if args.gemini and os.environ.get("GITHUB_ACTIONS") == "true":
         raise ValueError("Gemini is disabled in GitHub Actions for this workflow")
+    label = event.get("label", {}).get("name")
+    decision = (label, event.get("sender", {})) if (
+        event.get("action") == "labeled" and label in approvals.LABELS
+    ) else None
     try:
         run(Path.cwd(), store, f"{repository}#{issue['number']}", issue,
-            os.environ["GITHUB_SHA"], os.environ["GITHUB_RUN_ID"], args.gemini)
+            os.environ["GITHUB_SHA"], os.environ["GITHUB_RUN_ID"], args.gemini, decision)
     except LockBusy:
         print("PMOA already holds the local state lock")
 

@@ -1,0 +1,85 @@
+name: PMOA Hostinger deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_route:
+        description: Managed Hostinger route
+        required: true
+        type: choice
+        options:
+          - noviseye/
+          - idiem/
+          - healtheye-preview/
+          - salmon/
+          - finanzas/
+          - cartera/
+      confirm_production:
+        description: Confirm deployment to production
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pmoa-hostinger
+  cancel-in-progress: false
+
+env:
+  TARGET_ROUTE: ${{ inputs.target_route }}
+  CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 pmoa/scripts/hostinger_deploy.py --gate
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pmoa-hostinger-blocked
+          path: pmoa/state/hostinger_deploy_evidence.json
+          if-no-files-found: error
+  deploy:
+    needs: gate
+    environment: hostinger-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOSTINGER_SOURCE_SHA: ${{ vars.HOSTINGER_SOURCE_SHA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 pmoa/scripts/hostinger_deploy.py --initialize
+      - name: Require pinned source revision
+        run: '[[ "$HOSTINGER_SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVergaraChile/cartera-staging
+          ref: ${{ vars.HOSTINGER_SOURCE_SHA }}
+          token: ${{ secrets.HOSTINGER_SOURCE_TOKEN || github.token }}
+          path: hostinger-source
+          persist-credentials: false
+      - name: Deploy and verify
+        env:
+          HOSTINGER_HOST: ${{ vars.HOSTINGER_HOST }}
+          HOSTINGER_PORT: ${{ vars.HOSTINGER_PORT }}
+          HOSTINGER_USER: ${{ vars.HOSTINGER_USER }}
+          HOSTINGER_WEBROOT: ${{ vars.HOSTINGER_WEBROOT }}
+          HOSTINGER_BACKUP_ROOT: ${{ vars.HOSTINGER_BACKUP_ROOT }}
+          HOSTINGER_ORIGIN: ${{ vars.HOSTINGER_ORIGIN }}
+          HOSTINGER_FINGERPRINT: ${{ vars.HOSTINGER_FINGERPRINT }}
+          HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: python3 pmoa/scripts/hostinger_deploy.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmoa-hostinger-result
+          path: pmoa/state/hostinger_deploy_evidence.json
+          if-no-files-found: error
