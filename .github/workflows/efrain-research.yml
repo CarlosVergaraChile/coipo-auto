@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     strategy:
-      fail-fast: true
+      fail-fast: false
       max-parallel: 1
       matrix:
         task: [{"issue":9,"prompt":"Demanda RM 2026 Santa Cruz Colchagua Cardenal Caro: busca fuentes oficiales y archivos descargables, producción efectiva, códigos y cortes."},{"issue":10,"prompt":"Competencia RM Santa Cruz y alrededores diciembre 2026: equipos físicos, precios, convenios, horarios y disponibilidad; distingue publicidad de evidencia."},{"issue":11,"prompt":"Compras públicas RM 2026 Hospital Santa Cruz y red O Higgins: identifica IDs, cantidades, precios, adjudicación y ejecución."},{"issue":12,"prompt":"Alternativas de adquisición RM 1.5T Chile 2026: arriendo, pago por examen, leasing, instalación, mantenimiento, permisos y garantías."}]
@@ -28,13 +28,15 @@ jobs:
           def post(url,body,headers):
               req=urllib.request.Request(url,json.dumps(body).encode(),headers={"Content-Type":"application/json",**headers})
               with urllib.request.urlopen(req,timeout=150) as r: return json.load(r)
-          prompt="Contexto obligatorio: Chile, comuna Santa Cruz, provincia Colchagua, Región de O Higgins. RM significa exclusivamente resonancia magnética médica, nunca Región Metropolitana. Fecha actual 3 diciembre 2026. No Bolivia. "+os.environ["TASK"]+" No tienes búsqueda web habilitada. No afirmes haber verificado fuentes ni inventes cifras o enlaces. Entrega una especificación concreta de extracción de datos sanitarios de resonancia magnética 2026, campos, filtros y controles; no presupuesto general ni planes genéricos. Si no puedes identificar un dato, declara pendiente. Español. No datos personales."
+          prompt="Contexto obligatorio: Chile, comuna Santa Cruz, provincia Colchagua, Región de O Higgins. RM significa exclusivamente resonancia magnética médica, nunca Región Metropolitana. Fecha actual 3 diciembre 2026. No Bolivia. "+os.environ["TASK"]+" Usa búsqueda web para obtener evidencia original y cifras observadas, con URL, fecha, unidad, cobertura y limitaciones. Prioriza volúmenes de demanda. No inventes datos. Si no hay evidencia verificable, declara fallo, no entregues planes como resultados. Si no puedes identificar un dato, declara pendiente. Español. No datos personales."
           try:
-              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"maxOutputTokens":1200}},{"x-goog-api-key":os.environ["KEY"]})
+              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"tools":[{"google_search":{}}],"generationConfig":{"maxOutputTokens":3000}},{"x-goog-api-key":os.environ["KEY"]})
           except urllib.error.HTTPError as e:
               detail=e.read().decode(errors='replace').replace(os.environ['KEY'],'[REDACTED]')
               print('Gemini HTTP',e.code,detail[:3500]); raise SystemExit(1)
           c=data["candidates"][0]
-          body="Plan metodológico Gemini sin navegación — no constituye evidencia empírica.\n\n"+"\n".join(p.get("text","") for p in c.get("content",{}).get("parts",[]))+"\n\nGrounding metadata:\n"+json.dumps(c.get("groundingMetadata",{}),ensure_ascii=False)[:18000]
+          if not c.get('groundingMetadata',{}).get('groundingChunks'):
+              raise SystemExit('FAIL: no grounded sources; no empirical result')
+          body="Resultado Gemini pendiente de auditoría independiente.\n\n"+"\n".join(p.get("text","") for p in c.get("content",{}).get("parts",[]))+"\n\nGrounding metadata:\n"+json.dumps(c.get("groundingMetadata",{}),ensure_ascii=False)[:18000]
           post("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/"+os.environ["ISSUE"]+"/comments",{"body":body},{"Authorization":"Bearer "+os.environ["GH_TOKEN"],"User-Agent":"coipo-research"})
           PY
