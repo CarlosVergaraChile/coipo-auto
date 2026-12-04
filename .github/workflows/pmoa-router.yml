@@ -33,7 +33,11 @@ jobs:
       - name: Route issue
         env:
           GH_TOKEN: ${{ github.token }}
+          PMOA_AUDIT_LLM_ENABLED: ${{ vars.PMOA_AUDIT_LLM_ENABLED }}
+          GEMINI_KEY: ${{ vars.PMOA_AUDIT_LLM_ENABLED == 'true' && secrets.GEMINI_KEY || '' }}
         run: python3 pmoa/scripts/orchestrator.py
+      - name: Verify independent P3 audit receipts
+        run: python3 pmoa/scripts/auditor.py
       - name: Build cockpit summary
         run: python3 pmoa/scripts/cockpit.py
       - uses: actions/upload-artifact@v4

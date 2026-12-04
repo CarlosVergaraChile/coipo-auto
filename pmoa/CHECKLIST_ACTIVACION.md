@@ -16,7 +16,7 @@
 | Variable | `HOSTINGER_ORIGIN` | Origen HTTPS público sin ruta. |
 | Variable | `HOSTINGER_SOURCE_SHA` | SHA completo, de 40 caracteres, de la versión revisada de `cartera-staging`. |
 
-GitHub suministra el token del router mediante `github.token`. La configuración estándar usa el planificador determinista. `GEMINI_KEY` solo es necesario si se autoriza el planificador LLM en un entorno que lo ejecute. Para habilitarlo dentro de Actions se requiere un cambio revisado que retire el bloqueo actual del CLI, inyecte el secreto en el paso del router y habilite `--gemini`. Mantén ese secreto fuera del workflow estándar.
+GitHub suministra el token del router mediante `github.token`. La planificación y la auditoría deterministas funcionan sin secretos adicionales. Para habilitar la comprobación cruzada P3, crea la etiqueta `pmoa:audit-llm`, configura el secreto de repositorio `GEMINI_KEY` y establece la variable de repositorio `PMOA_AUDIT_LLM_ENABLED=true`. Aplica esa etiqueta solo a Issues cuyas evidencias se puedan enviar a Gemini. La opción de planificación `--gemini` sigue deshabilitada en Actions.
 
 ## Primera prueba real del router tras el merge
 

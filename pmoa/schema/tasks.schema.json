@@ -25,6 +25,10 @@
           "type": "null"
         }
       ]
+    },
+    "audit_llm_run_id": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
     }
   },
   "$defs": {
@@ -204,6 +208,9 @@
           "items": {
             "$ref": "#/$defs/approval"
           }
+        },
+        "audit": {
+          "$ref": "#/$defs/audit"
         }
       },
       "allOf": [
@@ -292,6 +299,51 @@
         "at": {
           "type": "string",
           "format": "date-time"
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "verdict",
+        "reason",
+        "cross_check"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "verdict": {
+          "enum": [
+            "passed",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "criteria_met",
+            "no_criteria",
+            "invalid_path",
+            "missing_or_unsafe_evidence",
+            "unreadable_evidence",
+            "empty_or_oversized_evidence",
+            "criterion_unmet"
+          ]
+        },
+        "cross_check": {
+          "enum": [
+            "not_requested",
+            "deterministic_rejection",
+            "disabled_or_missing_key",
+            "input_limit",
+            "budget_exhausted",
+            "unavailable",
+            "agrees",
+            "disagrees"
+          ]
         }
       }
     }

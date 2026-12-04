@@ -4,6 +4,12 @@
 
 Para solicitar aprobación, agrega `"requires_approval": true` a la especificación de la tarea en el bloque `pmoa` del Issue. Tras verificar la evidencia, el router deja una sola solicitud pendiente por Issue. Una persona con permiso de escritura, mantenimiento o administración puede aplicar `pmoa:approved` o `pmoa:rejected`. El comentario registra su usuario, la decisión y el intento. Si hay otro ciclo, vuelve a aplicar la etiqueta cuando aparezca la nueva solicitud. La aprobación cierra la tarea con la evidencia verificada. El rechazo la devuelve a pendiente para el próximo ciclo o la escala si consumió los tres intentos.
 
+## Auditoría independiente P3
+
+El auditor comprueba que los archivos de evidencia sean seguros, legibles y no vacíos, verifica cada criterio literal y calcula el SHA256 del contenido. El router registra el veredicto y la razón antes de completar la tarea o solicitar aprobación. Un paso separado vuelve a verificar los comprobantes deterministas de la ejecución antes de publicar el artefacto del panel.
+
+La comprobación cruzada con Gemini es opcional. Requiere la etiqueta `pmoa:audit-llm`, la variable de repositorio `PMOA_AUDIT_LLM_ENABLED=true` y el secreto `GEMINI_KEY`. El modelo fijo recibe solo muestras acotadas de la evidencia y los criterios literales, sin el cuerpo del Issue. El router reserva como máximo una llamada por Issue antes de contactar al proveedor, con una entrada de hasta 4096 bytes, hasta 64 tokens de salida y sin reintento. Configura también una cuota apropiada en el proyecto de Gemini antes de habilitar esta opción a nivel de repositorio. El veredicto determinista prevalece ante falta de presupuesto, errores o desacuerdo del modelo. La comprobación cruzada puede generar consumo en el proyecto de Gemini.
+
 ## Workflow manual de Hostinger
 
 Selecciona una ruta administrada y activa `confirm_production` para autorizar el despliegue. El job usa el entorno `hostinger-production`. La configuración pertenece a ese entorno.
