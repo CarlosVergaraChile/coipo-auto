@@ -1,0 +1,37 @@
+name: OpenREM 2026 discovery
+on:
+  push:
+    paths: ['.github/workflows/openrem-discovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          from playwright.sync_api import sync_playwright
+          urls=set()
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page()
+              page.on("response",lambda r: urls.add(r.url.split("?")[0]) if r.request.resource_type in ("xhr","fetch","script") else None)
+              page.goto("https://openrem.lapapista.cl/descargas_masivas",wait_until="domcontentloaded",timeout=60000)
+              page.wait_for_timeout(12000)
+              controls=page.locator("select").evaluate_all("(els)=>els.map(e=>({id:e.id,options:Array.from(e.options).slice(0,100).map(o=>({v:o.value,t:o.text}))}))")
+              report={"title":page.title(),"controls":controls,"resources":sorted(urls),"text":page.locator("body").inner_text()[:5000]}
+              browser.close()
+          body="OpenREM 2026: inspección programática de interfaz, NO descarga de producción.\n\n"+json.dumps(report,ensure_ascii=False)[:40000]
+          req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/9/comments",json.dumps({"body":body}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json","User-Agent":"coipo-openrem"})
+          with urllib.request.urlopen(req) as r: print("Evidence comment",json.load(r)["id"])
+          PY
