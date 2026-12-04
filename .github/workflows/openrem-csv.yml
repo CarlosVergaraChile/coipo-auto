@@ -32,7 +32,8 @@ jobs:
               page.locator("#filtroServicioSalud").select_option("SS_15",force=True)
               page.wait_for_timeout(3000)
               for v in ["A","BS","2026"]:
-                page.locator('input[type=checkbox][value="'+v+'"]').check(force=True)
+                page.locator('input[type=checkbox][value="'+v+'"]').evaluate("(e)=>{e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}")
+                assert page.locator('input[type=checkbox][value="'+v+'"]').is_checked(), v
               page.get_by_role("button",name="Siguiente",exact=True).click(timeout=10000)
               page.wait_for_timeout(6000)
               report["text"]=page.locator("body").inner_text()[:18000]
@@ -58,4 +59,5 @@ jobs:
           body="OpenREM piloto CSV 2026: resultado verificable; sin campo download no hay descarga.\n\n"+json.dumps(report,ensure_ascii=False)[:55000]
           req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/9/comments",json.dumps({"body":body}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json","User-Agent":"coipo-openrem"})
           with urllib.request.urlopen(req) as r: print("Evidence",json.load(r)["id"])
+          if "download" not in report: raise SystemExit("CSV not downloaded; see issue 9 evidence")
           PY
