@@ -1,0 +1,33 @@
+name: OpenREM API contract
+on:
+  push:
+    paths: ['.github/workflows/openrem-api.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,json,os,re
+          base="https://openrem.lapapista.cl"
+          out={}
+          for name in ["descargas_masivas","exportador_modal","filtros_establecimientos"]:
+              with urllib.request.urlopen(base+"/static/js/"+name+".js",timeout=30) as r: s=r.read().decode()
+              lines=s.splitlines()
+              idx=set()
+              for i,l in enumerate(lines):
+                  if re.search(r"obtener_estructura_jerarquica|exportar_unificado|contar_exportacion|obtener_segmentacion_real|filtros_establecimientos_opciones|JSON.stringify",l):
+                      idx.update(range(max(0,i-22),min(len(lines),i+28)))
+              out[name]="\n".join(str(i+1)+": "+lines[i] for i in sorted(idx))[:16000]
+          body="OpenREM API: contratos extraídos del JavaScript público, no datos de producción.\n\n"+json.dumps(out,ensure_ascii=False)[:55000]
+          req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/9/comments",json.dumps({"body":body}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json","User-Agent":"coipo-openrem"})
+          with urllib.request.urlopen(req) as r: print(json.load(r)["id"])
+          PY
