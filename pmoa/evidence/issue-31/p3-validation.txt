@@ -1,0 +1,20 @@
+Validación del auditor determinista de PMOA P3
+
+Revisión validada: 75bc80232892d9ec3a6eaad382243fddf2bcd65f
+Python: 3.12.14
+Comando: python3 -W error -m unittest discover -s pmoa/tests -v
+Resultado de auditoría P3: 6/6 pruebas aprobadas
+Resultado de suite PMOA: 32/32 pruebas aprobadas
+Gemini: llamadas simuladas mediante dobles locales
+
+Casos P3 observados:
+- test_cross_check_disagreement_is_recorded_without_overriding_criteria
+- test_independent_audit_accepts_valid_evidence_and_records_digest
+- test_independent_audit_rejects_unmet_criterion_without_spend
+- test_no_spend_without_label_enablement_key_budget_or_with_large_input
+- test_router_persists_one_call_budget_and_falls_back_after_provider_error
+- test_workflow_step_rechecks_receipts_and_rejects_changed_evidence
+
+SHA256 de los archivos revisados:
+- pmoa/scripts/auditor.py: ec73379c64b2d48c32d55f1f5e63b2e03d3c6c3e1ef05c4250bd33a5289199df
+- pmoa/tests/test_auditor_p3.py: b35f683169b15364f95035f97ce8bae325e736c255c198ba8c9d7efa38edf1ad
