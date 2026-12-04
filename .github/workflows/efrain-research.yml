@@ -34,7 +34,7 @@ jobs:
               with urllib.request.urlopen(req,timeout=150) as r: return json.load(r)
           prompt="Contexto obligatorio: Chile, comuna Santa Cruz, provincia Colchagua, Región de O Higgins. RM significa exclusivamente resonancia magnética médica, nunca Región Metropolitana. Fecha actual 3 diciembre 2026. No Bolivia. "+os.environ["TASK"]+" Usa búsqueda web para obtener evidencia original y cifras observadas, con URL, fecha, unidad, cobertura y limitaciones. Prioriza volúmenes de demanda. No inventes datos. Si no hay evidencia verificable, declara fallo, no entregues planes como resultados. Si no puedes identificar un dato, declara pendiente. Español. No datos personales."
           try:
-              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"tools":[{"google_search":{}}],"generationConfig":{"maxOutputTokens":3000}},{"x-goog-api-key":os.environ["KEY"]})
+              data=post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",{"contents":[{"parts":[{"text":prompt}]}],"tools":[{"google_search":{}}],"generationConfig":{"maxOutputTokens":3000}},{"x-goog-api-key":os.environ["KEY"]})
           except urllib.error.HTTPError as e:
               detail=e.read().decode(errors='replace').replace(os.environ['KEY'],'[REDACTED]')
               print('Gemini HTTP',e.code,detail[:3500]); raise SystemExit(1)
