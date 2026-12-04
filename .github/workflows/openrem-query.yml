@@ -1,0 +1,50 @@
+name: OpenREM regional data query
+on:
+  push:
+    paths: ['.github/workflows/openrem-query.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: pip install playwright
+      - run: python -m playwright install chromium
+      - run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          from playwright.sync_api import sync_playwright
+          out={}
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page()
+              page.goto("https://openrem.lapapista.cl/descargas_masivas",wait_until="domcontentloaded")
+              def post(path,data):
+                r=page.request.post("https://openrem.lapapista.cl"+path,data=data,timeout=60000)
+                if not r.ok: raise RuntimeError(f"{path}: HTTP {r.status}")
+                return r.json()
+              est=post("/establecimientos_filtrados",{"filtros":{"servicio_salud":"SS_15"}})
+              out["establishments"]=est.get("establecimientos",[])[:250]
+              structure=post("/obtener_estructura_jerarquica",{"series":["A","BS"],"anos":[2026]})
+              def walk(x,path=()):
+                if isinstance(x,dict):
+                  for k,v in x.items(): yield from walk(v,path+(str(k),))
+                elif isinstance(x,list):
+                  for i,v in enumerate(x): yield from walk(v,path+(str(i),))
+                elif "resonancia" in str(x).lower(): yield {"path":path,"value":x}
+              out["matches"]=list(walk(structure))
+              out["structure_preview"]=json.dumps(structure,ensure_ascii=False)[:10000]
+              b.close()
+          except Exception as e: out["error"]=str(e)
+          body="OpenREM consulta regional 2026: establecimientos y diccionario, no cantidades de producción.\n\n"+json.dumps(out,ensure_ascii=False)[:55000]
+          req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/9/comments",json.dumps({"body":body}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json","User-Agent":"coipo-openrem"})
+          with urllib.request.urlopen(req) as r: print(json.load(r)["id"])
+          if "error" in out or not out.get("matches"): raise SystemExit("No verified MRI dictionary matches")
+          PY
