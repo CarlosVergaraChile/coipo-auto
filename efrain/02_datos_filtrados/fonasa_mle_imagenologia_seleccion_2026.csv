@@ -1,0 +1,52 @@
+codigo_fonasa,modalidad,prestacion_corta,nivel,arancel_total_clp,copago_beneficiario_clp,bonificacion_calculada_clp,linea_en_pdf_indexado,anio
+0401009,radiografia,Tórax simple,1,11050,5520,5530,4414,2026
+0401009,radiografia,Tórax simple,2,14370,8840,5530,4414,2026
+0401009,radiografia,Tórax simple,3,17680,12150,5530,4414,2026
+0401070,radiografia,Tórax frontal y lateral,1,19930,9960,9970,4422,2026
+0401070,radiografia,Tórax frontal y lateral,2,25910,15940,9970,4422,2026
+0401070,radiografia,Tórax frontal y lateral,3,31890,21920,9970,4422,2026
+0401010,mamografia,Bilateral,1,23500,11750,11750,4432,2026
+0401010,mamografia,Bilateral,2,30550,18800,11750,4432,2026
+0401010,mamografia,Bilateral,3,37600,25850,11750,4432,2026
+0401110,mamografia,Unilateral,1,13800,6900,6900,4440,2026
+0401110,mamografia,Unilateral,2,17940,11040,6900,4440,2026
+0401110,mamografia,Unilateral,3,22080,15180,6900,4440,2026
+0401042,radiografia,Columna cervical frontal y lateral,1,11050,5520,5530,4644,2026
+0401042,radiografia,Columna cervical frontal y lateral,2,14370,8840,5530,4644,2026
+0401042,radiografia,Columna cervical frontal y lateral,3,17680,12150,5530,4644,2026
+0401046,radiografia,Columna lumbar frontal y lateral,1,19050,9520,9530,4677,2026
+0401046,radiografia,Columna lumbar frontal y lateral,2,24770,15240,9530,4677,2026
+0401046,radiografia,Columna lumbar frontal y lateral,3,30480,20950,9530,4677,2026
+0401051,radiografia,Pelvis o cadera,1,8470,4230,4240,4722,2026
+0401051,radiografia,Pelvis o cadera,2,11010,6770,4240,4722,2026
+0401051,radiografia,Pelvis o cadera,3,13550,9310,4240,4722,2026
+0404003,ecografia,Abdomen,1,27570,13780,13790,5338,2026
+0404003,ecografia,Abdomen,2,35840,22050,13790,5338,2026
+0404003,ecografia,Abdomen,3,44110,30320,13790,5338,2026
+0404121,ecografia,Abdomen o vasos testiculares con Doppler,1,64960,32480,32480,5481,2026
+0404121,ecografia,Abdomen o vasos testiculares con Doppler,2,84450,51970,32480,5481,2026
+0404121,ecografia,Abdomen o vasos testiculares con Doppler,3,103940,71460,32480,5481,2026
+0404122,ecografia,Vasos placentarios con Doppler,1,63040,31520,31520,5489,2026
+0404122,ecografia,Vasos placentarios con Doppler,2,81950,50430,31520,5489,2026
+0404122,ecografia,Vasos placentarios con Doppler,3,100860,69340,31520,5489,2026
+0403008,tac,Columna cervical,1,88620,44310,44310,5116,2026
+0403008,tac,Columna cervical,2,115210,70900,44310,5116,2026
+0403008,tac,Columna cervical,3,141790,97480,44310,5116,2026
+0403018,tac,Columna dorsal,1,77650,38820,38830,5124,2026
+0403018,tac,Columna dorsal,2,100950,62120,38830,5124,2026
+0403018,tac,Columna dorsal,3,124240,85410,38830,5124,2026
+0403019,tac,Columna lumbar,1,77650,38820,38830,5132,2026
+0403019,tac,Columna lumbar,2,100950,62120,38830,5132,2026
+0403019,tac,Columna lumbar,3,124240,85410,38830,5132,2026
+0403014,tac,Abdomen,1,62280,31140,31140,5170,2026
+0403014,tac,Abdomen,2,80960,49820,31140,5170,2026
+0403014,tac,Abdomen,3,99650,68510,31140,5170,2026
+0403016,tac,Pelvis bilateral,1,63870,31930,31940,5179,2026
+0403016,tac,Pelvis bilateral,2,83030,51090,31940,5179,2026
+0403016,tac,Pelvis bilateral,3,102190,70250,31940,5179,2026
+0403020,tac,Abdomen y pelvis,1,101650,50820,50830,5188,2026
+0403020,tac,Abdomen y pelvis,2,132150,81320,50830,5188,2026
+0403020,tac,Abdomen y pelvis,3,162640,111810,50830,5188,2026
+0403101,tac,Angio de encéfalo,1,84490,42240,42250,5270,2026
+0403101,tac,Angio de encéfalo,2,109840,67590,42250,5270,2026
+0403101,tac,Angio de encéfalo,3,135180,92930,42250,5270,2026

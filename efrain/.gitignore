@@ -1,0 +1,4 @@
+# Originales conservados en el entorno Cloud. Véase el manifiesto SHA-256.
+01_fuentes_originales/**
+__pycache__/
+*.part

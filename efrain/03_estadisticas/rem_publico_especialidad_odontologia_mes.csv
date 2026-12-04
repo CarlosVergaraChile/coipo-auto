@@ -1,0 +1,645 @@
+anio,mes,codigo_comuna,comuna,zona,codigo_establecimiento,establecimiento,hoja,modalidad,indicador,valor,filas_con_valor
+2024,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,548,4
+2024,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2024,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,1,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,373,3
+2024,1,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,395,5
+2024,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2024,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,406,4
+2024,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2024,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,2,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,573,3
+2024,2,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,359,4
+2024,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2024,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,5,1
+2024,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2024,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,1013,4
+2024,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,11,1
+2024,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,3,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,566,3
+2024,3,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,19,1
+2024,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2024,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,461,4
+2024,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2024,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,11,1
+2024,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2024,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,74,4
+2024,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,44,4
+2024,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,7,1
+2024,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,4,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,643,3
+2024,4,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,32,1
+2024,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2024,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,24,1
+2024,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,4,1
+2024,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,492,5
+2024,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2024,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,18,1
+2024,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2024,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,250,4
+2024,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,106,4
+2024,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,16,1
+2024,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,5,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,715,3
+2024,5,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,37,1
+2024,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,13,1
+2024,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,21,1
+2024,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,1,1
+2024,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,430,6
+2024,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,6
+2024,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,23,1
+2024,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2024,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,495,4
+2024,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,3,4
+2024,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,2,1
+2024,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,6,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,656,3
+2024,6,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,6,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,6,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,6,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,6,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,6,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,6,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,6,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,6,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,392,4
+2024,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2024,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,30,1
+2024,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2024,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,325,4
+2024,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,4,1
+2024,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,7,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,677,3
+2024,7,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,7,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,7,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,7,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,7,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,7,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,7,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,7,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,7,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,445,4
+2024,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2024,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,27,1
+2024,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2024,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,511,4
+2024,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,9,1
+2024,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,8,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,651,3
+2024,8,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,8,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,8,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,8,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,8,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,8,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,8,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,8,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,8,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,232,2
+2024,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,2
+2024,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,427,4
+2024,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,7,1
+2024,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,9,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,528,3
+2024,9,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,9,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,9,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,9,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,9,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,9,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,9,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,9,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,9,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,329,2
+2024,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,2
+2024,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,533,4
+2024,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,20,1
+2024,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,10,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,535,3
+2024,10,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,10,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,10,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,10,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,10,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,10,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,10,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,10,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,10,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,342,2
+2024,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,2
+2024,11,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,499,4
+2024,11,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,11,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,11,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,19,1
+2024,11,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,11,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,613,3
+2024,11,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,11,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,11,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,11,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,11,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,11,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,11,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,11,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,11,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,11,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,317,5
+2024,11,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2024,12,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,424,4
+2024,12,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2024,12,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,12,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,19,1
+2024,12,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,12,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,306,3
+2024,12,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2024,12,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,12,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,12,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,12,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,12,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2024,12,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2024,12,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,409,4
+2024,12,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,497,3
+2025,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,3,1
+2025,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,1,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,260,3
+2025,1,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2025,1,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,1,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,1,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,1,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,472,3
+2025,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,3
+2025,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,128,1
+2025,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,1
+2025,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,520,3
+2025,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2025,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,2,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,596,2
+2025,2,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,2,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,2,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,2,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,2,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,2,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,2,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,2,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,2,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,168,4
+2025,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,556,3
+2025,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,12,1
+2025,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,3,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,661,2
+2025,3,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,3,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,3,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,3,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,3,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,623,4
+2025,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,458,3
+2025,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2025,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,4,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,542,3
+2025,4,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2025,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,532,5
+2025,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2025,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,417,3
+2025,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,7,1
+2025,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,5,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,586,2
+2025,5,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,455,4
+2025,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,436,4
+2025,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2025,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,33,3
+2025,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,12,1
+2025,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,6,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,618,2
+2025,6,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,6,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,6,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,6,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,6,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,6,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,6,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,6,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,6,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,595,5
+2025,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2025,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,455,3
+2025,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,68,3
+2025,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,9,1
+2025,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,7,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,613,3
+2025,7,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2025,7,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,7,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,7,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,7,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,7,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,7,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,7,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,7,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,582,5
+2025,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2025,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,449,4
+2025,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,4
+2025,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,51,3
+2025,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2025,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,8,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,575,2
+2025,8,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,8,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,8,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,8,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,8,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,8,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,8,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,8,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,8,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,375,4
+2025,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,378,3
+2025,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,38,3
+2025,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,16,1
+2025,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,9,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,601,3
+2025,9,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2025,9,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,9,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,9,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,9,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,9,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,9,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,9,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,9,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,500,5
+2025,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2025,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,609,3
+2025,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,65,3
+2025,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,8,1
+2025,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,10,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,461,3
+2025,10,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2025,10,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,10,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,10,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,10,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,10,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,10,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,429,4
+2025,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,11,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,468,3
+2025,11,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,11,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,49,3
+2025,11,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,11,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,11,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,8,1
+2025,11,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,11,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,11,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,0,1
+2025,11,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,11,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,508,2
+2025,11,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,11,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,11,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,11,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,11,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,11,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,11,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,11,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,11,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,11,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,458,4
+2025,11,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2025,12,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,323,3
+2025,12,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2025,12,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,22,3
+2025,12,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2025,12,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,12,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,2,1
+2025,12,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,12,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,516,2
+2025,12,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2025,12,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,12,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,12,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,12,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,12,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,12,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,12,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2025,12,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2025,12,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,320,5
+2025,12,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2026,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,431,3
+2026,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,38,3
+2026,1,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,4,1
+2026,1,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,1,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,417,2
+2026,1,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2026,1,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,1,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,1,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,1,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,1,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,1,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,1,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,1,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,158,3
+2026,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,3
+2026,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,31,3
+2026,1,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,414,3
+2026,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,46,3
+2026,2,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,12,1
+2026,2,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,2,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,408,3
+2026,2,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,2,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,2,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,2,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,2,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,2,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,2,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,2,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,2,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,234,4
+2026,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,16,3
+2026,2,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,447,3
+2026,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,43,3
+2026,3,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,9,1
+2026,3,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,3,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,655,2
+2026,3,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2026,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,3,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,3,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,3,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,3,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,3,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,3,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,167,4
+2026,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,29,3
+2026,3,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,417,3
+2026,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,50,3
+2026,4,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2026,4,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,4,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,548,3
+2026,4,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,4,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,4,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,4,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,4,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,435,5
+2026,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,5
+2026,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,32,3
+2026,4,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,314,3
+2026,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,37,3
+2026,5,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,2,1
+2026,5,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,5,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,654,2
+2026,5,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,2
+2026,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,5,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,5,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,5,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,5,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,202,4
+2026,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,62,4
+2026,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,25,2
+2026,5,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,2
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,interconsultas_pertinentes_desde_APS,0,1
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,341,3
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,43,3
+2026,6,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,8,1
+2026,6,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,6,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,702,3
+2026,6,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,6,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,6,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,6,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,6,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,6,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,6,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,6,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,6,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,394,4
+2026,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,110,3
+2026,6,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,493,3
+2026,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,62,3
+2026,7,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,6,1
+2026,7,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,7,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,767,3
+2026,7,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,7,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,7,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,7,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,7,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,7,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,7,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,7,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,7,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,337,4
+2026,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,62,3
+2026,7,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,483,3
+2026,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,54,3
+2026,8,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,5,1
+2026,8,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,8,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,971,3
+2026,8,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,8,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,8,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,8,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,8,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,8,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,8,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,8,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,8,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,582,4
+2026,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,48,3
+2026,8,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,457,3
+2026,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,63,3
+2026,9,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,4,1
+2026,9,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,9,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,801,3
+2026,9,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,9,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,9,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,9,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,9,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,9,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,9,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,9,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,9,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,532,4
+2026,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,63,3
+2026,9,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,actividad_odontologica_propia,515,3
+2026,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Radiografía dental,compra_odontologica,0,3
+2026,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,actividad_odontologica_propia,70,3
+2026,10,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,A09,Tomografía dental cone beam,compra_odontologica,0,3
+2026,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_generadas_en_APS,2,1
+2026,10,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,10,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,actividad_odontologica_propia,703,3
+2026,10,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,A09,Radiografía dental,compra_odontologica,0,3
+2026,10,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,10,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,10,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,10,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,10,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,10,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,10,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,contrarreferencias_iniciales,0,1
+2026,10,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,A07,Especialidad Imagenología,interconsultas_pertinentes_especialidad,0,1
+2026,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,actividad_odontologica_propia,407,4
+2026,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Radiografía dental,compra_odontologica,0,4
+2026,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,actividad_odontologica_propia,58,3
+2026,10,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,A09,Tomografía dental cone beam,compra_odontologica,0,3

@@ -1,0 +1,81 @@
+sector,unidad,anio,indicador,cantidad,archivo,celda
+no_SNSS,Región de O’Higgins,2016,imagenologia_total,202666,anuario_privado_2016_2020.xlsx,Tabla 7!D315
+no_SNSS,Región de O’Higgins,2017,imagenologia_total,219403,anuario_privado_2016_2020.xlsx,Tabla 7!E315
+no_SNSS,Región de O’Higgins,2018,imagenologia_total,264697,anuario_privado_2016_2020.xlsx,Tabla 7!F315
+no_SNSS,Región de O’Higgins,2019,imagenologia_total,253291,anuario_privado_2016_2020.xlsx,Tabla 7!G315
+no_SNSS,Región de O’Higgins,2020,imagenologia_total,207942,anuario_privado_2016_2020.xlsx,Tabla 7!H315
+no_SNSS,Región de O’Higgins,2016,radiologicos_simples_incluye_mamografia,80998,anuario_privado_2016_2020.xlsx,Tabla 7!D316
+no_SNSS,Región de O’Higgins,2017,radiologicos_simples_incluye_mamografia,77604,anuario_privado_2016_2020.xlsx,Tabla 7!E316
+no_SNSS,Región de O’Higgins,2018,radiologicos_simples_incluye_mamografia,125643,anuario_privado_2016_2020.xlsx,Tabla 7!F316
+no_SNSS,Región de O’Higgins,2019,radiologicos_simples_incluye_mamografia,115340,anuario_privado_2016_2020.xlsx,Tabla 7!G316
+no_SNSS,Región de O’Higgins,2020,radiologicos_simples_incluye_mamografia,94117,anuario_privado_2016_2020.xlsx,Tabla 7!H316
+no_SNSS,Región de O’Higgins,2016,mamografia_bilateral,9952,anuario_privado_2016_2020.xlsx,Tabla 7!D317
+no_SNSS,Región de O’Higgins,2017,mamografia_bilateral,10297,anuario_privado_2016_2020.xlsx,Tabla 7!E317
+no_SNSS,Región de O’Higgins,2018,mamografia_bilateral,9456,anuario_privado_2016_2020.xlsx,Tabla 7!F317
+no_SNSS,Región de O’Higgins,2019,mamografia_bilateral,16432,anuario_privado_2016_2020.xlsx,Tabla 7!G317
+no_SNSS,Región de O’Higgins,2020,mamografia_bilateral,10193,anuario_privado_2016_2020.xlsx,Tabla 7!H317
+no_SNSS,Región de O’Higgins,2016,mamografia_unilateral,3,anuario_privado_2016_2020.xlsx,Tabla 7!D318
+no_SNSS,Región de O’Higgins,2017,mamografia_unilateral,740,anuario_privado_2016_2020.xlsx,Tabla 7!E318
+no_SNSS,Región de O’Higgins,2018,mamografia_unilateral,13,anuario_privado_2016_2020.xlsx,Tabla 7!F318
+no_SNSS,Región de O’Higgins,2019,mamografia_unilateral,19,anuario_privado_2016_2020.xlsx,Tabla 7!G318
+no_SNSS,Región de O’Higgins,2020,mamografia_unilateral,23,anuario_privado_2016_2020.xlsx,Tabla 7!H318
+no_SNSS,Región de O’Higgins,2016,radiologicos_complejos,7678,anuario_privado_2016_2020.xlsx,Tabla 7!D319
+no_SNSS,Región de O’Higgins,2017,radiologicos_complejos,14772,anuario_privado_2016_2020.xlsx,Tabla 7!E319
+no_SNSS,Región de O’Higgins,2018,radiologicos_complejos,39,anuario_privado_2016_2020.xlsx,Tabla 7!F319
+no_SNSS,Región de O’Higgins,2019,radiologicos_complejos,5,anuario_privado_2016_2020.xlsx,Tabla 7!G319
+no_SNSS,Región de O’Higgins,2020,radiologicos_complejos,2,anuario_privado_2016_2020.xlsx,Tabla 7!H319
+no_SNSS,Región de O’Higgins,2016,tomografia_computarizada,10682,anuario_privado_2016_2020.xlsx,Tabla 7!D320
+no_SNSS,Región de O’Higgins,2017,tomografia_computarizada,15556,anuario_privado_2016_2020.xlsx,Tabla 7!E320
+no_SNSS,Región de O’Higgins,2018,tomografia_computarizada,28411,anuario_privado_2016_2020.xlsx,Tabla 7!F320
+no_SNSS,Región de O’Higgins,2019,tomografia_computarizada,23859,anuario_privado_2016_2020.xlsx,Tabla 7!G320
+no_SNSS,Región de O’Higgins,2020,tomografia_computarizada,23301,anuario_privado_2016_2020.xlsx,Tabla 7!H320
+no_SNSS,Región de O’Higgins,2016,ecografia,45092,anuario_privado_2016_2020.xlsx,Tabla 7!D321
+no_SNSS,Región de O’Higgins,2017,ecografia,44584,anuario_privado_2016_2020.xlsx,Tabla 7!E321
+no_SNSS,Región de O’Higgins,2018,ecografia,79735,anuario_privado_2016_2020.xlsx,Tabla 7!F321
+no_SNSS,Región de O’Higgins,2019,ecografia,78213,anuario_privado_2016_2020.xlsx,Tabla 7!G321
+no_SNSS,Región de O’Higgins,2020,ecografia,61545,anuario_privado_2016_2020.xlsx,Tabla 7!H321
+no_SNSS,Región de O’Higgins,2016,resonancia_magnetica,3169,anuario_privado_2016_2020.xlsx,Tabla 7!D325
+no_SNSS,Región de O’Higgins,2017,resonancia_magnetica,6220,anuario_privado_2016_2020.xlsx,Tabla 7!E325
+no_SNSS,Región de O’Higgins,2018,resonancia_magnetica,12585,anuario_privado_2016_2020.xlsx,Tabla 7!F325
+no_SNSS,Región de O’Higgins,2019,resonancia_magnetica,10313,anuario_privado_2016_2020.xlsx,Tabla 7!G325
+no_SNSS,Región de O’Higgins,2020,resonancia_magnetica,8899,anuario_privado_2016_2020.xlsx,Tabla 7!H325
+no_SNSS,Región de O’Higgins,2016,otras_imagenes,0,anuario_privado_2016_2020.xlsx,Tabla 7!D326
+no_SNSS,Región de O’Higgins,2017,otras_imagenes,0,anuario_privado_2016_2020.xlsx,Tabla 7!E326
+no_SNSS,Región de O’Higgins,2018,otras_imagenes,0,anuario_privado_2016_2020.xlsx,Tabla 7!F326
+no_SNSS,Región de O’Higgins,2019,otras_imagenes,0,anuario_privado_2016_2020.xlsx,Tabla 7!G326
+no_SNSS,Región de O’Higgins,2020,otras_imagenes,0,anuario_privado_2016_2020.xlsx,Tabla 7!H326
+SNSS,Servicio de Salud O’Higgins,2020,imagenologia_total,258615,anuario_rem_2020_2024.xlsx,Tabla 43!D293
+SNSS,Servicio de Salud O’Higgins,2021,imagenologia_total,319026,anuario_rem_2020_2024.xlsx,Tabla 43!E293
+SNSS,Servicio de Salud O’Higgins,2022,imagenologia_total,366840,anuario_rem_2020_2024.xlsx,Tabla 43!F293
+SNSS,Servicio de Salud O’Higgins,2023,imagenologia_total,409548,anuario_rem_2020_2024.xlsx,Tabla 43!G293
+SNSS,Servicio de Salud O’Higgins,2024,imagenologia_total,399023,anuario_rem_2020_2024.xlsx,Tabla 43!H293
+SNSS,Servicio de Salud O’Higgins,2020,radiologicos_simples_incluye_mamografia,162308,anuario_rem_2020_2024.xlsx,Tabla 43!D294
+SNSS,Servicio de Salud O’Higgins,2021,radiologicos_simples_incluye_mamografia,199357,anuario_rem_2020_2024.xlsx,Tabla 43!E294
+SNSS,Servicio de Salud O’Higgins,2022,radiologicos_simples_incluye_mamografia,239696,anuario_rem_2020_2024.xlsx,Tabla 43!F294
+SNSS,Servicio de Salud O’Higgins,2023,radiologicos_simples_incluye_mamografia,273072,anuario_rem_2020_2024.xlsx,Tabla 43!G294
+SNSS,Servicio de Salud O’Higgins,2024,radiologicos_simples_incluye_mamografia,266618,anuario_rem_2020_2024.xlsx,Tabla 43!H294
+SNSS,Servicio de Salud O’Higgins,2020,radiologicos_complejos,1470,anuario_rem_2020_2024.xlsx,Tabla 43!D295
+SNSS,Servicio de Salud O’Higgins,2021,radiologicos_complejos,6041,anuario_rem_2020_2024.xlsx,Tabla 43!E295
+SNSS,Servicio de Salud O’Higgins,2022,radiologicos_complejos,797,anuario_rem_2020_2024.xlsx,Tabla 43!F295
+SNSS,Servicio de Salud O’Higgins,2023,radiologicos_complejos,450,anuario_rem_2020_2024.xlsx,Tabla 43!G295
+SNSS,Servicio de Salud O’Higgins,2024,radiologicos_complejos,553,anuario_rem_2020_2024.xlsx,Tabla 43!H295
+SNSS,Servicio de Salud O’Higgins,2020,tomografia_computarizada,58383,anuario_rem_2020_2024.xlsx,Tabla 43!D296
+SNSS,Servicio de Salud O’Higgins,2021,tomografia_computarizada,73689,anuario_rem_2020_2024.xlsx,Tabla 43!E296
+SNSS,Servicio de Salud O’Higgins,2022,tomografia_computarizada,80620,anuario_rem_2020_2024.xlsx,Tabla 43!F296
+SNSS,Servicio de Salud O’Higgins,2023,tomografia_computarizada,86843,anuario_rem_2020_2024.xlsx,Tabla 43!G296
+SNSS,Servicio de Salud O’Higgins,2024,tomografia_computarizada,83817,anuario_rem_2020_2024.xlsx,Tabla 43!H296
+SNSS,Servicio de Salud O’Higgins,2020,ecografia,33518,anuario_rem_2020_2024.xlsx,Tabla 43!D297
+SNSS,Servicio de Salud O’Higgins,2021,ecografia,35364,anuario_rem_2020_2024.xlsx,Tabla 43!E297
+SNSS,Servicio de Salud O’Higgins,2022,ecografia,39384,anuario_rem_2020_2024.xlsx,Tabla 43!F297
+SNSS,Servicio de Salud O’Higgins,2023,ecografia,41042,anuario_rem_2020_2024.xlsx,Tabla 43!G297
+SNSS,Servicio de Salud O’Higgins,2024,ecografia,39062,anuario_rem_2020_2024.xlsx,Tabla 43!H297
+SNSS,Servicio de Salud O’Higgins,2020,resonancia_magnetica,2936,anuario_rem_2020_2024.xlsx,Tabla 43!D298
+SNSS,Servicio de Salud O’Higgins,2021,resonancia_magnetica,3955,anuario_rem_2020_2024.xlsx,Tabla 43!E298
+SNSS,Servicio de Salud O’Higgins,2022,resonancia_magnetica,4780,anuario_rem_2020_2024.xlsx,Tabla 43!F298
+SNSS,Servicio de Salud O’Higgins,2023,resonancia_magnetica,4903,anuario_rem_2020_2024.xlsx,Tabla 43!G298
+SNSS,Servicio de Salud O’Higgins,2024,resonancia_magnetica,5073,anuario_rem_2020_2024.xlsx,Tabla 43!H298
+SNSS,Servicio de Salud O’Higgins,2020,otras_imagenes,0,anuario_rem_2020_2024.xlsx,Tabla 43!D299
+SNSS,Servicio de Salud O’Higgins,2021,otras_imagenes,620,anuario_rem_2020_2024.xlsx,Tabla 43!E299
+SNSS,Servicio de Salud O’Higgins,2022,otras_imagenes,1563,anuario_rem_2020_2024.xlsx,Tabla 43!F299
+SNSS,Servicio de Salud O’Higgins,2023,otras_imagenes,3238,anuario_rem_2020_2024.xlsx,Tabla 43!G299
+SNSS,Servicio de Salud O’Higgins,2024,otras_imagenes,3900,anuario_rem_2020_2024.xlsx,Tabla 43!H299

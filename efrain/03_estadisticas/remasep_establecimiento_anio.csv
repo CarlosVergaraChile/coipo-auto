@@ -1,0 +1,188 @@
+anio,territorio,comuna,codigo_establecimiento,establecimiento,modalidad,cantidad,meses_con_dato
+2017,polo,Rancagua,115203,Clínica Mutual de Seguridad CChC Rancagua,mamografia,1188,1
+2017,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,15291,12
+2017,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,5,2
+2017,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,3871,12
+2017,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,9121,12
+2017,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,19881,11
+2017,polo,Rancagua,115222,Clínica de Salud Integral,mamografia,2995,4
+2017,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,14391,7
+2017,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,2115,10
+2017,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,4341,7
+2017,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,8185,12
+2017,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,5135,12
+2017,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,809,4
+2017,polo,Rancagua,115235,Centro InterSalud Rancagua,resonancia_magnetica,142,1
+2017,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,2094,11
+2017,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,411,1
+2017,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,177,2
+2017,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,resonancia_magnetica,92,1
+2017,polo,Rancagua,200224,Integramédica Rancagua,ecografia,816,12
+2017,polo,Rancagua,200224,Integramédica Rancagua,mamografia,1542,1
+2017,polo,Rancagua,200224,Integramédica Rancagua,radiografia,374,10
+2018,polo,Rancagua,115202,Hospital del Trabajador AChS,ecografia,1,1
+2018,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,19458,12
+2018,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,mamografia,9,2
+2018,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,38,7
+2018,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,4975,12
+2018,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,11556,12
+2018,polo,Rancagua,115221,Clínica Isamedica,ecografia,10217,12
+2018,polo,Rancagua,115221,Clínica Isamedica,mamografia,176,1
+2018,polo,Rancagua,115221,Clínica Isamedica,resonancia_magnetica,3259,12
+2018,polo,Rancagua,115221,Clínica Isamedica,tomografia_computarizada,6026,12
+2018,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,31970,12
+2018,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,1,1
+2018,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,3806,12
+2018,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,8337,12
+2018,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,6897,12
+2018,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,4746,12
+2018,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,2198,5
+2018,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,2003,12
+2018,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,6789,12
+2018,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,720,12
+2018,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,radiografia,365,1
+2018,polo,Rancagua,200224,Integramédica Rancagua,ecografia,4403,12
+2018,polo,Rancagua,200224,Integramédica Rancagua,mamografia,3818,12
+2018,polo,Rancagua,200224,Integramédica Rancagua,radiografia,409,2
+2018,polo,Rancagua,200224,Integramédica Rancagua,resonancia_magnetica,545,12
+2018,polo,Rancagua,200224,Integramédica Rancagua,tomografia_computarizada,489,12
+2019,polo,Rancagua,115202,Hospital del Trabajador AChS,ecografia,0,1
+2019,polo,Rancagua,115202,Hospital del Trabajador AChS,radiografia,0,1
+2019,polo,Rancagua,115202,Hospital del Trabajador AChS,resonancia_magnetica,0,1
+2019,polo,Rancagua,115202,Hospital del Trabajador AChS,tomografia_computarizada,0,1
+2019,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,21854,12
+2019,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,5,2
+2019,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,5387,12
+2019,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,11707,12
+2019,polo,Rancagua,115221,Clínica Isamedica,ecografia,1125,1
+2019,polo,Rancagua,115221,Clínica Isamedica,mamografia,189,1
+2019,polo,Rancagua,115221,Clínica Isamedica,tomografia_computarizada,542,1
+2019,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,33621,12
+2019,polo,Rancagua,115222,Clínica de Salud Integral,mamografia,4186,7
+2019,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,4261,2
+2019,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,4054,12
+2019,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,8924,12
+2019,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,6410,12
+2019,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,5057,12
+2019,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,1517,3
+2019,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,2052,12
+2019,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,6190,12
+2019,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,745,12
+2019,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,radiografia,669,2
+2019,polo,Rancagua,200224,Integramédica Rancagua,ecografia,5694,12
+2019,polo,Rancagua,200224,Integramédica Rancagua,mamografia,6274,12
+2019,polo,Rancagua,200224,Integramédica Rancagua,radiografia,1635,7
+2019,polo,Rancagua,200224,Integramédica Rancagua,resonancia_magnetica,872,12
+2019,polo,Rancagua,200224,Integramédica Rancagua,tomografia_computarizada,634,12
+2019,primaria,Santa Cruz,115261,Centro Médico y Laboratorio Clínico Santa Cruz,ecografia,3319,12
+2020,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,14645,12
+2020,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,2,2
+2020,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,4812,12
+2020,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,12796,12
+2020,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,28841,12
+2020,polo,Rancagua,115222,Clínica de Salud Integral,mamografia,4179,12
+2020,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,8368,5
+2020,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,3615,12
+2020,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,8329,12
+2020,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,5199,12
+2020,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,2411,12
+2020,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,3669,7
+2020,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,1907,12
+2020,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,7550,12
+2020,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,596,10
+2020,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,radiografia,1147,3
+2020,polo,Rancagua,200224,Integramédica Rancagua,ecografia,3281,6
+2020,polo,Rancagua,200224,Integramédica Rancagua,mamografia,3030,6
+2020,polo,Rancagua,200224,Integramédica Rancagua,radiografia,667,3
+2020,polo,Rancagua,200224,Integramédica Rancagua,resonancia_magnetica,463,6
+2020,polo,Rancagua,200224,Integramédica Rancagua,tomografia_computarizada,269,6
+2020,primaria,Santa Cruz,115261,Centro Médico y Laboratorio Clínico Santa Cruz,ecografia,2029,10
+2020,primaria,Santa Cruz,115261,Centro Médico y Laboratorio Clínico Santa Cruz,resonancia_magnetica,9,1
+2021,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,16229,12
+2021,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,3,3
+2021,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,4867,12
+2021,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,14021,12
+2021,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,41472,12
+2021,polo,Rancagua,115222,Clínica de Salud Integral,mamografia,6457,12
+2021,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,14069,8
+2021,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,4085,12
+2021,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,11553,12
+2021,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,7049,12
+2021,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,5614,12
+2021,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,4630,6
+2021,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,2855,12
+2021,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,16949,12
+2021,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,2260,12
+2021,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,radiografia,4323,4
+2021,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,resonancia_magnetica,400,1
+2021,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,tomografia_computarizada,585,1
+2021,polo,Rancagua,200224,Integramédica Rancagua,ecografia,528,3
+2021,polo,Rancagua,200224,Integramédica Rancagua,resonancia_magnetica,79,7
+2021,polo,Rancagua,200224,Integramédica Rancagua,tomografia_computarizada,68,4
+2021,polo,San Fernando,115257,Laboratorio Clínico Coloma,ecografia,0,4
+2021,polo,San Fernando,115257,Laboratorio Clínico Coloma,radiografia,0,4
+2021,polo,San Fernando,115257,Laboratorio Clínico Coloma,resonancia_magnetica,0,4
+2021,polo,San Fernando,115257,Laboratorio Clínico Coloma,tomografia_computarizada,0,4
+2022,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,18372,12
+2022,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,2,2
+2022,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,5497,12
+2022,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,13896,12
+2022,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,37492,12
+2022,polo,Rancagua,115222,Clínica de Salud Integral,mamografia,6216,11
+2022,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,11090,6
+2022,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,4565,12
+2022,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,11813,12
+2022,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,5235,12
+2022,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,5838,12
+2022,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,7011,11
+2022,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,1164,12
+2022,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,3818,12
+2022,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,100,8
+2022,polo,Rancagua,200224,Integramédica Rancagua,ecografia,736,8
+2022,polo,Rancagua,200224,Integramédica Rancagua,mamografia,5,3
+2022,polo,Rancagua,200224,Integramédica Rancagua,radiografia,46,2
+2022,polo,Rancagua,200224,Integramédica Rancagua,resonancia_magnetica,242,6
+2022,polo,Rancagua,200224,Integramédica Rancagua,tomografia_computarizada,138,5
+2022,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,ecografia,26417,12
+2022,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,mamografia,3902,12
+2022,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,radiografia,15760,11
+2022,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,resonancia_magnetica,4619,12
+2022,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,tomografia_computarizada,4647,12
+2022,primaria,Santa Cruz,115261,Centro Médico y Laboratorio Clínico Santa Cruz,ecografia,185,1
+2023,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,ecografia,19052,12
+2023,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,mamografia,53,11
+2023,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,radiografia,2,2
+2023,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,resonancia_magnetica,5437,12
+2023,polo,Rancagua,115206,Hospital Clínico Fusat Rancagua,tomografia_computarizada,12907,12
+2023,polo,Rancagua,115222,Clínica de Salud Integral,ecografia,21478,12
+2023,polo,Rancagua,115222,Clínica de Salud Integral,mamografia,5289,12
+2023,polo,Rancagua,115222,Clínica de Salud Integral,radiografia,16680,9
+2023,polo,Rancagua,115222,Clínica de Salud Integral,resonancia_magnetica,4675,12
+2023,polo,Rancagua,115222,Clínica de Salud Integral,tomografia_computarizada,11679,12
+2023,polo,Rancagua,115235,Centro InterSalud Rancagua,ecografia,7217,12
+2023,polo,Rancagua,115235,Centro InterSalud Rancagua,mamografia,6960,12
+2023,polo,Rancagua,115235,Centro InterSalud Rancagua,radiografia,5762,10
+2023,polo,Rancagua,115235,Centro InterSalud Rancagua,tomografia_computarizada,712,12
+2023,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,ecografia,11420,12
+2023,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,mamografia,1396,12
+2023,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,radiografia,3200,6
+2023,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,resonancia_magnetica,3,3
+2023,polo,Rancagua,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,tomografia_computarizada,1,1
+2023,polo,Rancagua,200224,Integramédica Rancagua,ecografia,6991,12
+2023,polo,Rancagua,200224,Integramédica Rancagua,mamografia,5673,12
+2023,polo,Rancagua,200224,Integramédica Rancagua,radiografia,3425,7
+2023,polo,Rancagua,200224,Integramédica Rancagua,resonancia_magnetica,2484,12
+2023,polo,Rancagua,200224,Integramédica Rancagua,tomografia_computarizada,1328,12
+2023,polo,San Fernando,115266,Clínica San Francisco,ecografia,8257,12
+2023,polo,San Fernando,115266,Clínica San Francisco,mamografia,1498,10
+2023,polo,San Fernando,115266,Clínica San Francisco,radiografia,1550,6
+2023,polo,San Fernando,115266,Clínica San Francisco,resonancia_magnetica,4927,12
+2023,polo,San Fernando,115266,Clínica San Francisco,tomografia_computarizada,2377,12
+2023,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,ecografia,23211,12
+2023,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,mamografia,4070,12
+2023,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,radiografia,16934,12
+2023,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,resonancia_magnetica,4244,10
+2023,polo,San Fernando,200240,Centro de Imagenología Médica ImagenSalud,tomografia_computarizada,4410,12
+2023,polo,San Fernando,201216,Labotest,ecografia,4863,12
+2023,polo,San Fernando,201216,Labotest,mamografia,1327,12
+2023,polo,San Fernando,201216,Labotest,radiografia,217,7

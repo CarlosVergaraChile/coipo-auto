@@ -1,0 +1,8 @@
+fuente,url,fecha_consulta,cobertura,estado
+Acta de parámetros,https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7394294232,2026-12-04,Flujos base años 0–5 y residual,Recuperada por conector GitHub
+Extensión de horizonte,https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7402394328,2026-12-04,Flujos años 6–10,Recuperada por conector GitHub
+Sensibilidad de volumen,https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7399322680,2026-12-04,Escenario ilustrativo,Recuperada por conector GitHub
+Libro MLE 2026 SSM Sur Oriente,https://redsalud.ssmso.cl/wp-content/uploads/2026/05/1-Libro-Arancel-MLE-2026.pdf,2026-12-04,RM pp. 38–39,Verificado en páginas indexadas del PDF; el archivo respondió HTTP 503
+Libro MLE 2026 FONASA,https://www.fonasa.gob.cl/wp-content/uploads/sites/3/2026/03/1-Libro-Arancel-MLE-2026.pdf,2026-12-04,RM pp. 38–39,Descarga respondió HTTP 403
+Arancel particular IntegraMédica Rancagua,https://www.integramedica.cl/integramedica/site/docs/20180212/20180212164438/arancel_particular_2026_ira.pdf,2026-12-04,29 códigos RM en 2026,PDF original en 01_fuentes_originales/precios_privados/integramedica_rancagua_2026.pdf SHA256 a3795baf1d522f56f14fe2186a9d14c969d03778ef4c4ab29c4357c482ba1032
+Cotizador San Lorenzo,https://sanlorenzo.quepido.cl/buscador-examenes-imagenologia/,2026-12-04,Buscador incrustado,HTML HTTP 200 sin tabla publicada de precios RM

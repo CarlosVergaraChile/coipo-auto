@@ -1,0 +1,208 @@
+[
+  {
+    "issue": 9,
+    "titulo": "IMG-01 | Demanda REM/DEIS y Fonasa MLE",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nLocalizar y procesar bases originales 2022–último año disponible; códigos RM, residencia vs prestación, establecimiento y mes. Entregar CSV agregado, diccionario, script reproducible y conciliación nacional. No inferir residencia si no existe campo.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": [
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7393665939",
+        "texto": "Avance documental 2026-12-03: catálogo MLE 2020–2024 (5 ZIP, 2,59 GB, un CSV por ZIP): https://catalogo.dataobservatory.net/datos-y-recursos/prestaciones-de-fonasa-con-privados--6iMIQZ4Bfrv-BRyX8s83 . DEIS confirma REM por establecimiento y prestación y necesidad de diccionarios anuales: https://deis.minsal.cl/faqs/ . REMSAS identificado en https://deis.minsal.cl/ . Beneficiarios comunales hasta 2025: https://observatoriopublico.cl/fuente/fonasa_beneficiarios/ . Estado: fuentes verificadas; descarga y extracción aún no realizadas. No hay cifras locales validadas."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7394295095",
+        "texto": "Revisión de fuentes: OpenREM https://openrem.lapapista.cl/descargas_masivas permite CSV filtrado, serie A hasta septiembre 2026 según portada; REMASEP 2026 https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REMASEP/2026/MANUAL%20REMASEP%202026%20V1.0.pdf registra producción privada por lugar de prestación. No confundir con residencia. Identificar serie y códigos específicos de adquisición RM, excluir teleinformes. No se ha extraído producción local todavía."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7394544697",
+        "texto": "Gate PMOA: ejecución 47219796674 exitosa, respuesta automática 7394533675 recibida. Entregable RECHAZADO: no extracción, código RM 10-01-026 no respaldado, REMASEP mal caracterizado, enlaces y campos ilustrativos, sin cifras observadas. No usar como evidencia. Siguiente ronda: navegación verificable y extracción determinista de fuentes oficiales; preservar infraestructura validada."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7396198208",
+        "texto": "Decisión aprobada por director: priorizar datos observados 2026 de Santa Cruz, Colchagua, Cardenal Caro y O'Higgins, último corte disponible; producción pública/privada, derivaciones, compras ejecutadas, listas de espera, precios y ocupación actual. Datos nacionales 2024 y anteriores quedan como contexto, no base principal de inversión. Evitar extrapolaciones poblacionales como demanda observada. Coordinar con #18 HealthData sin supeditar estudio a descarga nacional."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7398241475",
+        "texto": "RECHAZADO: RM significa resonancia magnética, no Región Metropolitana. Extraer producción sanitaria 2026, no presupuesto GORE."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7398272146",
+        "texto": "Auditoría ronda 2: contexto corregido; no datos observados, código 0501001 no validado, acceso SQL interno inexistente. No aprobar."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7398280597",
+        "texto": "Verificación directa 2026-12-03: https://openrem.lapapista.cl/ informa serie A disponible hasta septiembre 2026, establecimientos actualizados 02/11/2026. https://openrem.lapapista.cl/descargas_masivas permite filtros territoriales y CSV, series A y BS. No se ha obtenido CSV ni cantidades. Separar meses faltantes de cero."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7398406763",
+        "texto": "Run 47247640014 failed HTTP 403 on direct urllib request for public JS. No production downloaded. Revised inspection uses previously successful browser session; if denied, stop this route and use official DEIS downloads."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7398414147",
+        "texto": "Fuentes originales verificadas: https://deis.minsal.cl/faqs/ indica bases REM 2009–2024; https://deis.minsal.cl/sistemas/ publica manuales y planillas 2026 A v1.2 BS v1.3, no confundir planillas con producción. https://openrem.lapapista.cl/ declara A hasta septiembre 2026. Manual privado https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REMASEP/2026/MANUAL%20REMASEP%202026%20V1.0.pdf. Pendiente URL de base efectiva 2026."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7398710093",
+        "texto": "Priorizar investigación Fonasa 2026 MLE y MAI, complementaria a REM BS. Buscar cantidades por código 0405, mes, comuna de residencia y prestación, prestador, nivel, monto bonificado/copago. Distinguir compras MAI externalizadas de MLE y evitar doble conteo con REM. Isapres y particulares fuera de Fonasa. Verificar disponibilidad efectiva 2026, no sustituir por 2024."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7399289115",
+        "texto": "Auditoría workflow SHA c40b0224458bb949faba0d3717f56f5129da31fb: Gemini sin búsqueda, prompt exige plan, matriz solo 9–12, fail-fast true, sin auditoría. Consulta de runs por endpoint rechazada HTTP 400. Fuente oficial REMASEP 2026 https://deis.minsal.cl/sistemas/ y manual https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REMASEP/2026/MANUAL%20REMASEP%202026%20V1.0.pdf confirma registro por lugar de prestación, no residencia. Volúmenes aún no extraídos. No cerrar issue."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7399457109",
+        "texto": "Nuevo dato cuantitativo: CLAPES UC DT175 publicado noviembre 2026, tabla 11 y sección 10.1, reporta 2024 635.810 RM Fonasa MLE y 184.071 SNSS, total 819.881, participación MLE 77,55%. Fuente secundaria basada en Fonasa y DEIS: https://assets.clapesuc.cl/Doc_Trabajo175_Contribucion_sector_privado_salud_Chile_2015_2025_08cf5d8444.pdf#page=40 . Excluye Isapre y particulares. No extrapolar como demanda local observada. DEIS FAQ https://deis.minsal.cl/faqs/ confirma REM por establecimiento, no residencia. Pendiente extracción territorial."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/9#issuecomment-7401216413",
+        "texto": "2026-12-04: población observada Censo INE 2024 https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6 : Santa Cruz 41209, Nancagua 18723, Chépica 15668, Palmilla 13060, Peralillo 12493, Lolol 7791 = 108944. Área ampliada añade Pumanque 4559, Marchihue 8715, Pichilemu 19847, Litueche 8852 = 150917. Con referencia nacional previamente registrada 819881 RM / 18480432 censados (44.36 por mil, aproximación), mercado hipotético 403/558 RM mensuales, no ventas ni demanda observada local. 200 RM/mes implican 49.7%/35.8%. Manual privado 2026 https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REMASEP/2026/MANUAL%20REMASEP%202026%20V1.0.pdf identifica B1/B2; tablero DEIS https://deis.minsal.cl/sistemas/ informa mantenimiento; no se extrajo producción. Fuente alternativa regional MLE https://catalogo.dataobservatory.net/datos-y-recursos/prestaciones-de-fonasa-con-privados--6iMIQZ4Bfrv-BRyX8s83. No cerrar issue."
+      }
+    ]
+  },
+  {
+    "issue": 10,
+    "titulo": "IMG-02 | Oferta y competencia",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/10",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nCatastro Santa Cruz, Colchagua, Cardenal Caro y Rancagua. Distinguir sedes publicitadas de equipos físicos; Tesla, capacidad, precio, espera, fuentes y fecha. San Lorenzo 1,5 T confirmado por director.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": [
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/10#issuecomment-7398242072",
+        "texto": "RECHAZADO: Santa Cruz, provincia Colchagua, Región de O'Higgins, Chile; no Bolivia. Verificar prestadores chilenos."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/10#issuecomment-7398272695",
+        "texto": "Auditoría ronda 2: contexto corregido, sin prestadores ni evidencia; no excluir competidores fuera de Colchagua. No aprobar."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/10#issuecomment-7399288108",
+        "texto": "Evidencia web 03-12-2026: fuente original del prestador https://webdisk.cdsanlorenzo.cl/resonancia-magnetica-santa-cruz.html publica RM 1.5 T, J.J. Carvacho 37, Santa Cruz, 13 códigos de prestaciones y venta bono Fonasa. Apertura anunciada febrero/marzo 2026: https://www.imagenologiasanlorenzo.cl/articulos.html. Precios, volumen y disponibilidad efectiva no verificados. Mantener abierto."
+      }
+    ]
+  },
+  {
+    "issue": 11,
+    "titulo": "IMG-03 | Demanda institucional y espera",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/11",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nMercado Público, órdenes de compra, derivaciones, listas de espera. Separar montos adjudicados de ejecutados y evitar doble conteo.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": [
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/11#issuecomment-7393726386",
+        "texto": "Hallazgo verificado 03-12-2026: licitación 2107-58-LE26 Hospital Santa Cruz, RM hospitalizados no GES; adjudicación reportada 18-05-2026 a Sociedad Comercial Med Imagen Ltda. por CLP 21.815.000. Fuente oficial https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?qs=+7LJH4NnEm1Ut7FHGGirqQ%3D%3D ; adjudicación https://www.todolicitaciones.cl/licitacion/2107-58-LE26/convenio-de-suministro-por-compra-de-prestaciones-ambulatorias-de-resonancias-magneticas-para-pacientes-hospitalizados-no-ges . Datos históricos descargables por comprador desde 2015 https://datos-abiertos.chilecompra.cl/descargas/ordenes-y-licitaciones . Evaluar reutilización CORE Intelligence; no se ha comprobado operación actual ni acceso a suscripción comercial. Pendiente cantidades, precios unitarios y ejecución."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/11#issuecomment-7398242618",
+        "texto": "RECHAZADO como evidencia: metodología genérica sin contratos ni cantidades. Limitar a resonancia magnética, separar informes."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/11#issuecomment-7398273308",
+        "texto": "Auditoría ronda 2: esquema útil, sin extracción; clasificador 4215 no validado. No aprobar."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/11#issuecomment-7398281163",
+        "texto": "Ficha oficial https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?qs=+7LJH4NnEm1Ut7FHGGirqQ%3D%3D confirma 2107-58-LE26, resonancias hospitalizados no GES, ONU 85122201, cantidad publicada 1 unidad de convenio, NO un examen. Buscar texto y código; cantidades ejecutadas pendientes."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/11#issuecomment-7399288634",
+        "texto": "Evidencia 03-12-2026: ficha oficial Mercado Público ID 2107-58-LE26 https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?qs=+7LJH4NnEm1Ut7FHGGirqQ%3D%3D confirma compra de RM no GES hospitalizados. Fuente secundaria https://www.todolicitaciones.cl/licitacion/2107-58-LE26/convenio-de-suministro-por-compra-de-prestaciones-ambulatorias-de-resonancias-magneticas-para-pacientes-hospitalizados-no-ges informa adjudicación $21.815.000 a Med Imagen; 2025 ID 2107-17-LE25 $20.300.000 mismo proveedor. No equivalen a ejecución ni número de exámenes. Pendiente acta y OC."
+      }
+    ]
+  },
+  {
+    "issue": 12,
+    "titulo": "IMG-04 | Evaluación técnica y contractual",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/12",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nComparar equipo usado/nuevo, instalación, mantenimiento, disponibilidad, permisos, leasing, pago por examen, garantías y salida. Separar cotizaciones de supuestos.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": [
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/12#issuecomment-7398243256",
+        "texto": "PARCIAL: checklist útil, no cotizaciones. Resonancia no ionizante; no asumir tubos ni CAPEX cero en pago por examen."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/12#issuecomment-7398273873",
+        "texto": "Auditoría ronda 2: no cotizaciones; confunde leasing operativo/financiero y regulación ionizante. No aprobar como evidencia. Suspender prompts genéricos; siguiente etapa documentos originales."
+      }
+    ]
+  },
+  {
+    "issue": 13,
+    "titulo": "IMG-05 | Modelo financiero a cinco años",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nDepende de IMG-01 a 04. Flujos mensuales, inversión, IVA, capital de trabajo, deuda, VAN, TIR, DSCR, sensibilidad y escenarios. Separar flujo proyecto y socios.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": [
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7394100263",
+        "texto": "Directriz económica del director: criterio rector VAN respecto del costo de oportunidad de los recursos, TIR complementaria y comparación con segunda mejor alternativa factible de inversión de riesgo comparable. Evaluar VAN incremental entre modalidades mutuamente excluyentes, proyecto sin deuda y capital propio con financiamiento, horizonte y valor residual consistentes, flujos después de impuestos, capital de trabajo y costo de oportunidad de aportes en especie/tiempo. Justificar tasa de descuento sin arbitrariedad ni doble conteo del riesgo. Punto de equilibrio, liquidez, DSCR, sensibilidad y Monte Carlo son diagnósticos secundarios, no criterio principal. Incluir alternativa no invertir; no declarar rentabilidad hasta contar con evidencia suficiente."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7394124545",
+        "texto": "Nueva directriz del director: descomponer decisiones de inversión, propiedad del resonador, localización, explotación y financiamiento. Evaluar por separado negocio de propiedad del activo (comprar y arrendar a operador), negocio de explotación de activo ajeno (arriendo/pago por examen), integración propiedad+explotación y localizaciones alternativas, además de no invertir. Usar precios de transferencia de mercado, VAN incremental, costos de oportunidad, horizontes comparables y evitar doble conteo de flujos. Comparar compra para instalar y explotar en Santa Cruz con alternativas factibles, sin presuponer aprobación de ninguna decisión. Identificar interdependencias y optimizar combinaciones tras evaluación individual."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7394294232",
+        "texto": "Verificación computacional ejecutada con numpy_financial: flujos MM CLP pesimista [-785,-146.1,-114.6,-89.4,-76.8,-0.5], central [-685,-24,51.6,102,127.2,244], optimista [-590,109.2,228,307.2,346.8,496.6]. VAN 15% -1101.64/-405.75/+324.53; TIR no existe/-7.1136%/+31.6613%. Aritmética reproducida, no validación de supuestos. Costos fijos mensuales 19/16/14 MM; terminal incluye residual 70/100/130. Pendiente impuestos, IVA, recuperación capital trabajo, contratos y auditoría independiente."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7399322680",
+        "texto": "Sensibilidad ilustrativa, no evaluación definitiva: inversión incremental $800 millones, ingreso neto por examen $180.000, variable $45.000, fijo anual incremental $180 millones, descuento real 12%, flujo anual constante antes de impuestos, sin residual, deuda ni capital de trabajo. Volumen 100/200/300 mensuales. VAN 5/7/10 años (millones CLP): [{\"q\":100,\"f\":-18000000,\"van\":[-865,-882,-902]},{\"q\":200,\"f\":144000000,\"van\":[-281,-143,14]},{\"q\":300,\"f\":306000000,\"van\":[303,597,929]}]. Referencia externa de precios 2026 https://integraimagen.cl/arancel-fonasa-2026/; no es precio local. No cerrar issue."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7402394328",
+        "texto": "04-12-2026: extensión reproducible de los flujos originales registrados en #13 (MM CLP), no reemplaza escenario aprobado. Descuento 15% original, se retira residual del año 5 y se traslada sin cambio nominal al último año; flujo operativo año 5 constante en años 6–10 (-70,5/144/366,6); sin inversión de reposición, impuestos ni recuperación CT adicional. VAN incremental frente a no invertir: [{\"escenario\":\"pesimista\",\"van\":[-1101.64,-1167.11,-1236.63]},{\"escenario\":\"central\",\"van\":[-405.75,-301.48,-190.75]},{\"escenario\":\"optimista\",\"van\":[324.53,605.08,903.01]}]. Fórmula I0 + suma F_t/(1,15)^t + residual/(1,15)^H. Supuestos no validados, tasa no justificada, residual constante puede sobrevalorar horizontes largos. No equivale a comparación con segunda mejor alternativa ni autoriza inversión. Mantener abierto."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/13#issuecomment-7406106322",
+        "texto": "04-12-2026: nuevo contraste tarifario oficial MLE 2026 https://redsalud.ssmso.cl/wp-content/uploads/2026/05/1-Libro-Arancel-MLE-2026.pdf#page=38 : códigos 0405001/005/007 total publicado $215.350, beneficiario $107.670; no confundir copago con ingreso total ni tarifa con precio efectivo. Sensibilidad de umbral VAN=0 para inversión ilustrativa anterior $800 MM, fijo anual $180 MM, variable $45 mil, tasa 12%, sin residual/impuestos/CT, volumen constante: [{\"h\":5,\"breakEven180\":249,\"breakEven215\":197},{\"h\":7,\"breakEven180\":220,\"breakEven215\":174},{\"h\":10,\"breakEven180\":199,\"breakEven215\":158}]. No reemplaza flujos originales ni valida demanda. Competencia adicional: https://www.bioimagen.cl/ anuncia RM y Fonasa nivel 2 en red San Fernando/Santa Cruz/Nancagua (sede física RM no determinada); https://www.integramedica.cl/centros-medicos/integramedica-rancagua anuncia RM y arancel 2026; https://www.cdsanlorenzo.cl/centro-de-diagnostico-fb.html declara 3T en Rancagua. DEIS FAQ https://deis.minsal.cl/faqs/ indica bases abiertas hasta 2024, sin extracción local conseguida. Mantener issues abiertos."
+      }
+    ]
+  },
+  {
+    "issue": 14,
+    "titulo": "IMG-06 | Alternativas empresariales",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/14",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nTeleradiología, cobertura nocturna, informes especializados, alianzas, capacidad ociosa, tecnología. Investigar clientes, competencia, precios, regulación y pilotos.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": [
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/14#issuecomment-7393798325",
+        "texto": "Avance 03-12-2026: contratos teleradiología Hospital Salvador 1057489-154-LR26, 57600 unidades x $10690 = $615744000, IMALAB, 1 oferente (https://www.todolicitaciones.cl/licitacion/1057489-154-LR26/servicio-de-teleradiologia-para-transmision-de-imagenes-e-informes-radiologicos-a-distancia-para-el-hospital-del-salvador); San José 1549-39-LR25, 40784 x $12750 = $519996000, 5 oferentes (https://www.ganalicitaciones.cl/resultados/1549-39-LR25). Curicó 4465-32-LE26 teleinformes RM reportado desierto, verificar estado oficial https://www.claroestado.cl/licitacion/4465-32-LE26. HOSMET 538598-47-LR26 RIS/PACS y teleradiología 48 meses, cierre previsto 17 dic https://www.claroestado.cl/licitacion/538598-47-LR26. Competidores IMALAB, Atrys, APSORAD, SORAN, Teleradiologos, Estigia, MMRAD, SADIG. Guías SOCHRADI https://sochradi.cl/publicaciones/guias-clinicas-2/. Pendiente verificar actas originales, duración, ejecución, precios RM y costos. No asumir mercado sin competencia ni ingresos anuales."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/14#issuecomment-7393868302",
+        "texto": "Nueva alternativa estratégica propuesta por director: proveedor B2B de segundo piso de adjudicatarios de teleradiología, resolviendo informes ya contratados, excedentes, especialidades y cobertura. Investigar adjudicatarios, contratos y cláusulas de subcontratación, autorización, credenciales, protección de datos, responsabilidad clínica, SLA, precios mayoristas y capacidad. Modelo ilustrativo: ingreso mayorista $14.000, honorario $10.000, variable $500, contribución $3.500, fijo mensual $1.500.000, equilibrio 429 informes/mes. Todos los costos y precios mayoristas son supuestos. Priorizar validación comercial sin compromisos."
+      },
+      {
+        "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/14#issuecomment-7394002692",
+        "texto": "Nueva hipótesis del director: plataforma propia y servicio operado de optimización de imagenología para adjudicatarios, centros independientes, hospitales y clínicas. Nombre provisional ImageEye. Evaluar competencia RIS/PACS y workflow, integración DICOM/HL7/FHIR, optimización de agendas, capacidad, asignación de informes, SLA, calidad, costos y simulación; comparar SaaS, servicio gestionado y remuneración por resultados. Validar disposición a pagar, seguridad y normativa chilena, propiedad intelectual y pilotos con datos sintéticos. No iniciar desarrollo ni comprometer fondos. Mantener extracción de demanda territorial como ruta crítica."
+      }
+    ]
+  },
+  {
+    "issue": 15,
+    "titulo": "IMG-07 | Integración estratégica",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/15",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nDepende de IMG-01 a 06. Informe ejecutivo y técnico, matriz de decisión, riesgos y opciones de desarrollo. No recomendar inversión sin evidencia.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": []
+  },
+  {
+    "issue": 16,
+    "titulo": "IMG-08 | Auditoría independiente",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/16",
+    "estado": "open",
+    "encargo": "Registro maestro #8. Protocolo PMOA v1.0.\n\nDepende de IMG-07. Reproducir cálculos, revisar fuentes, denominadores, doble conteo y supuestos. Registrar fallos y máximo tres correcciones.\n\nAceptación: evidencia verificable, limitaciones explícitas y entregables reproducibles cuando corresponda. Estado: pendiente de ejecución; sin agente externo asignado efectivamente.",
+    "comentarios": []
+  },
+  {
+    "issue": 17,
+    "titulo": "IMG-09 | Anexo subsidios y cofinanciamiento",
+    "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/17",
+    "estado": "open",
+    "encargo": "Encargo aprobado por director. Evaluar instrumentos para resonador, teleradiología, software e innovación, alianzas y expansión. Corfo regional Desarrolla Inversión Productiva 2026 hasta $20m/60% (cerró septiembre); Semilla Inicia hasta $15m/75%; Expande hasta $25m + eventual $20m; Crea y Valida hasta $180m individual/$220m colaborativo, exige I+D y antigüedad 24 meses. Fuentes https://www.corfo.gob.cl/sites/cpp/convocatoria/desarrolla-inversion-productiva-ohiggins-2026/ https://www.corfo.gob.cl/sites/cpp/programa/semilla-inicia/ https://www.corfo.gob.cl/sites/cpp/programa/semilla-expande/ https://www.corfo.gob.cl/sites/cpp/programa/crea-y-valida/ . Ampliar a Sercotec, Start-Up Chile, ANID, GORE, garantías y crédito diferenciados de subsidios. Verificar elegibilidad, gastos admisibles, fechas, aportes y compatibilidad. No asumir adjudicación en escenario base. Integrar a IMG-07. Sin postulaciones ni gastos autorizados.",
+    "comentarios": []
+  }
+]

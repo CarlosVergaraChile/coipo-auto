@@ -1,0 +1,38 @@
+
+================================================================
+              RESUMEN DE EXPORTACION - OpenREM
+================================================================
+
+ARCHIVO DE DATOS: undefined.csv
+
+----------------------------------------------------------------
+                     PARAMETROS DE CONSULTA
+----------------------------------------------------------------
+
+  Serie REM:        Serie BS - Atenciones y Apoyo Diagnostico (2019-2026)
+  Ano:              2026
+  Hoja:             B17 - RESUMEN ATENCIONES Y ACTIVIDADES DE APOYO DIAGNOSTICO Y TERAPEUTICO
+  Seccion:          SECCION_A - ATENCION ABIERTA
+  
+  Servicio Salud:   Servicio DE SALUD O'Higgins
+  Periodo:          Enero a Octubre 2026
+  
+  Filas:            38
+  Columnas:         2
+
+----------------------------------------------------------------
+                     RESULTADO
+----------------------------------------------------------------
+
+  Total registros:  5,406
+  Formato:          CSV
+  
+----------------------------------------------------------------
+                     INFORMACION DE EXPORTACION
+----------------------------------------------------------------
+
+  Fecha y hora:     undefined
+  Sistema:          OpenREM
+  URL:              openrem.cl
+
+================================================================

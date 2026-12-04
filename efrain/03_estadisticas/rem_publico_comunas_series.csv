@@ -1,0 +1,527 @@
+ventana,anio,serie,zona,comuna,modalidad,indicador,valor,meses_con_registro,establecimientos_con_registro
+publicado,2024,BM,Ampliada,Litueche,Ecografía,compra_sin_desglose,120,3,1
+publicado,2024,BM,Ampliada,Litueche,Ecografía,produccion_propia,0,3,1
+publicado,2024,BM,Ampliada,Litueche,Radiografía,compra_sin_desglose,21,2,1
+publicado,2024,BM,Ampliada,Litueche,Radiografía,produccion_propia,0,2,1
+publicado,2024,BM,Polo,Rancagua,Ecografía,produccion_propia,779,12,2
+publicado,2024,BM,Polo,Rancagua,Radiografía,compra_sin_desglose,6218,12,1
+publicado,2024,BM,Polo,Rancagua,Radiografía,produccion_propia,11613,12,4
+publicado,2024,BM,Polo,San Fernando,Ecografía,compra_sin_desglose,0,12,1
+publicado,2024,BM,Polo,San Fernando,Ecografía,produccion_propia,2227,12,3
+publicado,2024,BM,Polo,San Fernando,Mamografía,compra_sin_desglose,0,12,1
+publicado,2024,BM,Polo,San Fernando,Mamografía,produccion_propia,4255,12,1
+publicado,2024,BM,Polo,San Fernando,Radiografía,compra_sin_desglose,0,7,1
+publicado,2024,BM,Polo,San Fernando,Radiografía,produccion_propia,220,8,3
+publicado,2024,BM,Primaria,Chépica,Ecografía,produccion_propia,1048,12,1
+publicado,2024,BM,Primaria,Lolol,Ecografía,compra_sin_desglose,96,7,1
+publicado,2024,BM,Primaria,Lolol,Ecografía,produccion_propia,0,7,1
+publicado,2024,BM,Primaria,Lolol,Mamografía,compra_sin_desglose,394,6,1
+publicado,2024,BM,Primaria,Lolol,Mamografía,produccion_propia,0,6,1
+publicado,2024,BM,Primaria,Lolol,Radiografía,compra_sin_desglose,78,10,1
+publicado,2024,BM,Primaria,Lolol,Radiografía,produccion_propia,0,10,1
+publicado,2024,BM,Primaria,Nancagua,Ecografía,compra_sin_desglose,0,1,1
+publicado,2024,BM,Primaria,Nancagua,Ecografía,produccion_propia,200,12,1
+publicado,2024,BM,Primaria,Nancagua,Radiografía,compra_sin_desglose,1064,12,1
+publicado,2024,BM,Primaria,Nancagua,Radiografía,produccion_propia,0,12,1
+publicado,2024,BM,Primaria,Palmilla,Radiografía,compra_sin_desglose,413,1,1
+publicado,2024,BM,Primaria,Palmilla,Radiografía,produccion_propia,0,1,1
+publicado,2024,BM,Primaria,Peralillo,Ecografía,compra_sin_desglose,234,9,1
+publicado,2024,BM,Primaria,Peralillo,Ecografía,produccion_propia,49,12,1
+publicado,2024,BM,Primaria,Peralillo,Mamografía,compra_sin_desglose,604,7,1
+publicado,2024,BM,Primaria,Peralillo,Mamografía,produccion_propia,36,7,1
+publicado,2024,BM,Primaria,Peralillo,Radiografía,compra_sin_desglose,639,11,1
+publicado,2024,BM,Primaria,Peralillo,Radiografía,produccion_propia,0,11,1
+publicado,2024,BM,Primaria,Santa Cruz,Ecografía,produccion_propia,1435,9,1
+publicado,2024,BM,Primaria,Santa Cruz,Mamografía,compra_sin_desglose,2673,6,1
+publicado,2024,BM,Primaria,Santa Cruz,Mamografía,produccion_propia,0,6,1
+publicado,2024,BM,Primaria,Santa Cruz,Radiografía,produccion_propia,6854,12,2
+publicado,2024,BS,Ampliada,Litueche,Ecografía,produccion_propia,15,12,1
+publicado,2024,BS,Ampliada,Litueche,Mamografía,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Litueche,Radiografía,produccion_propia,2657,12,1
+publicado,2024,BS,Ampliada,Litueche,Resonancia magnética,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Litueche,Tomografía computarizada,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Marchigüe,Ecografía,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Marchigüe,Mamografía,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Marchigüe,Radiografía,produccion_propia,2682,12,1
+publicado,2024,BS,Ampliada,Marchigüe,Resonancia magnética,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Marchigüe,Tomografía computarizada,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Pichilemu,Ecografía,compra_extrasistema,28,2,1
+publicado,2024,BS,Ampliada,Pichilemu,Ecografía,produccion_propia,555,12,1
+publicado,2024,BS,Ampliada,Pichilemu,Mamografía,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Pichilemu,Radiografía,produccion_propia,10344,12,1
+publicado,2024,BS,Ampliada,Pichilemu,Resonancia magnética,produccion_propia,0,12,1
+publicado,2024,BS,Ampliada,Pichilemu,Tomografía computarizada,produccion_propia,0,12,1
+publicado,2024,BS,Polo,Rancagua,Ecografía,produccion_propia,19502,12,4
+publicado,2024,BS,Polo,Rancagua,Mamografía,produccion_propia,1600,12,4
+publicado,2024,BS,Polo,Rancagua,Radiografía,compra_sistema,8,1,1
+publicado,2024,BS,Polo,Rancagua,Radiografía,produccion_propia,73840,12,4
+publicado,2024,BS,Polo,Rancagua,Resonancia magnética,produccion_propia,5073,12,4
+publicado,2024,BS,Polo,Rancagua,Tomografía computarizada,produccion_propia,46365,12,4
+publicado,2024,BS,Polo,San Fernando,Ecografía,produccion_propia,10753,12,1
+publicado,2024,BS,Polo,San Fernando,Mamografía,produccion_propia,271,12,1
+publicado,2024,BS,Polo,San Fernando,Radiografía,produccion_propia,32534,12,1
+publicado,2024,BS,Polo,San Fernando,Tomografía computarizada,produccion_propia,26595,12,1
+publicado,2024,BS,Primaria,Lolol,Ecografía,produccion_propia,40,12,1
+publicado,2024,BS,Primaria,Lolol,Mamografía,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Lolol,Radiografía,produccion_propia,6436,12,1
+publicado,2024,BS,Primaria,Lolol,Resonancia magnética,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Lolol,Tomografía computarizada,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Nancagua,Ecografía,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Nancagua,Mamografía,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Nancagua,Radiografía,produccion_propia,6384,12,1
+publicado,2024,BS,Primaria,Nancagua,Resonancia magnética,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Nancagua,Tomografía computarizada,produccion_propia,0,12,1
+publicado,2024,BS,Primaria,Santa Cruz,Ecografía,compra_extrasistema,7,4,1
+publicado,2024,BS,Primaria,Santa Cruz,Ecografía,produccion_propia,2913,12,2
+publicado,2024,BS,Primaria,Santa Cruz,Mamografía,produccion_propia,93,12,2
+publicado,2024,BS,Primaria,Santa Cruz,Radiografía,produccion_propia,21605,12,2
+publicado,2024,BS,Primaria,Santa Cruz,Resonancia magnética,compra_extrasistema,11,5,1
+publicado,2024,BS,Primaria,Santa Cruz,Resonancia magnética,produccion_propia,0,12,2
+publicado,2024,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_extrasistema,30,2,1
+publicado,2024,BS,Primaria,Santa Cruz,Tomografía computarizada,produccion_propia,10857,12,2
+publicado,2025,BM,Ampliada,Litueche,Radiografía,compra_sin_desglose,2,1,1
+publicado,2025,BM,Ampliada,Litueche,Radiografía,produccion_propia,0,1,1
+publicado,2025,BM,Ampliada,Pichilemu,Ecografía,produccion_propia,34,1,3
+publicado,2025,BM,Polo,Rancagua,Ecografía,produccion_propia,1155,12,4
+publicado,2025,BM,Polo,Rancagua,Mamografía,produccion_propia,154,2,1
+publicado,2025,BM,Polo,Rancagua,Radiografía,compra_sin_desglose,7116,11,3
+publicado,2025,BM,Polo,Rancagua,Radiografía,produccion_propia,8644,12,4
+publicado,2025,BM,Polo,San Fernando,Ecografía,compra_sin_desglose,0,6,1
+publicado,2025,BM,Polo,San Fernando,Ecografía,produccion_propia,712,10,1
+publicado,2025,BM,Polo,San Fernando,Mamografía,compra_sin_desglose,0,6,1
+publicado,2025,BM,Polo,San Fernando,Mamografía,produccion_propia,2317,7,1
+publicado,2025,BM,Primaria,Chépica,Ecografía,produccion_propia,969,12,1
+publicado,2025,BM,Primaria,Lolol,Mamografía,compra_sin_desglose,72,2,1
+publicado,2025,BM,Primaria,Lolol,Mamografía,produccion_propia,0,2,1
+publicado,2025,BM,Primaria,Lolol,Radiografía,compra_sin_desglose,10,5,2
+publicado,2025,BM,Primaria,Lolol,Radiografía,produccion_propia,0,5,2
+publicado,2025,BM,Primaria,Nancagua,Ecografía,compra_sin_desglose,14,1,1
+publicado,2025,BM,Primaria,Nancagua,Ecografía,produccion_propia,195,12,1
+publicado,2025,BM,Primaria,Nancagua,Radiografía,compra_sin_desglose,777,12,1
+publicado,2025,BM,Primaria,Nancagua,Radiografía,produccion_propia,0,12,1
+publicado,2025,BM,Primaria,Palmilla,Radiografía,compra_sin_desglose,2,1,1
+publicado,2025,BM,Primaria,Palmilla,Radiografía,produccion_propia,0,1,1
+publicado,2025,BM,Primaria,Peralillo,Ecografía,compra_sin_desglose,11,1,1
+publicado,2025,BM,Primaria,Peralillo,Ecografía,produccion_propia,132,11,1
+publicado,2025,BM,Primaria,Peralillo,Mamografía,compra_sin_desglose,420,6,1
+publicado,2025,BM,Primaria,Peralillo,Mamografía,produccion_propia,0,6,1
+publicado,2025,BM,Primaria,Peralillo,Radiografía,compra_sin_desglose,567,12,1
+publicado,2025,BM,Primaria,Peralillo,Radiografía,produccion_propia,0,12,1
+publicado,2025,BM,Primaria,Santa Cruz,Ecografía,compra_sin_desglose,0,1,1
+publicado,2025,BM,Primaria,Santa Cruz,Ecografía,produccion_propia,146,10,1
+publicado,2025,BM,Primaria,Santa Cruz,Radiografía,produccion_propia,5331,12,2
+publicado,2025,BS,Ampliada,Litueche,Ecografía,compra_extrasistema,0,9,1
+publicado,2025,BS,Ampliada,Litueche,Ecografía,compra_sistema,0,9,1
+publicado,2025,BS,Ampliada,Litueche,Ecografía,produccion_propia,181,9,1
+publicado,2025,BS,Ampliada,Litueche,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Ampliada,Litueche,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Ampliada,Litueche,Radiografía,produccion_propia,2939,12,1
+publicado,2025,BS,Ampliada,Marchigüe,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Ampliada,Marchigüe,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Ampliada,Marchigüe,Radiografía,produccion_propia,2735,12,1
+publicado,2025,BS,Ampliada,Pichilemu,Ecografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Ampliada,Pichilemu,Ecografía,compra_sistema,0,12,1
+publicado,2025,BS,Ampliada,Pichilemu,Ecografía,produccion_propia,528,12,1
+publicado,2025,BS,Ampliada,Pichilemu,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Ampliada,Pichilemu,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Ampliada,Pichilemu,Radiografía,produccion_propia,16543,12,1
+publicado,2025,BS,Polo,Rancagua,Ecografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Ecografía,compra_sistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Ecografía,produccion_propia,19945,12,1
+publicado,2025,BS,Polo,Rancagua,Mamografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Mamografía,compra_sistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Mamografía,produccion_propia,801,12,1
+publicado,2025,BS,Polo,Rancagua,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Radiografía,produccion_propia,73022,12,1
+publicado,2025,BS,Polo,Rancagua,Resonancia magnética,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Resonancia magnética,compra_sistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Resonancia magnética,produccion_propia,5179,12,1
+publicado,2025,BS,Polo,Rancagua,Tomografía computarizada,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Tomografía computarizada,compra_sistema,0,12,1
+publicado,2025,BS,Polo,Rancagua,Tomografía computarizada,produccion_propia,48110,12,1
+publicado,2025,BS,Polo,San Fernando,Ecografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,San Fernando,Ecografía,compra_sistema,0,12,1
+publicado,2025,BS,Polo,San Fernando,Ecografía,produccion_propia,12222,12,1
+publicado,2025,BS,Polo,San Fernando,Mamografía,compra_extrasistema,0,11,1
+publicado,2025,BS,Polo,San Fernando,Mamografía,compra_sistema,0,11,1
+publicado,2025,BS,Polo,San Fernando,Mamografía,produccion_propia,190,11,1
+publicado,2025,BS,Polo,San Fernando,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,San Fernando,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Polo,San Fernando,Radiografía,produccion_propia,32096,12,1
+publicado,2025,BS,Polo,San Fernando,Tomografía computarizada,compra_extrasistema,0,12,1
+publicado,2025,BS,Polo,San Fernando,Tomografía computarizada,compra_sistema,0,12,1
+publicado,2025,BS,Polo,San Fernando,Tomografía computarizada,produccion_propia,28486,12,1
+publicado,2025,BS,Primaria,Lolol,Ecografía,compra_extrasistema,0,8,1
+publicado,2025,BS,Primaria,Lolol,Ecografía,compra_sistema,0,8,1
+publicado,2025,BS,Primaria,Lolol,Ecografía,produccion_propia,16,8,1
+publicado,2025,BS,Primaria,Lolol,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Primaria,Lolol,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Primaria,Lolol,Radiografía,produccion_propia,6669,12,1
+publicado,2025,BS,Primaria,Nancagua,Radiografía,compra_extrasistema,0,12,1
+publicado,2025,BS,Primaria,Nancagua,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Primaria,Nancagua,Radiografía,produccion_propia,6860,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Ecografía,compra_extrasistema,2,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Ecografía,compra_sistema,2,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Ecografía,produccion_propia,3747,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Mamografía,compra_extrasistema,230,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Mamografía,compra_sistema,0,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Mamografía,produccion_propia,91,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Radiografía,compra_extrasistema,70,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Radiografía,compra_sistema,0,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Radiografía,produccion_propia,19737,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Resonancia magnética,compra_extrasistema,80,11,1
+publicado,2025,BS,Primaria,Santa Cruz,Resonancia magnética,produccion_propia,0,11,1
+publicado,2025,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_extrasistema,1,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_sistema,0,12,1
+publicado,2025,BS,Primaria,Santa Cruz,Tomografía computarizada,produccion_propia,11971,12,1
+publicado,2026,BM,Ampliada,Litueche,Radiografía,compra_sin_desglose,7,1,2
+publicado,2026,BM,Ampliada,Litueche,Radiografía,produccion_propia,0,1,2
+publicado,2026,BM,Ampliada,Pichilemu,Ecografía,produccion_propia,28,1,3
+publicado,2026,BM,Polo,Rancagua,Ecografía,produccion_propia,108,1,2
+publicado,2026,BM,Polo,Rancagua,Radiografía,compra_sin_desglose,740,1,3
+publicado,2026,BM,Polo,Rancagua,Radiografía,produccion_propia,932,1,5
+publicado,2026,BM,Primaria,Chépica,Ecografía,produccion_propia,81,1,1
+publicado,2026,BM,Primaria,Nancagua,Ecografía,produccion_propia,20,1,1
+publicado,2026,BM,Primaria,Nancagua,Radiografía,compra_sin_desglose,69,1,1
+publicado,2026,BM,Primaria,Nancagua,Radiografía,produccion_propia,0,1,1
+publicado,2026,BM,Primaria,Peralillo,Ecografía,compra_sin_desglose,22,1,1
+publicado,2026,BM,Primaria,Peralillo,Ecografía,produccion_propia,0,1,1
+publicado,2026,BM,Primaria,Peralillo,Mamografía,compra_sin_desglose,26,1,1
+publicado,2026,BM,Primaria,Peralillo,Mamografía,produccion_propia,0,1,1
+publicado,2026,BM,Primaria,Peralillo,Radiografía,compra_sin_desglose,35,1,1
+publicado,2026,BM,Primaria,Peralillo,Radiografía,produccion_propia,0,1,1
+publicado,2026,BM,Primaria,Santa Cruz,Ecografía,produccion_propia,18,1,1
+publicado,2026,BM,Primaria,Santa Cruz,Mamografía,compra_sin_desglose,399,1,1
+publicado,2026,BM,Primaria,Santa Cruz,Mamografía,produccion_propia,0,1,1
+publicado,2026,BM,Primaria,Santa Cruz,Radiografía,produccion_propia,808,1,2
+publicado,2026,BS,Ampliada,Litueche,Ecografía,compra_extrasistema,0,9,1
+publicado,2026,BS,Ampliada,Litueche,Ecografía,compra_sistema,0,9,1
+publicado,2026,BS,Ampliada,Litueche,Ecografía,produccion_propia,201,9,1
+publicado,2026,BS,Ampliada,Litueche,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Ampliada,Litueche,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Ampliada,Litueche,Radiografía,produccion_propia,2997,10,1
+publicado,2026,BS,Ampliada,Marchigüe,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Ampliada,Marchigüe,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Ampliada,Marchigüe,Radiografía,produccion_propia,2559,10,1
+publicado,2026,BS,Ampliada,Pichilemu,Ecografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Ampliada,Pichilemu,Ecografía,compra_sistema,0,10,1
+publicado,2026,BS,Ampliada,Pichilemu,Ecografía,produccion_propia,445,10,1
+publicado,2026,BS,Ampliada,Pichilemu,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Ampliada,Pichilemu,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Ampliada,Pichilemu,Radiografía,produccion_propia,13721,10,1
+publicado,2026,BS,Polo,Rancagua,Ecografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Ecografía,compra_sistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Ecografía,produccion_propia,17850,10,1
+publicado,2026,BS,Polo,Rancagua,Mamografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Mamografía,compra_sistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Mamografía,produccion_propia,587,10,1
+publicado,2026,BS,Polo,Rancagua,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Radiografía,produccion_propia,60861,10,1
+publicado,2026,BS,Polo,Rancagua,Resonancia magnética,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Resonancia magnética,compra_sistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Resonancia magnética,produccion_propia,5127,10,1
+publicado,2026,BS,Polo,Rancagua,Tomografía computarizada,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Tomografía computarizada,compra_sistema,0,10,1
+publicado,2026,BS,Polo,Rancagua,Tomografía computarizada,produccion_propia,43055,10,1
+publicado,2026,BS,Polo,San Fernando,Ecografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Ecografía,compra_sistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Ecografía,produccion_propia,10148,10,1
+publicado,2026,BS,Polo,San Fernando,Mamografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Mamografía,compra_sistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Mamografía,produccion_propia,117,10,1
+publicado,2026,BS,Polo,San Fernando,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Radiografía,produccion_propia,29395,10,1
+publicado,2026,BS,Polo,San Fernando,Resonancia magnética,compra_extrasistema,0,2,1
+publicado,2026,BS,Polo,San Fernando,Resonancia magnética,compra_sistema,0,2,1
+publicado,2026,BS,Polo,San Fernando,Resonancia magnética,produccion_propia,2,2,1
+publicado,2026,BS,Polo,San Fernando,Tomografía computarizada,compra_extrasistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Tomografía computarizada,compra_sistema,0,10,1
+publicado,2026,BS,Polo,San Fernando,Tomografía computarizada,produccion_propia,24717,10,1
+publicado,2026,BS,Primaria,Lolol,Ecografía,compra_extrasistema,0,8,1
+publicado,2026,BS,Primaria,Lolol,Ecografía,compra_sistema,0,8,1
+publicado,2026,BS,Primaria,Lolol,Ecografía,produccion_propia,13,8,1
+publicado,2026,BS,Primaria,Lolol,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Primaria,Lolol,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Primaria,Lolol,Radiografía,produccion_propia,5871,10,1
+publicado,2026,BS,Primaria,Nancagua,Radiografía,compra_extrasistema,0,10,1
+publicado,2026,BS,Primaria,Nancagua,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Primaria,Nancagua,Radiografía,produccion_propia,5939,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Ecografía,compra_extrasistema,3,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Ecografía,compra_sistema,0,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Ecografía,produccion_propia,2577,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Mamografía,compra_extrasistema,0,9,1
+publicado,2026,BS,Primaria,Santa Cruz,Mamografía,compra_sistema,0,9,1
+publicado,2026,BS,Primaria,Santa Cruz,Mamografía,produccion_propia,76,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Radiografía,compra_extrasistema,1,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Radiografía,compra_sistema,0,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Radiografía,produccion_propia,14733,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Resonancia magnética,compra_extrasistema,126,8,1
+publicado,2026,BS,Primaria,Santa Cruz,Resonancia magnética,produccion_propia,0,8,1
+publicado,2026,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_extrasistema,0,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_sistema,0,10,1
+publicado,2026,BS,Primaria,Santa Cruz,Tomografía computarizada,produccion_propia,10444,10,1
+ene_oct,2024,BM,Ampliada,Litueche,Ecografía,compra_sin_desglose,120,3,1
+ene_oct,2024,BM,Ampliada,Litueche,Ecografía,produccion_propia,0,3,1
+ene_oct,2024,BM,Ampliada,Litueche,Radiografía,compra_sin_desglose,21,2,1
+ene_oct,2024,BM,Ampliada,Litueche,Radiografía,produccion_propia,0,2,1
+ene_oct,2024,BM,Polo,Rancagua,Ecografía,produccion_propia,640,10,2
+ene_oct,2024,BM,Polo,Rancagua,Radiografía,compra_sin_desglose,5092,10,1
+ene_oct,2024,BM,Polo,Rancagua,Radiografía,produccion_propia,9946,10,4
+ene_oct,2024,BM,Polo,San Fernando,Ecografía,compra_sin_desglose,0,10,1
+ene_oct,2024,BM,Polo,San Fernando,Ecografía,produccion_propia,1902,10,3
+ene_oct,2024,BM,Polo,San Fernando,Mamografía,compra_sin_desglose,0,10,1
+ene_oct,2024,BM,Polo,San Fernando,Mamografía,produccion_propia,3577,10,1
+ene_oct,2024,BM,Polo,San Fernando,Radiografía,compra_sin_desglose,0,6,1
+ene_oct,2024,BM,Polo,San Fernando,Radiografía,produccion_propia,199,7,3
+ene_oct,2024,BM,Primaria,Chépica,Ecografía,produccion_propia,933,10,1
+ene_oct,2024,BM,Primaria,Lolol,Ecografía,compra_sin_desglose,58,5,1
+ene_oct,2024,BM,Primaria,Lolol,Ecografía,produccion_propia,0,5,1
+ene_oct,2024,BM,Primaria,Lolol,Mamografía,compra_sin_desglose,309,4,1
+ene_oct,2024,BM,Primaria,Lolol,Mamografía,produccion_propia,0,4,1
+ene_oct,2024,BM,Primaria,Lolol,Radiografía,compra_sin_desglose,77,9,1
+ene_oct,2024,BM,Primaria,Lolol,Radiografía,produccion_propia,0,9,1
+ene_oct,2024,BM,Primaria,Nancagua,Ecografía,compra_sin_desglose,0,1,1
+ene_oct,2024,BM,Primaria,Nancagua,Ecografía,produccion_propia,171,10,1
+ene_oct,2024,BM,Primaria,Nancagua,Radiografía,compra_sin_desglose,929,10,1
+ene_oct,2024,BM,Primaria,Nancagua,Radiografía,produccion_propia,0,10,1
+ene_oct,2024,BM,Primaria,Palmilla,Radiografía,compra_sin_desglose,413,1,1
+ene_oct,2024,BM,Primaria,Palmilla,Radiografía,produccion_propia,0,1,1
+ene_oct,2024,BM,Primaria,Peralillo,Ecografía,compra_sin_desglose,227,7,1
+ene_oct,2024,BM,Primaria,Peralillo,Ecografía,produccion_propia,42,10,1
+ene_oct,2024,BM,Primaria,Peralillo,Mamografía,compra_sin_desglose,604,7,1
+ene_oct,2024,BM,Primaria,Peralillo,Mamografía,produccion_propia,36,7,1
+ene_oct,2024,BM,Primaria,Peralillo,Radiografía,compra_sin_desglose,590,9,1
+ene_oct,2024,BM,Primaria,Peralillo,Radiografía,produccion_propia,0,9,1
+ene_oct,2024,BM,Primaria,Santa Cruz,Ecografía,produccion_propia,1106,7,1
+ene_oct,2024,BM,Primaria,Santa Cruz,Mamografía,compra_sin_desglose,1950,4,1
+ene_oct,2024,BM,Primaria,Santa Cruz,Mamografía,produccion_propia,0,4,1
+ene_oct,2024,BM,Primaria,Santa Cruz,Radiografía,produccion_propia,5712,10,2
+ene_oct,2024,BS,Ampliada,Litueche,Ecografía,produccion_propia,15,10,1
+ene_oct,2024,BS,Ampliada,Litueche,Mamografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Litueche,Radiografía,produccion_propia,2162,10,1
+ene_oct,2024,BS,Ampliada,Litueche,Resonancia magnética,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Litueche,Tomografía computarizada,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Marchigüe,Ecografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Marchigüe,Mamografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Marchigüe,Radiografía,produccion_propia,2285,10,1
+ene_oct,2024,BS,Ampliada,Marchigüe,Resonancia magnética,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Marchigüe,Tomografía computarizada,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Pichilemu,Ecografía,compra_extrasistema,28,2,1
+ene_oct,2024,BS,Ampliada,Pichilemu,Ecografía,produccion_propia,462,10,1
+ene_oct,2024,BS,Ampliada,Pichilemu,Mamografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Pichilemu,Radiografía,produccion_propia,8688,10,1
+ene_oct,2024,BS,Ampliada,Pichilemu,Resonancia magnética,produccion_propia,0,10,1
+ene_oct,2024,BS,Ampliada,Pichilemu,Tomografía computarizada,produccion_propia,0,10,1
+ene_oct,2024,BS,Polo,Rancagua,Ecografía,produccion_propia,16823,10,4
+ene_oct,2024,BS,Polo,Rancagua,Mamografía,produccion_propia,1373,10,4
+ene_oct,2024,BS,Polo,Rancagua,Radiografía,compra_sistema,8,1,1
+ene_oct,2024,BS,Polo,Rancagua,Radiografía,produccion_propia,61733,10,4
+ene_oct,2024,BS,Polo,Rancagua,Resonancia magnética,produccion_propia,4315,10,4
+ene_oct,2024,BS,Polo,Rancagua,Tomografía computarizada,produccion_propia,38545,10,4
+ene_oct,2024,BS,Polo,San Fernando,Ecografía,produccion_propia,9012,10,1
+ene_oct,2024,BS,Polo,San Fernando,Mamografía,produccion_propia,243,10,1
+ene_oct,2024,BS,Polo,San Fernando,Radiografía,produccion_propia,26839,10,1
+ene_oct,2024,BS,Polo,San Fernando,Tomografía computarizada,produccion_propia,22141,10,1
+ene_oct,2024,BS,Primaria,Lolol,Ecografía,produccion_propia,38,10,1
+ene_oct,2024,BS,Primaria,Lolol,Mamografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Lolol,Radiografía,produccion_propia,5171,10,1
+ene_oct,2024,BS,Primaria,Lolol,Resonancia magnética,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Lolol,Tomografía computarizada,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Nancagua,Ecografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Nancagua,Mamografía,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Nancagua,Radiografía,produccion_propia,5293,10,1
+ene_oct,2024,BS,Primaria,Nancagua,Resonancia magnética,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Nancagua,Tomografía computarizada,produccion_propia,0,10,1
+ene_oct,2024,BS,Primaria,Santa Cruz,Ecografía,compra_extrasistema,5,3,1
+ene_oct,2024,BS,Primaria,Santa Cruz,Ecografía,produccion_propia,2523,10,2
+ene_oct,2024,BS,Primaria,Santa Cruz,Mamografía,produccion_propia,90,10,2
+ene_oct,2024,BS,Primaria,Santa Cruz,Radiografía,produccion_propia,17857,10,2
+ene_oct,2024,BS,Primaria,Santa Cruz,Resonancia magnética,compra_extrasistema,5,4,1
+ene_oct,2024,BS,Primaria,Santa Cruz,Resonancia magnética,produccion_propia,0,10,2
+ene_oct,2024,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_extrasistema,26,1,1
+ene_oct,2024,BS,Primaria,Santa Cruz,Tomografía computarizada,produccion_propia,9239,10,2
+ene_oct,2025,BM,Ampliada,Pichilemu,Ecografía,produccion_propia,34,1,3
+ene_oct,2025,BM,Polo,Rancagua,Ecografía,produccion_propia,909,10,4
+ene_oct,2025,BM,Polo,Rancagua,Mamografía,produccion_propia,154,2,1
+ene_oct,2025,BM,Polo,Rancagua,Radiografía,compra_sin_desglose,6028,9,3
+ene_oct,2025,BM,Polo,Rancagua,Radiografía,produccion_propia,6933,10,4
+ene_oct,2025,BM,Polo,San Fernando,Ecografía,compra_sin_desglose,0,6,1
+ene_oct,2025,BM,Polo,San Fernando,Ecografía,produccion_propia,648,9,1
+ene_oct,2025,BM,Polo,San Fernando,Mamografía,compra_sin_desglose,0,6,1
+ene_oct,2025,BM,Polo,San Fernando,Mamografía,produccion_propia,2317,7,1
+ene_oct,2025,BM,Primaria,Chépica,Ecografía,produccion_propia,813,10,1
+ene_oct,2025,BM,Primaria,Lolol,Mamografía,compra_sin_desglose,20,1,1
+ene_oct,2025,BM,Primaria,Lolol,Mamografía,produccion_propia,0,1,1
+ene_oct,2025,BM,Primaria,Lolol,Radiografía,compra_sin_desglose,10,5,2
+ene_oct,2025,BM,Primaria,Lolol,Radiografía,produccion_propia,0,5,2
+ene_oct,2025,BM,Primaria,Nancagua,Ecografía,compra_sin_desglose,14,1,1
+ene_oct,2025,BM,Primaria,Nancagua,Ecografía,produccion_propia,157,10,1
+ene_oct,2025,BM,Primaria,Nancagua,Radiografía,compra_sin_desglose,648,10,1
+ene_oct,2025,BM,Primaria,Nancagua,Radiografía,produccion_propia,0,10,1
+ene_oct,2025,BM,Primaria,Palmilla,Radiografía,compra_sin_desglose,2,1,1
+ene_oct,2025,BM,Primaria,Palmilla,Radiografía,produccion_propia,0,1,1
+ene_oct,2025,BM,Primaria,Peralillo,Ecografía,compra_sin_desglose,11,1,1
+ene_oct,2025,BM,Primaria,Peralillo,Ecografía,produccion_propia,96,9,1
+ene_oct,2025,BM,Primaria,Peralillo,Mamografía,compra_sin_desglose,399,4,1
+ene_oct,2025,BM,Primaria,Peralillo,Mamografía,produccion_propia,0,4,1
+ene_oct,2025,BM,Primaria,Peralillo,Radiografía,compra_sin_desglose,496,10,1
+ene_oct,2025,BM,Primaria,Peralillo,Radiografía,produccion_propia,0,10,1
+ene_oct,2025,BM,Primaria,Santa Cruz,Ecografía,compra_sin_desglose,0,1,1
+ene_oct,2025,BM,Primaria,Santa Cruz,Ecografía,produccion_propia,113,8,1
+ene_oct,2025,BM,Primaria,Santa Cruz,Radiografía,produccion_propia,4368,10,2
+ene_oct,2025,BS,Ampliada,Litueche,Ecografía,compra_extrasistema,0,7,1
+ene_oct,2025,BS,Ampliada,Litueche,Ecografía,compra_sistema,0,7,1
+ene_oct,2025,BS,Ampliada,Litueche,Ecografía,produccion_propia,130,7,1
+ene_oct,2025,BS,Ampliada,Litueche,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Ampliada,Litueche,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Ampliada,Litueche,Radiografía,produccion_propia,2642,10,1
+ene_oct,2025,BS,Ampliada,Marchigüe,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Ampliada,Marchigüe,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Ampliada,Marchigüe,Radiografía,produccion_propia,2324,10,1
+ene_oct,2025,BS,Ampliada,Pichilemu,Ecografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Ampliada,Pichilemu,Ecografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Ampliada,Pichilemu,Ecografía,produccion_propia,444,10,1
+ene_oct,2025,BS,Ampliada,Pichilemu,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Ampliada,Pichilemu,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Ampliada,Pichilemu,Radiografía,produccion_propia,13424,10,1
+ene_oct,2025,BS,Polo,Rancagua,Ecografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Ecografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Ecografía,produccion_propia,16695,10,1
+ene_oct,2025,BS,Polo,Rancagua,Mamografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Mamografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Mamografía,produccion_propia,705,10,1
+ene_oct,2025,BS,Polo,Rancagua,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Radiografía,produccion_propia,60765,10,1
+ene_oct,2025,BS,Polo,Rancagua,Resonancia magnética,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Resonancia magnética,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Resonancia magnética,produccion_propia,4277,10,1
+ene_oct,2025,BS,Polo,Rancagua,Tomografía computarizada,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Tomografía computarizada,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,Rancagua,Tomografía computarizada,produccion_propia,39896,10,1
+ene_oct,2025,BS,Polo,San Fernando,Ecografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,San Fernando,Ecografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,San Fernando,Ecografía,produccion_propia,10332,10,1
+ene_oct,2025,BS,Polo,San Fernando,Mamografía,compra_extrasistema,0,9,1
+ene_oct,2025,BS,Polo,San Fernando,Mamografía,compra_sistema,0,9,1
+ene_oct,2025,BS,Polo,San Fernando,Mamografía,produccion_propia,184,9,1
+ene_oct,2025,BS,Polo,San Fernando,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,San Fernando,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,San Fernando,Radiografía,produccion_propia,26359,10,1
+ene_oct,2025,BS,Polo,San Fernando,Tomografía computarizada,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Polo,San Fernando,Tomografía computarizada,compra_sistema,0,10,1
+ene_oct,2025,BS,Polo,San Fernando,Tomografía computarizada,produccion_propia,23922,10,1
+ene_oct,2025,BS,Primaria,Lolol,Ecografía,compra_extrasistema,0,6,1
+ene_oct,2025,BS,Primaria,Lolol,Ecografía,compra_sistema,0,6,1
+ene_oct,2025,BS,Primaria,Lolol,Ecografía,produccion_propia,13,6,1
+ene_oct,2025,BS,Primaria,Lolol,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Primaria,Lolol,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Primaria,Lolol,Radiografía,produccion_propia,5573,10,1
+ene_oct,2025,BS,Primaria,Nancagua,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2025,BS,Primaria,Nancagua,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Primaria,Nancagua,Radiografía,produccion_propia,5777,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Ecografía,compra_extrasistema,2,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Ecografía,compra_sistema,2,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Ecografía,produccion_propia,3261,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Mamografía,compra_extrasistema,230,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Mamografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Mamografía,produccion_propia,36,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Radiografía,compra_extrasistema,70,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Radiografía,compra_sistema,0,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Radiografía,produccion_propia,16878,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Resonancia magnética,compra_extrasistema,58,9,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Resonancia magnética,produccion_propia,0,9,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_extrasistema,1,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_sistema,0,10,1
+ene_oct,2025,BS,Primaria,Santa Cruz,Tomografía computarizada,produccion_propia,9997,10,1
+ene_oct,2026,BM,Ampliada,Litueche,Radiografía,compra_sin_desglose,7,1,2
+ene_oct,2026,BM,Ampliada,Litueche,Radiografía,produccion_propia,0,1,2
+ene_oct,2026,BM,Ampliada,Pichilemu,Ecografía,produccion_propia,28,1,3
+ene_oct,2026,BM,Polo,Rancagua,Ecografía,produccion_propia,108,1,2
+ene_oct,2026,BM,Polo,Rancagua,Radiografía,compra_sin_desglose,740,1,3
+ene_oct,2026,BM,Polo,Rancagua,Radiografía,produccion_propia,932,1,5
+ene_oct,2026,BM,Primaria,Chépica,Ecografía,produccion_propia,81,1,1
+ene_oct,2026,BM,Primaria,Nancagua,Ecografía,produccion_propia,20,1,1
+ene_oct,2026,BM,Primaria,Nancagua,Radiografía,compra_sin_desglose,69,1,1
+ene_oct,2026,BM,Primaria,Nancagua,Radiografía,produccion_propia,0,1,1
+ene_oct,2026,BM,Primaria,Peralillo,Ecografía,compra_sin_desglose,22,1,1
+ene_oct,2026,BM,Primaria,Peralillo,Ecografía,produccion_propia,0,1,1
+ene_oct,2026,BM,Primaria,Peralillo,Mamografía,compra_sin_desglose,26,1,1
+ene_oct,2026,BM,Primaria,Peralillo,Mamografía,produccion_propia,0,1,1
+ene_oct,2026,BM,Primaria,Peralillo,Radiografía,compra_sin_desglose,35,1,1
+ene_oct,2026,BM,Primaria,Peralillo,Radiografía,produccion_propia,0,1,1
+ene_oct,2026,BM,Primaria,Santa Cruz,Ecografía,produccion_propia,18,1,1
+ene_oct,2026,BM,Primaria,Santa Cruz,Mamografía,compra_sin_desglose,399,1,1
+ene_oct,2026,BM,Primaria,Santa Cruz,Mamografía,produccion_propia,0,1,1
+ene_oct,2026,BM,Primaria,Santa Cruz,Radiografía,produccion_propia,808,1,2
+ene_oct,2026,BS,Ampliada,Litueche,Ecografía,compra_extrasistema,0,9,1
+ene_oct,2026,BS,Ampliada,Litueche,Ecografía,compra_sistema,0,9,1
+ene_oct,2026,BS,Ampliada,Litueche,Ecografía,produccion_propia,201,9,1
+ene_oct,2026,BS,Ampliada,Litueche,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Ampliada,Litueche,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Ampliada,Litueche,Radiografía,produccion_propia,2997,10,1
+ene_oct,2026,BS,Ampliada,Marchigüe,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Ampliada,Marchigüe,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Ampliada,Marchigüe,Radiografía,produccion_propia,2559,10,1
+ene_oct,2026,BS,Ampliada,Pichilemu,Ecografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Ampliada,Pichilemu,Ecografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Ampliada,Pichilemu,Ecografía,produccion_propia,445,10,1
+ene_oct,2026,BS,Ampliada,Pichilemu,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Ampliada,Pichilemu,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Ampliada,Pichilemu,Radiografía,produccion_propia,13721,10,1
+ene_oct,2026,BS,Polo,Rancagua,Ecografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Ecografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Ecografía,produccion_propia,17850,10,1
+ene_oct,2026,BS,Polo,Rancagua,Mamografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Mamografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Mamografía,produccion_propia,587,10,1
+ene_oct,2026,BS,Polo,Rancagua,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Radiografía,produccion_propia,60861,10,1
+ene_oct,2026,BS,Polo,Rancagua,Resonancia magnética,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Resonancia magnética,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Resonancia magnética,produccion_propia,5127,10,1
+ene_oct,2026,BS,Polo,Rancagua,Tomografía computarizada,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Tomografía computarizada,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,Rancagua,Tomografía computarizada,produccion_propia,43055,10,1
+ene_oct,2026,BS,Polo,San Fernando,Ecografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Ecografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Ecografía,produccion_propia,10148,10,1
+ene_oct,2026,BS,Polo,San Fernando,Mamografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Mamografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Mamografía,produccion_propia,117,10,1
+ene_oct,2026,BS,Polo,San Fernando,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Radiografía,produccion_propia,29395,10,1
+ene_oct,2026,BS,Polo,San Fernando,Resonancia magnética,compra_extrasistema,0,2,1
+ene_oct,2026,BS,Polo,San Fernando,Resonancia magnética,compra_sistema,0,2,1
+ene_oct,2026,BS,Polo,San Fernando,Resonancia magnética,produccion_propia,2,2,1
+ene_oct,2026,BS,Polo,San Fernando,Tomografía computarizada,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Tomografía computarizada,compra_sistema,0,10,1
+ene_oct,2026,BS,Polo,San Fernando,Tomografía computarizada,produccion_propia,24717,10,1
+ene_oct,2026,BS,Primaria,Lolol,Ecografía,compra_extrasistema,0,8,1
+ene_oct,2026,BS,Primaria,Lolol,Ecografía,compra_sistema,0,8,1
+ene_oct,2026,BS,Primaria,Lolol,Ecografía,produccion_propia,13,8,1
+ene_oct,2026,BS,Primaria,Lolol,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Primaria,Lolol,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Primaria,Lolol,Radiografía,produccion_propia,5871,10,1
+ene_oct,2026,BS,Primaria,Nancagua,Radiografía,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Primaria,Nancagua,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Primaria,Nancagua,Radiografía,produccion_propia,5939,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Ecografía,compra_extrasistema,3,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Ecografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Ecografía,produccion_propia,2577,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Mamografía,compra_extrasistema,0,9,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Mamografía,compra_sistema,0,9,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Mamografía,produccion_propia,76,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Radiografía,compra_extrasistema,1,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Radiografía,compra_sistema,0,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Radiografía,produccion_propia,14733,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Resonancia magnética,compra_extrasistema,126,8,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Resonancia magnética,produccion_propia,0,8,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_extrasistema,0,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Tomografía computarizada,compra_sistema,0,10,1
+ene_oct,2026,BS,Primaria,Santa Cruz,Tomografía computarizada,produccion_propia,10444,10,1

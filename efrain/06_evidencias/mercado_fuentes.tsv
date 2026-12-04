@@ -1,0 +1,17 @@
+archivo	url	fecha_consulta	cobertura	resultado
+licitacion_2107-58-LE26.html	https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?qs=+7LJH4NnEm1Ut7FHGGirqQ%3D%3D	2026-12-04	Hospital Santa Cruz 2026	HTTP 200
+acta_2107-58-LE26.html	https://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=%2B7LJH4NnEm1Ut7FHGGirqQ%3D%3D	2026-12-04	Hospital Santa Cruz 2026	HTTP 200
+licitacion_2107-17-LE25.html	https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2107-17-LE25	2026-12-04	Hospital Santa Cruz 2025	HTTP 200
+licitacion_2107-195-LE24.html	https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2107-195-LE24	2026-12-04	Hospital Santa Cruz 2024	HTTP 200
+	https://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=L6x%2FzD%2FSJN93w%2Fl1JtNzWQ%3D%3D	2026-12-04	Hospital Santa Cruz 2025	HTTP 403 para acta
+	https://static.todolicitaciones.cl/licitacion/2107-17-LE25/convenio-de-suministro-por-compra-de-resonancias-magneticas-de-caracter-ambulatorio-a-pacienets-no-ges	2026-12-04	Hospital Santa Cruz 2025	Monto indicado por republicador indexado
+bioimagen.html	https://www.bioimagen.cl/	2026-12-04	Santa Cruz San Fernando Nancagua	HTTP 200
+medimagen.html	https://medimagen.cl/	2026-12-04	Santa Cruz	HTTP 200
+san_lorenzo_inauguracion.html	https://cdsanlorenzo.cl/san-lorenzo-santa-cruz-inauguracion.html	2026-12-04	Santa Cruz y Rancagua	HTTP 200
+san_lorenzo_cotizador.html	https://www.cdsanlorenzo.cl/cotizador-examenes-imagenologia.html	2026-12-04	Santa Cruz y Rancagua	HTTP 200
+san_lorenzo_cotizador_embebido.html	https://sanlorenzo.quepido.cl/buscador-examenes-imagenologia/	2026-12-04	Santa Cruz y Rancagua	HTTP 200 con shortcode sin renderizar
+fenchile_informe_equipo.html	https://fenchile.org/datos/informe-completo/	2026-12-04	Red pública nacional derivada de catastro AO002T0010734	HTTP 200
+	https://nuevo.fonasa.gob.cl/wp-content/uploads/sites/3/2026/03/1-Libro-Arancel-MLE-2026.pdf	2026-12-04	MLE 2026 nacional	HTTP 403 descarga directa
+	https://redsalud.ssmso.cl/wp-content/uploads/2026/05/1-Libro-Arancel-MLE-2026.pdf#page=38	2026-12-04	MLE 2026 nacional	HTTP 503 descarga directa; consulta PDF indexado páginas 38 y 39
+	https://www.bcn.cl/leychile/navegar?idNorma=1222316	2026-12-04	Resolución 347 de 2026	Consulta versión indexada
+	https://www.cirelresonanciamagnetica.cl/index.php/aranceles-resonancias	2026-12-04	Linares 2026	Consulta web indexada; HTTP 503 descarga directa

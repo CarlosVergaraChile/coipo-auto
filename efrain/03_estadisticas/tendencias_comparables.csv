@@ -1,0 +1,56 @@
+zona,modalidad,cantidad_anterior,cantidad_actual,celdas_emparejadas,meses_comunes,sector,anio_anterior,anio_actual,variacion_pct
+polo,Ecografía,44584,60475,48,12,privado,2017,2018,35.64
+polo,Mamografía,6854,4947,15,12,privado,2017,2018,-27.82
+polo,Radiografía,441,985,3,2,privado,2017,2018,123.36
+polo,Resonancia magnética,5986,8158,22,12,privado,2017,2018,36.28
+polo,Tomografía computarizada,15556,18388,30,12,privado,2017,2018,18.21
+polo,Ecografía,70258,74894,61,12,privado,2018,2019,6.6
+polo,Mamografía,9284,12076,36,12,privado,2018,2019,30.07
+polo,Radiografía,906,909,4,3,privado,2018,2019,0.33
+polo,Resonancia magnética,9326,10313,36,12,privado,2018,2019,10.58
+polo,Tomografía computarizada,22882,23859,49,12,privado,2018,2019,4.27
+polo,Ecografía,71003,59516,54,12,privado,2019,2020,-16.18
+polo,Mamografía,12742,8974,35,12,privado,2019,2020,-29.57
+polo,Radiografía,5610,4942,7,6,privado,2019,2020,-11.91
+polo,Resonancia magnética,9879,8890,30,12,privado,2019,2020,-10.01
+polo,Tomografía computarizada,22984,23301,42,12,privado,2019,2020,1.38
+primaria,Ecografía,2819,2029,10,10,privado,2019,2020,-28.02
+polo,Ecografía,57001,82215,49,12,privado,2020,2021,44.23
+polo,Mamografía,7186,13808,34,12,privado,2020,2021,92.15
+polo,Radiografía,5325,7532,6,4,privado,2020,2021,41.45
+polo,Resonancia magnética,8701,9005,27,12,privado,2020,2021,3.49
+polo,Tomografía computarizada,23127,28487,38,12,privado,2020,2021,23.18
+polo,Ecografía,82215,64919,49,12,privado,2021,2022,-21.04
+polo,Mamografía,13216,12154,31,12,privado,2021,2022,-8.04
+polo,Radiografía,11408,11452,11,9,privado,2021,2022,0.39
+polo,Resonancia magnética,8994,10092,27,12,privado,2021,2022,12.21
+polo,Tomografía computarizada,28436,26887,37,12,privado,2021,2022,-5.45
+polo,Ecografía,92070,87127,68,12,privado,2022,2023,-5.37
+polo,Mamografía,16061,18638,46,12,privado,2022,2023,16.05
+polo,Radiografía,30837,30676,27,12,privado,2022,2023,-0.52
+polo,Resonancia magnética,14077,15636,40,12,privado,2022,2023,11.07
+polo,Tomografía computarizada,31658,30308,53,12,privado,2022,2023,-4.26
+ampliada,Ecografía,556,709,21,12,publico,2024,2025,27.52
+ampliada,Radiografía,15683,22217,36,12,publico,2024,2025,41.66
+polo,Ecografía,32734,33643,52,12,publico,2024,2025,2.78
+polo,Mamografía,4224,3308,30,12,publico,2024,2025,-21.69
+polo,Radiografía,117951,113762,58,12,publico,2024,2025,-3.55
+polo,Resonancia magnética,5073,5179,12,12,publico,2024,2025,2.09
+polo,Tomografía computarizada,72960,76596,24,12,publico,2024,2025,4.98
+primaria,Ecografía,5660,5193,64,12,publico,2024,2025,-8.25
+primaria,Mamografía,93,91,18,12,publico,2024,2025,-2.15
+primaria,Radiografía,40079,38597,78,12,publico,2024,2025,-3.7
+primaria,Resonancia magnética,0,0,11,11,publico,2024,2025,
+primaria,Tomografía computarizada,10857,11971,12,12,publico,2024,2025,10.26
+ampliada,Ecografía,528,562,16,10,publico,2025,2026,6.44
+ampliada,Radiografía,18390,19277,30,10,publico,2025,2026,4.82
+polo,Ecografía,27109,28106,22,10,publico,2025,2026,3.68
+polo,Mamografía,889,681,19,10,publico,2025,2026,-23.4
+polo,Radiografía,87665,91188,22,10,publico,2025,2026,4.02
+polo,Resonancia magnética,4277,5127,10,10,publico,2025,2026,19.87
+polo,Tomografía computarizada,63818,67772,20,10,publico,2025,2026,6.2
+primaria,Ecografía,3385,2703,18,10,publico,2025,2026,-20.15
+primaria,Mamografía,36,76,11,10,publico,2025,2026,111.11
+primaria,Radiografía,28646,27182,33,10,publico,2025,2026,-5.11
+primaria,Resonancia magnética,0,0,7,7,publico,2025,2026,
+primaria,Tomografía computarizada,9997,10444,10,10,publico,2025,2026,4.47

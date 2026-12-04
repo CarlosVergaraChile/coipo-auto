@@ -1,0 +1,1037 @@
+anio,codigo_comuna,comuna,zona,codigo_establecimiento,establecimiento,modalidad,indicador,valor,filas_con_valor
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Ecografía,produccion_propia,0,276
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,APS_informadas,2821,12
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,APS_solicitadas,2505,11
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,produccion_propia,0,60
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,teleinformes_red,2821,12
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Radiografía,produccion_propia,0,864
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Resonancia magnética,produccion_propia,0,480
+2024,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Tomografía computarizada,produccion_propia,0,336
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,control_resumen_B17,19502,24
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,produccion_propia,19502,276
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,produccion_propia,1600,60
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,teleinformes_compra_extrasistema,527,11
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,teleinformes_red,527,11
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,compra_sistema,8,2
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,produccion_propia,73840,864
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiológicos complejos,control_resumen_B17,135,12
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiológicos simples,control_resumen_B17,75305,12
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,control_resumen_B17,5073,12
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,produccion_propia,5073,480
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,teleinformes_compra_extrasistema,1553,11
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,teleinformes_red,1553,11
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,control_resumen_B17,46365,12
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,produccion_propia,46365,336
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,teleinformes_compra_extrasistema,609,11
+2024,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,teleinformes_red,609,11
+2024,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Ecografía,APS_informadas,1176,15
+2024,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Ecografía,APS_solicitadas,897,20
+2024,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Mamografía,APS_informadas,2174,12
+2024,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Mamografía,APS_solicitadas,1918,11
+2024,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,APS_informadas,22,1
+2024,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,APS_solicitadas,162,6
+2024,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,APS_informadas,245,16
+2024,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,APS_solicitadas,286,18
+2024,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,produccion_propia,473,24
+2024,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Mamografía,APS_informadas,1233,12
+2024,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Mamografía,APS_solicitadas,1141,11
+2024,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Radiografía,APS_solicitadas,130,9
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,APS_informadas,522,13
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,APS_solicitadas,809,24
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,produccion_propia,306,11
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Mamografía,APS_informadas,1853,11
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Mamografía,APS_solicitadas,1852,12
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Radiografía,APS_solicitadas,168,11
+2024,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Radiografía,produccion_propia,36,1
+2024,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Ecografía,APS_informadas,229,14
+2024,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Ecografía,APS_solicitadas,455,20
+2024,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Mamografía,APS_informadas,1111,10
+2024,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Mamografía,APS_solicitadas,1054,10
+2024,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_solicitadas,31,6
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Ecografía,APS_informadas,618,15
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Ecografía,APS_solicitadas,950,21
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Mamografía,APS_informadas,2190,12
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Mamografía,APS_solicitadas,2489,12
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_informadas,1166,11
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_realizadas,3910,12
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_solicitadas,264,12
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,compra_sin_desglose,6218,161
+2024,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,produccion_propia,0,161
+2024,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,APS_informadas,524,15
+2024,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,APS_solicitadas,709,21
+2024,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Mamografía,APS_informadas,945,11
+2024,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Mamografía,APS_solicitadas,1150,12
+2024,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Radiografía,APS_informadas,16,1
+2024,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Radiografía,APS_solicitadas,119,8
+2024,6101,Rancagua,Polo,115600,COSAM Centro 1 de Rancagua,Ecografía,produccion_propia,0,276
+2024,6101,Rancagua,Polo,115600,COSAM Centro 1 de Rancagua,Mamografía,produccion_propia,0,60
+2024,6101,Rancagua,Polo,115600,COSAM Centro 1 de Rancagua,Radiografía,produccion_propia,0,864
+2024,6101,Rancagua,Polo,115600,COSAM Centro 1 de Rancagua,Resonancia magnética,produccion_propia,0,480
+2024,6101,Rancagua,Polo,115600,COSAM Centro 1 de Rancagua,Tomografía computarizada,produccion_propia,0,336
+2024,6101,Rancagua,Polo,115800,SAR Enrique Dintrans,Radiografía,produccion_propia,5818,193
+2024,6101,Rancagua,Polo,115803,SAR María Latife,Radiografía,produccion_propia,5759,230
+2024,6101,Rancagua,Polo,200042,COSAM Centro 2 de Rancagua,Ecografía,produccion_propia,0,276
+2024,6101,Rancagua,Polo,200042,COSAM Centro 2 de Rancagua,Mamografía,produccion_propia,0,60
+2024,6101,Rancagua,Polo,200042,COSAM Centro 2 de Rancagua,Radiografía,produccion_propia,0,864
+2024,6101,Rancagua,Polo,200042,COSAM Centro 2 de Rancagua,Resonancia magnética,produccion_propia,0,480
+2024,6101,Rancagua,Polo,200042,COSAM Centro 2 de Rancagua,Tomografía computarizada,produccion_propia,0,336
+2024,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,APS_informadas,431,14
+2024,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,APS_solicitadas,437,17
+2024,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Mamografía,APS_informadas,1356,11
+2024,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Mamografía,APS_solicitadas,1308,10
+2024,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Radiografía,APS_solicitadas,116,9
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,APS_informadas,337,16
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,APS_solicitadas,337,16
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,compra_extrasistema,28,2
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,control_resumen_B17,555,17
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,produccion_propia,555,276
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Mamografía,produccion_propia,0,60
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_informadas,21,3
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_realizadas,875,11
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_solicitadas,195,15
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,produccion_propia,10344,874
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiológicos simples,control_resumen_B17,10221,12
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Resonancia magnética,produccion_propia,0,480
+2024,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Tomografía computarizada,produccion_propia,0,336
+2024,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,APS_informadas,25,5
+2024,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,APS_solicitadas,25,5
+2024,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Mamografía,APS_informadas,105,3
+2024,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Mamografía,APS_solicitadas,105,3
+2024,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Radiografía,APS_realizadas,50,1
+2024,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,APS_informadas,11,4
+2024,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,APS_solicitadas,11,4
+2024,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Mamografía,APS_informadas,23,3
+2024,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Mamografía,APS_solicitadas,23,3
+2024,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,APS_informadas,43,8
+2024,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,APS_solicitadas,43,8
+2024,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Mamografía,APS_informadas,72,3
+2024,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Mamografía,APS_solicitadas,72,3
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,APS_informadas,5,3
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,control_resumen_B17,15,4
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,produccion_propia,15,276
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Mamografía,produccion_propia,0,60
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,produccion_propia,2657,867
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiológicos simples,control_resumen_B17,2640,12
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Resonancia magnética,produccion_propia,0,480
+2024,6203,Litueche,Ampliada,115114,Hospital de Litueche,Tomografía computarizada,produccion_propia,0,336
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,APS_informadas,160,5
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,APS_solicitadas,161,6
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,compra_sin_desglose,120,4
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,produccion_propia,0,4
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_informadas,8,2
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_realizadas,13,2
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_solicitadas,14,3
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,compra_sin_desglose,21,7
+2024,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,produccion_propia,0,7
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,APS_informadas,104,8
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,APS_solicitadas,125,12
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,produccion_propia,0,276
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Mamografía,produccion_propia,0,60
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_informadas,30,12
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_realizadas,317,12
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_solicitadas,351,24
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,produccion_propia,2682,876
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiológicos simples,control_resumen_B17,2647,12
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Resonancia magnética,produccion_propia,0,480
+2024,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Tomografía computarizada,produccion_propia,0,336
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Ecografía,APS_informadas,29,8
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Ecografía,APS_solicitadas,33,8
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Mamografía,APS_informadas,86,6
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Mamografía,APS_solicitadas,86,6
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_informadas,9,6
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_realizadas,51,9
+2024,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_solicitadas,60,15
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Ecografía,APS_informadas,65,10
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Ecografía,APS_solicitadas,65,10
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Mamografía,APS_informadas,109,7
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Mamografía,APS_solicitadas,111,7
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_informadas,5,4
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_realizadas,59,7
+2024,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_solicitadas,64,11
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,control_resumen_B17,10753,36
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,produccion_propia,10753,186
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,produccion_propia,271,18
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,produccion_propia,32534,363
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiológicos complejos,control_resumen_B17,418,12
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiológicos simples,control_resumen_B17,32387,12
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,control_resumen_B17,26595,12
+2024,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,produccion_propia,26595,154
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,APS_informadas,1129,16
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,APS_solicitadas,1129,16
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,compra_sin_desglose,0,40
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,produccion_propia,2181,40
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,APS_informadas,4255,12
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,APS_solicitadas,4255,12
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,compra_sin_desglose,0,12
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,produccion_propia,4255,12
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,APS_informadas,79,4
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,APS_realizadas,95,7
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,APS_solicitadas,174,11
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,compra_sin_desglose,0,11
+2024,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,produccion_propia,174,11
+2024,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Ecografía,APS_informadas,100,5
+2024,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Ecografía,APS_solicitadas,100,5
+2024,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_informadas,20,3
+2024,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_realizadas,134,11
+2024,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_solicitadas,141,12
+2024,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Ecografía,APS_informadas,3,2
+2024,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Ecografía,APS_solicitadas,3,2
+2024,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_informadas,10,2
+2024,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_realizadas,6,3
+2024,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_solicitadas,14,4
+2024,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Ecografía,APS_informadas,4,3
+2024,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Ecografía,APS_solicitadas,4,3
+2024,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Radiografía,APS_realizadas,8,4
+2024,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Radiografía,APS_solicitadas,7,3
+2024,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Ecografía,APS_informadas,6,2
+2024,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Ecografía,APS_solicitadas,6,2
+2024,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Radiografía,APS_informadas,2,2
+2024,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Radiografía,APS_realizadas,7,4
+2024,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Radiografía,APS_solicitadas,8,5
+2024,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,APS_informadas,31,5
+2024,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,APS_solicitadas,31,5
+2024,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,produccion_propia,31,5
+2024,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Radiografía,APS_realizadas,29,7
+2024,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Radiografía,APS_solicitadas,18,4
+2024,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Radiografía,produccion_propia,29,7
+2024,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,APS_informadas,15,5
+2024,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,APS_solicitadas,15,5
+2024,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,produccion_propia,15,5
+2024,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,APS_realizadas,17,4
+2024,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,APS_solicitadas,10,3
+2024,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,produccion_propia,17,4
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,APS_informadas,925,7
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,APS_solicitadas,925,7
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,produccion_propia,1048,24
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Mamografía,APS_informadas,947,4
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Mamografía,APS_solicitadas,951,4
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_informadas,180,3
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_realizadas,494,3
+2024,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_solicitadas,674,6
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,APS_informadas,102,10
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,APS_solicitadas,102,10
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,control_resumen_B17,40,8
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,produccion_propia,40,276
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Mamografía,produccion_propia,0,60
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,APS_informadas,37,10
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,APS_solicitadas,37,10
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,produccion_propia,6436,864
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiológicos simples,control_resumen_B17,6436,12
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Resonancia magnética,produccion_propia,0,480
+2024,6304,Lolol,Primaria,115113,Hospital de Lolol,Tomografía computarizada,produccion_propia,0,336
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,APS_informadas,110,10
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,APS_solicitadas,129,12
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,compra_sin_desglose,96,10
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,produccion_propia,0,10
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,APS_informadas,393,6
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,APS_solicitadas,393,6
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,compra_sin_desglose,394,7
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,produccion_propia,0,7
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_informadas,18,11
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_realizadas,46,2
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_solicitadas,18,11
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,compra_sin_desglose,78,15
+2024,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,produccion_propia,0,15
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,APS_informadas,103,7
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,APS_solicitadas,103,7
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,produccion_propia,0,276
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,APS_informadas,194,9
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,APS_solicitadas,269,11
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,produccion_propia,0,60
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,APS_realizadas,20,2
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,APS_solicitadas,23,2
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,produccion_propia,6384,864
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiológicos simples,control_resumen_B17,6384,12
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Resonancia magnética,produccion_propia,0,480
+2024,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Tomografía computarizada,produccion_propia,0,336
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,APS_informadas,305,13
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,APS_solicitadas,323,14
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,compra_sin_desglose,0,1
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,produccion_propia,200,23
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Mamografía,APS_informadas,436,7
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Mamografía,APS_solicitadas,629,8
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_informadas,51,12
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_realizadas,257,12
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_solicitadas,51,12
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,compra_sin_desglose,1064,144
+2024,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,produccion_propia,0,144
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Ecografía,APS_informadas,116,19
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Ecografía,APS_solicitadas,116,19
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Mamografía,APS_informadas,285,12
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Mamografía,APS_solicitadas,285,12
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_informadas,63,11
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_realizadas,277,4
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_solicitadas,104,12
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,compra_sin_desglose,413,1
+2024,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,produccion_propia,0,1
+2024,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Ecografía,APS_informadas,13,8
+2024,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Ecografía,APS_solicitadas,14,8
+2024,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Mamografía,APS_informadas,70,10
+2024,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Mamografía,APS_solicitadas,69,10
+2024,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Ecografía,APS_informadas,78,17
+2024,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Ecografía,APS_solicitadas,81,17
+2024,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Mamografía,APS_informadas,216,11
+2024,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Mamografía,APS_solicitadas,216,11
+2024,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Ecografía,APS_informadas,7,5
+2024,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Ecografía,APS_solicitadas,8,5
+2024,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Mamografía,APS_informadas,74,10
+2024,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Mamografía,APS_solicitadas,74,10
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,APS_informadas,210,15
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,APS_solicitadas,210,15
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,compra_sin_desglose,234,23
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,produccion_propia,49,35
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,APS_informadas,601,7
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,APS_solicitadas,601,7
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,compra_sin_desglose,604,8
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,produccion_propia,36,8
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_informadas,50,7
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_realizadas,567,9
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_solicitadas,50,7
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,compra_sin_desglose,639,18
+2024,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,produccion_propia,0,18
+2024,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Ecografía,APS_informadas,46,8
+2024,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Ecografía,APS_solicitadas,46,8
+2024,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_informadas,14,6
+2024,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_realizadas,43,5
+2024,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_solicitadas,41,9
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,compra_extrasistema,7,7
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,control_resumen_B17,2913,25
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,produccion_propia,2913,276
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,produccion_propia,93,60
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,produccion_propia,21605,867
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiológicos simples,control_resumen_B17,21690,12
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,compra_extrasistema,11,9
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,control_resumen_B17,0,5
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,produccion_propia,0,480
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,compra_extrasistema,30,12
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,control_resumen_B17,10857,12
+2024,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,produccion_propia,10857,336
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,APS_informadas,1435,18
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,APS_solicitadas,1296,22
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,produccion_propia,1435,18
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,APS_informadas,2658,6
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,APS_solicitadas,2524,12
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,compra_sin_desglose,2673,9
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,produccion_propia,0,9
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_informadas,301,12
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_realizadas,1150,12
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_solicitadas,942,23
+2024,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,produccion_propia,1449,24
+2024,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Ecografía,APS_solicitadas,29,11
+2024,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Mamografía,APS_solicitadas,72,11
+2024,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Radiografía,APS_solicitadas,38,15
+2024,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Ecografía,APS_solicitadas,34,13
+2024,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Mamografía,APS_solicitadas,116,12
+2024,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Radiografía,APS_solicitadas,40,15
+2024,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Ecografía,APS_solicitadas,41,9
+2024,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Mamografía,APS_solicitadas,43,10
+2024,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Radiografía,APS_solicitadas,52,16
+2024,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Ecografía,APS_solicitadas,84,15
+2024,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Mamografía,APS_solicitadas,57,12
+2024,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Radiografía,APS_solicitadas,27,13
+2024,6310,Santa Cruz,Primaria,115601,COSAM Santa Cruz,Ecografía,produccion_propia,0,276
+2024,6310,Santa Cruz,Primaria,115601,COSAM Santa Cruz,Mamografía,produccion_propia,0,60
+2024,6310,Santa Cruz,Primaria,115601,COSAM Santa Cruz,Radiografía,produccion_propia,0,864
+2024,6310,Santa Cruz,Primaria,115601,COSAM Santa Cruz,Resonancia magnética,produccion_propia,0,480
+2024,6310,Santa Cruz,Primaria,115601,COSAM Santa Cruz,Tomografía computarizada,produccion_propia,0,336
+2024,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Ecografía,APS_solicitadas,60,14
+2024,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Mamografía,APS_solicitadas,95,12
+2024,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Radiografía,APS_solicitadas,56,17
+2024,6310,Santa Cruz,Primaria,200623,SAR Santa Cruz,Radiografía,produccion_propia,5405,203
+2025,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,APS_informadas,1642,10
+2025,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,APS_solicitadas,1644,10
+2025,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,teleinformes_red,529,4
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,compra_extrasistema,0,178
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,compra_sistema,0,178
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,control_resumen_B17,19945,24
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,produccion_propia,19945,178
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,compra_extrasistema,0,36
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,compra_sistema,0,36
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,produccion_propia,801,36
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,teleinformes_compra_extrasistema,378,11
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,teleinformes_red,378,11
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,compra_extrasistema,0,439
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,compra_sistema,0,439
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,produccion_propia,73022,439
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiológicos complejos,control_resumen_B17,156,11
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiológicos simples,control_resumen_B17,73667,12
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,compra_extrasistema,0,286
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,compra_sistema,0,286
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,control_resumen_B17,5179,12
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,produccion_propia,5179,286
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,teleinformes_compra_extrasistema,2755,12
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,teleinformes_red,2755,12
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,compra_extrasistema,0,262
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,compra_sistema,0,262
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,control_resumen_B17,48110,12
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,produccion_propia,48110,262
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,teleinformes_compra_extrasistema,385,12
+2025,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,teleinformes_red,385,12
+2025,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Ecografía,APS_informadas,1249,14
+2025,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Ecografía,APS_solicitadas,2123,23
+2025,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Mamografía,APS_informadas,2286,11
+2025,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Mamografía,APS_solicitadas,2891,12
+2025,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,APS_solicitadas,145,12
+2025,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,APS_informadas,480,15
+2025,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,APS_solicitadas,587,24
+2025,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,produccion_propia,471,20
+2025,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Mamografía,APS_informadas,908,10
+2025,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Mamografía,APS_solicitadas,965,12
+2025,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Radiografía,APS_solicitadas,195,13
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,APS_informadas,442,10
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,APS_solicitadas,685,23
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,produccion_propia,377,12
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,teleinformes_red,183,1
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Mamografía,APS_informadas,1930,12
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Mamografía,APS_solicitadas,1748,12
+2025,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Radiografía,APS_solicitadas,111,11
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Ecografía,APS_informadas,585,14
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Ecografía,APS_solicitadas,473,19
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Mamografía,APS_informadas,907,9
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Mamografía,APS_solicitadas,818,8
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_informadas,77,7
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_realizadas,670,10
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_solicitadas,36,7
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,compra_sin_desglose,1465,87
+2025,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,produccion_propia,0,87
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Ecografía,APS_informadas,808,15
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Ecografía,APS_solicitadas,1115,30
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Mamografía,APS_informadas,2336,12
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Mamografía,APS_solicitadas,2544,11
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_informadas,838,8
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_realizadas,2147,11
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_solicitadas,255,13
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,compra_sin_desglose,5180,111
+2025,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,produccion_propia,0,111
+2025,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,APS_informadas,657,15
+2025,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,APS_solicitadas,883,22
+2025,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,produccion_propia,79,5
+2025,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Mamografía,APS_informadas,984,11
+2025,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Mamografía,APS_solicitadas,1407,12
+2025,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Radiografía,APS_solicitadas,148,12
+2025,6101,Rancagua,Polo,115800,SAR Enrique Dintrans,Radiografía,produccion_propia,5138,126
+2025,6101,Rancagua,Polo,115803,SAR María Latife,Mamografía,produccion_propia,154,2
+2025,6101,Rancagua,Polo,115803,SAR María Latife,Radiografía,compra_sin_desglose,471,11
+2025,6101,Rancagua,Polo,115803,SAR María Latife,Radiografía,produccion_propia,3506,131
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,APS_informadas,320,12
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,APS_solicitadas,406,24
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,produccion_propia,228,21
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Mamografía,APS_informadas,868,9
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Mamografía,APS_solicitadas,1007,12
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Radiografía,APS_realizadas,1,1
+2025,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Radiografía,APS_solicitadas,110,12
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,APS_informadas,280,8
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,APS_solicitadas,232,7
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,compra_extrasistema,0,13
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,compra_sistema,0,13
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,control_resumen_B17,528,13
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,produccion_propia,528,13
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Mamografía,APS_informadas,136,1
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Mamografía,APS_solicitadas,136,1
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_informadas,26,10
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_realizadas,1227,11
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_solicitadas,247,13
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,compra_extrasistema,0,184
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,compra_sistema,0,184
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,produccion_propia,16543,184
+2025,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiológicos simples,control_resumen_B17,16388,12
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,APS_informadas,48,5
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,APS_solicitadas,53,6
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,produccion_propia,15,2
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Mamografía,APS_informadas,93,4
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Mamografía,APS_solicitadas,93,4
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Radiografía,APS_realizadas,14,2
+2025,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Radiografía,APS_solicitadas,2,1
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,APS_informadas,34,5
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,APS_solicitadas,34,5
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,produccion_propia,9,2
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Mamografía,APS_informadas,45,4
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Mamografía,APS_solicitadas,45,4
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Radiografía,APS_realizadas,14,1
+2025,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Radiografía,APS_solicitadas,7,1
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,APS_informadas,30,6
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,APS_solicitadas,30,6
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,produccion_propia,10,1
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Mamografía,APS_informadas,67,4
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Mamografía,APS_solicitadas,69,4
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Radiografía,APS_realizadas,36,1
+2025,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Radiografía,APS_solicitadas,18,1
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,compra_extrasistema,0,9
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,compra_sistema,0,9
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,control_resumen_B17,181,9
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,produccion_propia,181,9
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,compra_extrasistema,0,144
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,compra_sistema,0,144
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,produccion_propia,2939,144
+2025,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiológicos simples,control_resumen_B17,2901,12
+2025,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,APS_informadas,44,2
+2025,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,APS_solicitadas,44,2
+2025,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_informadas,2,1
+2025,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_solicitadas,2,1
+2025,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,compra_sin_desglose,2,1
+2025,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,produccion_propia,0,1
+2025,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Ecografía,APS_informadas,42,2
+2025,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Ecografía,APS_solicitadas,42,2
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,APS_informadas,65,9
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,APS_solicitadas,81,10
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Mamografía,APS_informadas,71,1
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Mamografía,APS_solicitadas,144,2
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_informadas,25,11
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_realizadas,387,12
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_solicitadas,412,23
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,compra_extrasistema,0,169
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,compra_sistema,0,169
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,produccion_propia,2735,169
+2025,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiológicos simples,control_resumen_B17,2701,12
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Ecografía,APS_informadas,46,8
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Ecografía,APS_solicitadas,46,8
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Mamografía,APS_informadas,95,5
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Mamografía,APS_solicitadas,88,4
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_informadas,5,3
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_realizadas,42,5
+2025,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_solicitadas,39,6
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Ecografía,APS_informadas,54,9
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Ecografía,APS_solicitadas,55,8
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Mamografía,APS_informadas,119,5
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Mamografía,APS_solicitadas,179,4
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_informadas,15,6
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_realizadas,87,6
+2025,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_solicitadas,103,12
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,compra_extrasistema,0,184
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,compra_sistema,0,184
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,control_resumen_B17,12222,36
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,produccion_propia,12222,184
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,compra_extrasistema,0,14
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,compra_sistema,0,14
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,produccion_propia,190,14
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,compra_extrasistema,0,342
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,compra_sistema,0,342
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,produccion_propia,32096,342
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiológicos complejos,control_resumen_B17,345,11
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiológicos simples,control_resumen_B17,31941,12
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,compra_extrasistema,0,167
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,compra_sistema,0,167
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,control_resumen_B17,28486,12
+2025,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,produccion_propia,28486,167
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,APS_informadas,669,12
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,APS_solicitadas,669,12
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,compra_sin_desglose,0,12
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,produccion_propia,712,20
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,APS_informadas,2700,11
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,APS_solicitadas,2706,11
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,compra_sin_desglose,0,6
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,produccion_propia,2317,7
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,APS_informadas,40,2
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,APS_realizadas,109,4
+2025,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,APS_solicitadas,54,4
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Ecografía,APS_informadas,262,12
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Ecografía,APS_solicitadas,262,12
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Mamografía,APS_informadas,4,2
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Mamografía,APS_solicitadas,6,2
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_informadas,24,3
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_realizadas,111,4
+2025,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_solicitadas,125,6
+2025,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Ecografía,APS_informadas,21,9
+2025,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Ecografía,APS_solicitadas,21,9
+2025,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_realizadas,10,4
+2025,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_solicitadas,4,2
+2025,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Ecografía,APS_informadas,20,7
+2025,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Ecografía,APS_solicitadas,20,7
+2025,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Mamografía,APS_informadas,2,1
+2025,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Mamografía,APS_solicitadas,2,1
+2025,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Ecografía,APS_informadas,20,10
+2025,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Ecografía,APS_solicitadas,20,10
+2025,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Radiografía,APS_informadas,1,1
+2025,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Radiografía,APS_realizadas,5,3
+2025,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Radiografía,APS_solicitadas,4,3
+2025,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,APS_informadas,21,6
+2025,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,APS_solicitadas,21,6
+2025,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Radiografía,APS_realizadas,14,2
+2025,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,APS_informadas,45,8
+2025,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,APS_solicitadas,45,8
+2025,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,APS_realizadas,4,3
+2025,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,APS_solicitadas,1,1
+2025,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Mamografía,APS_informadas,1512,4
+2025,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Mamografía,APS_solicitadas,1518,4
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,APS_informadas,1051,9
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,APS_solicitadas,1051,9
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,produccion_propia,969,24
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Mamografía,APS_informadas,742,5
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Mamografía,APS_solicitadas,741,5
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_informadas,120,4
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_realizadas,683,5
+2025,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_solicitadas,803,9
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,compra_extrasistema,0,8
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,compra_sistema,0,8
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,control_resumen_B17,16,8
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,produccion_propia,16,8
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Mamografía,APS_informadas,49,1
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Mamografía,APS_solicitadas,49,1
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,APS_informadas,27,5
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,APS_solicitadas,25,4
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,compra_extrasistema,0,154
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,compra_sistema,0,154
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,produccion_propia,6669,154
+2025,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiológicos simples,control_resumen_B17,6669,12
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,APS_informadas,96,13
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,APS_solicitadas,103,14
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,APS_informadas,300,7
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,APS_solicitadas,300,7
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,compra_sin_desglose,72,3
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,produccion_propia,0,3
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_informadas,9,6
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_realizadas,38,5
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_solicitadas,9,6
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,compra_sin_desglose,9,5
+2025,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,produccion_propia,0,5
+2025,6304,Lolol,Primaria,115475,Posta de Salud Rural Ranguil,Radiografía,compra_sin_desglose,1,1
+2025,6304,Lolol,Primaria,115475,Posta de Salud Rural Ranguil,Radiografía,produccion_propia,0,1
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,APS_informadas,61,12
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,APS_solicitadas,83,13
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,APS_informadas,125,7
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,APS_solicitadas,147,12
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,compra_extrasistema,0,205
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,compra_sistema,0,205
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,produccion_propia,6860,205
+2025,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiológicos simples,control_resumen_B17,6860,12
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,APS_informadas,187,12
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,APS_solicitadas,260,14
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,compra_sin_desglose,14,2
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,produccion_propia,195,23
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Mamografía,APS_informadas,359,6
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Mamografía,APS_solicitadas,470,11
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_informadas,63,12
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_realizadas,205,12
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_solicitadas,94,14
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,compra_sin_desglose,777,101
+2025,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,produccion_propia,0,101
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Ecografía,APS_informadas,111,20
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Ecografía,APS_solicitadas,111,20
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Mamografía,APS_informadas,281,10
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Mamografía,APS_solicitadas,281,10
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_informadas,76,12
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_realizadas,210,10
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_solicitadas,109,14
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,compra_sin_desglose,2,1
+2025,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,produccion_propia,0,1
+2025,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Ecografía,APS_informadas,16,9
+2025,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Ecografía,APS_solicitadas,16,9
+2025,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Mamografía,APS_informadas,66,9
+2025,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Mamografía,APS_solicitadas,66,9
+2025,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Ecografía,APS_informadas,120,19
+2025,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Ecografía,APS_solicitadas,121,19
+2025,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Mamografía,APS_informadas,280,10
+2025,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Mamografía,APS_solicitadas,280,10
+2025,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Ecografía,APS_informadas,12,6
+2025,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Ecografía,APS_solicitadas,12,6
+2025,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Mamografía,APS_informadas,65,10
+2025,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Mamografía,APS_solicitadas,65,10
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,APS_informadas,216,11
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,APS_solicitadas,219,11
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,compra_sin_desglose,11,2
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,produccion_propia,132,21
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,APS_informadas,620,7
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,APS_solicitadas,620,7
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,compra_sin_desglose,420,6
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,produccion_propia,0,6
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_informadas,44,7
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_realizadas,500,6
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_solicitadas,44,7
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,compra_sin_desglose,567,17
+2025,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,produccion_propia,0,17
+2025,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Ecografía,APS_informadas,43,7
+2025,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Ecografía,APS_solicitadas,47,7
+2025,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_informadas,17,4
+2025,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_realizadas,38,4
+2025,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_solicitadas,17,4
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,compra_extrasistema,2,99
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,compra_sistema,2,98
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,control_resumen_B17,3747,29
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,produccion_propia,3747,100
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,compra_extrasistema,230,17
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,compra_sistema,0,16
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,produccion_propia,91,21
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,compra_extrasistema,70,299
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,compra_sistema,0,299
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,produccion_propia,19737,301
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiológicos simples,control_resumen_B17,19828,12
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,compra_extrasistema,80,40
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,control_resumen_B17,0,11
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,produccion_propia,0,40
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,compra_extrasistema,1,265
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,compra_sistema,0,265
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,control_resumen_B17,11971,12
+2025,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,produccion_propia,11971,265
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,APS_informadas,1822,16
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,APS_solicitadas,1620,23
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,compra_sin_desglose,0,1
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,produccion_propia,146,10
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,APS_informadas,2816,6
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,APS_solicitadas,2341,12
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_informadas,313,12
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_realizadas,1204,12
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_solicitadas,1059,23
+2025,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,produccion_propia,176,4
+2025,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Ecografía,APS_solicitadas,19,12
+2025,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Mamografía,APS_solicitadas,41,11
+2025,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Radiografía,APS_solicitadas,30,15
+2025,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Ecografía,APS_solicitadas,64,15
+2025,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Mamografía,APS_solicitadas,108,11
+2025,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Radiografía,APS_solicitadas,44,18
+2025,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Ecografía,APS_solicitadas,34,10
+2025,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Mamografía,APS_solicitadas,36,11
+2025,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Radiografía,APS_solicitadas,26,13
+2025,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Ecografía,APS_solicitadas,38,12
+2025,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Mamografía,APS_solicitadas,31,9
+2025,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Radiografía,APS_solicitadas,23,15
+2025,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Ecografía,APS_solicitadas,75,15
+2025,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Mamografía,APS_solicitadas,306,12
+2025,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Radiografía,APS_solicitadas,124,19
+2025,6310,Santa Cruz,Primaria,200623,SAR Santa Cruz,Radiografía,produccion_propia,5155,132
+2026,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,APS_informadas,2677,10
+2026,6101,Rancagua,Polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,APS_solicitadas,2706,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,compra_extrasistema,0,147
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,compra_sistema,0,147
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,control_resumen_B17,17850,20
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,produccion_propia,17850,147
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,compra_extrasistema,0,30
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,compra_sistema,0,30
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,produccion_propia,587,30
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,teleinformes_compra_extrasistema,164,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,teleinformes_red,164,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,compra_extrasistema,0,363
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,compra_sistema,0,363
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,produccion_propia,60861,363
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,teleinformes_compra_extrasistema,1,1
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,teleinformes_red,1,1
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiológicos complejos,control_resumen_B17,191,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Radiológicos simples,control_resumen_B17,61257,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,compra_extrasistema,0,247
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,compra_sistema,0,247
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,control_resumen_B17,5127,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,produccion_propia,5127,247
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,teleinformes_compra_extrasistema,2851,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,teleinformes_red,2851,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,compra_extrasistema,0,215
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,compra_sistema,0,215
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,control_resumen_B17,43055,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,produccion_propia,43055,215
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,teleinformes_compra_extrasistema,73,10
+2026,6101,Rancagua,Polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,teleinformes_red,73,10
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Ecografía,APS_informadas,1176,12
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Ecografía,APS_solicitadas,1195,20
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Mamografía,APS_informadas,1709,8
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Mamografía,APS_solicitadas,2305,10
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,APS_informadas,277,8
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,APS_realizadas,455,8
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,APS_solicitadas,250,11
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,compra_sin_desglose,189,8
+2026,6101,Rancagua,Polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,produccion_propia,0,8
+2026,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,APS_informadas,503,12
+2026,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,APS_solicitadas,295,20
+2026,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,produccion_propia,56,2
+2026,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Mamografía,APS_informadas,1048,8
+2026,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Mamografía,APS_solicitadas,694,10
+2026,6101,Rancagua,Polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Radiografía,APS_solicitadas,69,10
+2026,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,APS_informadas,452,12
+2026,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,APS_solicitadas,531,20
+2026,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,produccion_propia,52,2
+2026,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Mamografía,APS_informadas,943,9
+2026,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Mamografía,APS_solicitadas,1244,10
+2026,6101,Rancagua,Polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Radiografía,APS_solicitadas,101,9
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Ecografía,APS_informadas,483,12
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Ecografía,APS_solicitadas,555,18
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Mamografía,APS_informadas,1180,8
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Mamografía,APS_solicitadas,1109,9
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_informadas,233,9
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_realizadas,644,9
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,APS_solicitadas,74,15
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,compra_sin_desglose,181,9
+2026,6101,Rancagua,Polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,produccion_propia,0,9
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Ecografía,APS_informadas,529,13
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Ecografía,APS_solicitadas,591,18
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Mamografía,APS_informadas,1086,10
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Mamografía,APS_solicitadas,1326,10
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_informadas,485,8
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_realizadas,1194,9
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,APS_solicitadas,365,17
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,compra_sin_desglose,370,11
+2026,6101,Rancagua,Polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,produccion_propia,0,11
+2026,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,APS_informadas,649,12
+2026,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,APS_solicitadas,398,19
+2026,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Mamografía,APS_informadas,1107,9
+2026,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Mamografía,APS_solicitadas,1375,10
+2026,6101,Rancagua,Polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Radiografía,APS_solicitadas,134,10
+2026,6101,Rancagua,Polo,115701,Centro Comunitario de Salud Familiar Dr. Eduardo de Geyter,Ecografía,APS_solicitadas,2,1
+2026,6101,Rancagua,Polo,115701,Centro Comunitario de Salud Familiar Dr. Eduardo de Geyter,Mamografía,APS_solicitadas,8,1
+2026,6101,Rancagua,Polo,115800,SAR Enrique Dintrans,Radiografía,produccion_propia,532,12
+2026,6101,Rancagua,Polo,115803,SAR María Latife,Radiografía,produccion_propia,400,11
+2026,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,APS_informadas,360,12
+2026,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,APS_solicitadas,581,19
+2026,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Mamografía,APS_informadas,1171,8
+2026,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Mamografía,APS_solicitadas,968,10
+2026,6101,Rancagua,Polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Radiografía,APS_solicitadas,243,17
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,APS_informadas,16,1
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,APS_solicitadas,16,1
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,compra_extrasistema,0,17
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,compra_sistema,0,17
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,control_resumen_B17,445,17
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,produccion_propia,445,17
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Ecografía,teleinformes_red,32,1
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Mamografía,APS_informadas,18,1
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Mamografía,APS_solicitadas,85,2
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_informadas,11,4
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_realizadas,58,2
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,APS_solicitadas,497,15
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,compra_extrasistema,0,168
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,compra_sistema,0,168
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiografía,produccion_propia,13721,168
+2026,6201,Pichilemu,Ampliada,115112,Hospital de Pichilemu,Radiológicos simples,control_resumen_B17,13668,10
+2026,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,APS_informadas,59,5
+2026,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,APS_solicitadas,60,5
+2026,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,produccion_propia,11,1
+2026,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Mamografía,APS_informadas,105,2
+2026,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Mamografía,APS_solicitadas,105,2
+2026,6201,Pichilemu,Ampliada,115458,Posta de Salud Rural Cahuil,Radiografía,APS_realizadas,20,1
+2026,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,APS_informadas,18,5
+2026,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,APS_solicitadas,18,5
+2026,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,produccion_propia,2,2
+2026,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Mamografía,APS_informadas,30,2
+2026,6201,Pichilemu,Ampliada,115461,Posta de Salud Rural Alto Ramírez,Mamografía,APS_solicitadas,30,2
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,APS_informadas,33,5
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,APS_solicitadas,33,5
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,produccion_propia,15,1
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Mamografía,APS_informadas,65,2
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Mamografía,APS_solicitadas,65,2
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Radiografía,APS_realizadas,20,1
+2026,6201,Pichilemu,Ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Radiografía,APS_solicitadas,10,1
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,APS_informadas,14,6
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,APS_solicitadas,40,7
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,compra_extrasistema,0,9
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,compra_sistema,0,9
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,control_resumen_B17,201,9
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Ecografía,produccion_propia,201,9
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,APS_informadas,0,3
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,APS_realizadas,7,2
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,APS_solicitadas,14,4
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,compra_extrasistema,0,118
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,compra_sistema,0,118
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiografía,produccion_propia,2997,118
+2026,6203,Litueche,Ampliada,115114,Hospital de Litueche,Radiológicos simples,control_resumen_B17,2968,10
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,APS_informadas,25,2
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,APS_solicitadas,25,2
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Mamografía,APS_informadas,50,1
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Mamografía,APS_solicitadas,50,1
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_realizadas,33,4
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,APS_solicitadas,33,4
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,compra_sin_desglose,5,1
+2026,6203,Litueche,Ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,produccion_propia,0,1
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Ecografía,APS_informadas,24,2
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Ecografía,APS_solicitadas,24,2
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Mamografía,APS_informadas,18,1
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Mamografía,APS_solicitadas,18,1
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Radiografía,APS_realizadas,41,4
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Radiografía,APS_solicitadas,41,4
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Radiografía,compra_sin_desglose,2,1
+2026,6203,Litueche,Ampliada,115479,Posta de Salud Rural Pulin,Radiografía,produccion_propia,0,1
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,APS_informadas,114,13
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Ecografía,APS_solicitadas,117,11
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_informadas,25,9
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_realizadas,371,10
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,APS_solicitadas,428,19
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,compra_extrasistema,0,142
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,compra_sistema,0,142
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiografía,produccion_propia,2559,142
+2026,6204,Marchigüe,Ampliada,115111,Hospital de Marchigüe,Radiológicos simples,control_resumen_B17,2522,10
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Ecografía,APS_informadas,28,6
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Ecografía,APS_solicitadas,28,6
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Mamografía,APS_informadas,28,3
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Mamografía,APS_solicitadas,28,3
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_informadas,4,2
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_realizadas,44,3
+2026,6204,Marchigüe,Ampliada,115457,Posta de Salud Rural Pailimo,Radiografía,APS_solicitadas,49,6
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Ecografía,APS_informadas,49,6
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Ecografía,APS_solicitadas,50,6
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Mamografía,APS_informadas,56,3
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Mamografía,APS_solicitadas,56,3
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_informadas,5,3
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_realizadas,35,3
+2026,6204,Marchigüe,Ampliada,115469,Posta de Salud Rural Rinconada de Alcones,Radiografía,APS_solicitadas,40,6
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,compra_extrasistema,0,144
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,compra_sistema,0,144
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,control_resumen_B17,10148,30
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,produccion_propia,10148,144
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,compra_extrasistema,0,11
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,compra_sistema,0,11
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,produccion_propia,117,11
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,compra_extrasistema,0,297
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,compra_sistema,0,297
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,produccion_propia,29395,297
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiológicos complejos,control_resumen_B17,333,10
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Radiológicos simples,control_resumen_B17,29179,10
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Resonancia magnética,compra_extrasistema,0,2
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Resonancia magnética,compra_sistema,0,2
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Resonancia magnética,control_resumen_B17,2,2
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Resonancia magnética,produccion_propia,2,2
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,compra_extrasistema,0,154
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,compra_sistema,0,154
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,control_resumen_B17,24717,10
+2026,6301,San Fernando,Polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,produccion_propia,24717,154
+2026,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,APS_informadas,247,4
+2026,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,APS_solicitadas,247,4
+2026,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,APS_informadas,1,1
+2026,6301,San Fernando,Polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,APS_solicitadas,1,1
+2026,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Ecografía,APS_informadas,85,4
+2026,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Ecografía,APS_solicitadas,85,4
+2026,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_informadas,10,2
+2026,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_realizadas,43,2
+2026,6301,San Fernando,Polo,115323,Centro de Salud Familiar Oriente de San Fernando,Radiografía,APS_solicitadas,53,4
+2026,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Ecografía,APS_informadas,5,3
+2026,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Ecografía,APS_solicitadas,5,3
+2026,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_informadas,2,2
+2026,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_realizadas,5,2
+2026,6301,San Fernando,Polo,115432,Posta de Salud Rural Roma,Radiografía,APS_solicitadas,2,2
+2026,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Ecografía,APS_informadas,3,2
+2026,6301,San Fernando,Polo,115434,Posta de Salud Rural Puente Negro,Ecografía,APS_solicitadas,3,2
+2026,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Ecografía,APS_informadas,7,3
+2026,6301,San Fernando,Polo,115436,Posta de Salud Rural Agua Buena,Ecografía,APS_solicitadas,7,3
+2026,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,APS_informadas,5,2
+2026,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,APS_solicitadas,5,2
+2026,6301,San Fernando,Polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Radiografía,APS_realizadas,3,1
+2026,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,APS_informadas,26,4
+2026,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,APS_solicitadas,26,4
+2026,6301,San Fernando,Polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,APS_realizadas,3,1
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Ecografía,APS_informadas,749,8
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Ecografía,APS_solicitadas,749,8
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Mamografía,APS_informadas,3402,10
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Mamografía,APS_solicitadas,3403,10
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Radiografía,APS_informadas,53,2
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Radiografía,APS_realizadas,164,4
+2026,6301,San Fernando,Polo,201856,Centro de Especialidades San Fernando,Radiografía,APS_solicitadas,210,5
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,APS_informadas,718,12
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,APS_solicitadas,718,12
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Ecografía,produccion_propia,81,2
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Mamografía,APS_informadas,423,6
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Mamografía,APS_solicitadas,423,6
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_informadas,36,6
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_realizadas,842,6
+2026,6302,Chépica,Primaria,115315,Centro de Salud Familiar Chépica,Radiografía,APS_solicitadas,798,12
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,compra_extrasistema,0,8
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,compra_sistema,0,8
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,control_resumen_B17,13,8
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Ecografía,produccion_propia,13,8
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,compra_extrasistema,0,126
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,compra_sistema,0,126
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiografía,produccion_propia,5871,126
+2026,6304,Lolol,Primaria,115113,Hospital de Lolol,Radiológicos simples,control_resumen_B17,5871,10
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,APS_informadas,102,10
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,APS_solicitadas,89,9
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,APS_informadas,253,5
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,APS_solicitadas,253,5
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_informadas,8,4
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_realizadas,28,4
+2026,6304,Lolol,Primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,APS_solicitadas,8,4
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,APS_informadas,25,7
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Ecografía,APS_solicitadas,38,9
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,APS_informadas,12,3
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Mamografía,APS_solicitadas,90,10
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,compra_extrasistema,0,174
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,compra_sistema,0,174
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiografía,produccion_propia,5939,174
+2026,6305,Nancagua,Primaria,115109,Hospital de Nancagua,Radiológicos simples,control_resumen_B17,5939,10
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,APS_informadas,200,6
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,APS_solicitadas,229,15
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,produccion_propia,20,2
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Mamografía,APS_informadas,357,4
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Mamografía,APS_solicitadas,311,8
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_informadas,47,10
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_realizadas,199,9
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,APS_solicitadas,47,10
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,compra_sin_desglose,69,9
+2026,6305,Nancagua,Primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,produccion_propia,0,9
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Ecografía,APS_informadas,74,17
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Ecografía,APS_solicitadas,77,17
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Mamografía,APS_informadas,128,9
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Mamografía,APS_solicitadas,130,9
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_informadas,32,9
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_realizadas,175,6
+2026,6306,Palmilla,Primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,APS_solicitadas,107,12
+2026,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Ecografía,APS_informadas,25,6
+2026,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Ecografía,APS_solicitadas,25,6
+2026,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Mamografía,APS_informadas,54,9
+2026,6306,Palmilla,Primaria,115446,Posta de Salud Rural Pupilla,Mamografía,APS_solicitadas,54,9
+2026,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Ecografía,APS_informadas,59,16
+2026,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Ecografía,APS_solicitadas,59,16
+2026,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Mamografía,APS_informadas,153,9
+2026,6306,Palmilla,Primaria,115447,Posta de Salud Rural San José del Carmen,Mamografía,APS_solicitadas,153,9
+2026,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Ecografía,APS_informadas,15,10
+2026,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Ecografía,APS_solicitadas,15,10
+2026,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Mamografía,APS_informadas,49,9
+2026,6306,Palmilla,Primaria,115448,Posta de Salud Rural Santa Irene,Mamografía,APS_solicitadas,49,9
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,APS_informadas,205,12
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,APS_solicitadas,205,12
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,compra_sin_desglose,22,1
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,produccion_propia,0,1
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,APS_informadas,591,7
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,APS_solicitadas,592,7
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,compra_sin_desglose,26,1
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,produccion_propia,0,1
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_informadas,57,9
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_realizadas,436,7
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,APS_solicitadas,57,9
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,compra_sin_desglose,35,2
+2026,6307,Peralillo,Primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,produccion_propia,0,2
+2026,6307,Peralillo,Primaria,115453,Posta de Salud Rural Población,Radiografía,APS_informadas,9,6
+2026,6307,Peralillo,Primaria,115453,Posta de Salud Rural Población,Radiografía,APS_solicitadas,9,6
+2026,6307,Peralillo,Primaria,115456,Posta de Salud Rural Calleuque,Radiografía,APS_informadas,1,1
+2026,6307,Peralillo,Primaria,115456,Posta de Salud Rural Calleuque,Radiografía,APS_solicitadas,1,1
+2026,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Ecografía,APS_informadas,38,10
+2026,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Ecografía,APS_solicitadas,40,10
+2026,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_informadas,21,8
+2026,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_realizadas,38,3
+2026,6309,Pumanque,Ampliada,115452,Posta de Salud Rural Pumanque,Radiografía,APS_solicitadas,43,9
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,compra_extrasistema,3,119
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,compra_sistema,0,118
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,control_resumen_B17,2577,26
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Ecografía,produccion_propia,2577,122
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,compra_extrasistema,0,13
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,compra_sistema,0,13
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Mamografía,produccion_propia,76,16
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,compra_extrasistema,1,240
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,compra_sistema,0,240
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiografía,produccion_propia,14733,241
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Radiológicos simples,control_resumen_B17,14809,10
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,compra_extrasistema,126,43
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,control_resumen_B17,0,8
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Resonancia magnética,produccion_propia,0,43
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,compra_extrasistema,0,229
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,compra_sistema,0,229
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,control_resumen_B17,10444,10
+2026,6310,Santa Cruz,Primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,produccion_propia,10444,229
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,APS_informadas,1384,12
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,APS_solicitadas,1251,16
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,produccion_propia,18,1
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,APS_informadas,2030,5
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,APS_solicitadas,2010,10
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,compra_sin_desglose,399,1
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,produccion_propia,0,1
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_informadas,265,10
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_realizadas,1199,10
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,APS_solicitadas,1176,20
+2026,6310,Santa Cruz,Primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,produccion_propia,169,2
+2026,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Ecografía,APS_solicitadas,35,9
+2026,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Mamografía,APS_solicitadas,34,10
+2026,6310,Santa Cruz,Primaria,115443,Posta de Salud Rural Quinahue,Radiografía,APS_solicitadas,15,10
+2026,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Ecografía,APS_solicitadas,41,12
+2026,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Mamografía,APS_solicitadas,90,10
+2026,6310,Santa Cruz,Primaria,115444,Posta de Salud Rural Isla de Yáquil,Radiografía,APS_solicitadas,34,13
+2026,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Ecografía,APS_solicitadas,37,12
+2026,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Mamografía,APS_solicitadas,32,10
+2026,6310,Santa Cruz,Primaria,115449,Posta de Salud Rural Apalta,Radiografía,APS_solicitadas,36,15
+2026,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Ecografía,APS_solicitadas,32,8
+2026,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Mamografía,APS_solicitadas,27,7
+2026,6310,Santa Cruz,Primaria,115450,Posta de Salud Rural Guindo Alto,Radiografía,APS_solicitadas,19,11
+2026,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Ecografía,APS_solicitadas,58,13
+2026,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Mamografía,APS_solicitadas,58,10
+2026,6310,Santa Cruz,Primaria,200288,Centro Comunitario de Salud Familiar Paniahue,Radiografía,APS_solicitadas,127,16
+2026,6310,Santa Cruz,Primaria,200623,SAR Santa Cruz,Radiografía,produccion_propia,639,12

@@ -1,0 +1,133 @@
+codigo_comuna,comuna,zona,anio,clase_dato,poblacion,fuente
+6310,Santa Cruz,primaria,2024,censo_observado,41209,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6310,Santa Cruz,primaria,2017,proyeccion_base2017,39540,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2018,proyeccion_base2017,40053,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2019,proyeccion_base2017,40574,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2020,proyeccion_base2017,41096,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2021,proyeccion_base2017,41511,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2022,proyeccion_base2017,41884,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2023,proyeccion_base2017,42235,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2024,proyeccion_base2017,42582,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2025,proyeccion_base2017,42914,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6310,Santa Cruz,primaria,2026,proyeccion_base2017,43241,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2024,censo_observado,18723,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6305,Nancagua,primaria,2017,proyeccion_base2017,18514,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2018,proyeccion_base2017,18721,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2019,proyeccion_base2017,18934,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2020,proyeccion_base2017,19141,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2021,proyeccion_base2017,19309,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2022,proyeccion_base2017,19456,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2023,proyeccion_base2017,19589,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2024,proyeccion_base2017,19725,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2025,proyeccion_base2017,19855,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6305,Nancagua,primaria,2026,proyeccion_base2017,19981,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2024,censo_observado,15668,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6302,Chépica,primaria,2017,proyeccion_base2017,15590,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2018,proyeccion_base2017,15703,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2019,proyeccion_base2017,15816,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2020,proyeccion_base2017,15925,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2021,proyeccion_base2017,16003,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2022,proyeccion_base2017,16060,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2023,proyeccion_base2017,16106,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2024,proyeccion_base2017,16148,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2025,proyeccion_base2017,16189,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6302,Chépica,primaria,2026,proyeccion_base2017,16228,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2024,censo_observado,13060,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6306,Palmilla,primaria,2017,proyeccion_base2017,12922,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2018,proyeccion_base2017,13046,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2019,proyeccion_base2017,13169,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2020,proyeccion_base2017,13299,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2021,proyeccion_base2017,13386,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2022,proyeccion_base2017,13458,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2023,proyeccion_base2017,13534,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2024,proyeccion_base2017,13597,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2025,proyeccion_base2017,13666,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6306,Palmilla,primaria,2026,proyeccion_base2017,13725,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2024,censo_observado,12493,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6307,Peralillo,primaria,2017,proyeccion_base2017,11478,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2018,proyeccion_base2017,11606,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2019,proyeccion_base2017,11725,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2020,proyeccion_base2017,11848,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2021,proyeccion_base2017,11946,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2022,proyeccion_base2017,12027,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2023,proyeccion_base2017,12100,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2024,proyeccion_base2017,12174,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2025,proyeccion_base2017,12249,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6307,Peralillo,primaria,2026,proyeccion_base2017,12320,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2024,censo_observado,7791,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6304,Lolol,primaria,2017,proyeccion_base2017,7095,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2018,proyeccion_base2017,7157,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2019,proyeccion_base2017,7227,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2020,proyeccion_base2017,7289,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2021,proyeccion_base2017,7346,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2022,proyeccion_base2017,7380,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2023,proyeccion_base2017,7420,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2024,proyeccion_base2017,7454,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2025,proyeccion_base2017,7489,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6304,Lolol,primaria,2026,proyeccion_base2017,7523,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2024,censo_observado,4559,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6309,Pumanque,ampliada,2017,proyeccion_base2017,3512,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2018,proyeccion_base2017,3519,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2019,proyeccion_base2017,3531,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2020,proyeccion_base2017,3531,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2021,proyeccion_base2017,3532,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2022,proyeccion_base2017,3529,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2023,proyeccion_base2017,3520,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2024,proyeccion_base2017,3516,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2025,proyeccion_base2017,3510,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6309,Pumanque,ampliada,2026,proyeccion_base2017,3507,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2024,censo_observado,8715,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6204,Marchigüe,ampliada,2017,proyeccion_base2017,7484,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2018,proyeccion_base2017,7532,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2019,proyeccion_base2017,7581,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2020,proyeccion_base2017,7632,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2021,proyeccion_base2017,7656,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2022,proyeccion_base2017,7679,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2023,proyeccion_base2017,7699,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2024,proyeccion_base2017,7715,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2025,proyeccion_base2017,7730,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6204,Marchigüe,ampliada,2026,proyeccion_base2017,7745,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2024,censo_observado,19847,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6201,Pichilemu,ampliada,2017,proyeccion_base2017,16982,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2018,proyeccion_base2017,17280,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2019,proyeccion_base2017,17584,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2020,proyeccion_base2017,17882,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2021,proyeccion_base2017,18136,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2022,proyeccion_base2017,18367,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2023,proyeccion_base2017,18587,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2024,proyeccion_base2017,18804,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2025,proyeccion_base2017,19016,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6201,Pichilemu,ampliada,2026,proyeccion_base2017,19223,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2024,censo_observado,8852,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6203,Litueche,ampliada,2017,proyeccion_base2017,6554,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2018,proyeccion_base2017,6623,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2019,proyeccion_base2017,6694,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2020,proyeccion_base2017,6765,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2021,proyeccion_base2017,6820,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2022,proyeccion_base2017,6865,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2023,proyeccion_base2017,6909,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2024,proyeccion_base2017,6949,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2025,proyeccion_base2017,6989,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6203,Litueche,ampliada,2026,proyeccion_base2017,7028,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2024,censo_observado,75585,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6301,San Fernando,polo,2017,proyeccion_base2017,76009,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2018,proyeccion_base2017,76875,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2019,proyeccion_base2017,77763,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2020,proyeccion_base2017,78642,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2021,proyeccion_base2017,79353,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2022,proyeccion_base2017,79964,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2023,proyeccion_base2017,80547,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2024,proyeccion_base2017,81117,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2025,proyeccion_base2017,81677,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6301,San Fernando,polo,2026,proyeccion_base2017,82220,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2024,censo_observado,257744,https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/06_PRESENTACION_REGIONAL-OHIGGINS.pdf#page=6
+6101,Rancagua,polo,2017,proyeccion_base2017,255550,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2018,proyeccion_base2017,258738,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2019,proyeccion_base2017,261992,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2020,proyeccion_base2017,265211,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2021,proyeccion_base2017,267829,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2022,proyeccion_base2017,270112,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2023,proyeccion_base2017,272290,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2024,proyeccion_base2017,274407,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2025,proyeccion_base2017,276470,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx
+6101,Rancagua,polo,2026,proyeccion_base2017,278486,https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx

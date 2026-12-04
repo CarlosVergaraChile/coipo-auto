@@ -1,0 +1,109 @@
+anio,mes,codigo_establecimiento,establecimiento,compra_extrasistema,compra_sistema,control_resumen_B17,produccion_propia,mes_bs_publicado
+2024,1,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,1,115100,Hospital Dr. Franco Ravera Zunino,,,436.0,436.0,True
+2024,1,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,2,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,2,115100,Hospital Dr. Franco Ravera Zunino,,,406.0,406.0,True
+2024,2,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,3,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,3,115100,Hospital Dr. Franco Ravera Zunino,,,430.0,430.0,True
+2024,3,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,4,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,4,115100,Hospital Dr. Franco Ravera Zunino,,,436.0,436.0,True
+2024,4,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,5,115110,Hospital de Santa Cruz,2.0,,0.0,0.0,True
+2024,5,115100,Hospital Dr. Franco Ravera Zunino,,,445.0,445.0,True
+2024,5,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,6,115110,Hospital de Santa Cruz,1.0,,0.0,0.0,True
+2024,6,115100,Hospital Dr. Franco Ravera Zunino,,,442.0,442.0,True
+2024,6,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,7,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,7,115100,Hospital Dr. Franco Ravera Zunino,,,409.0,409.0,True
+2024,7,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,8,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,8,115100,Hospital Dr. Franco Ravera Zunino,,,449.0,449.0,True
+2024,8,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,9,115110,Hospital de Santa Cruz,1.0,,0.0,0.0,True
+2024,9,115100,Hospital Dr. Franco Ravera Zunino,,,415.0,415.0,True
+2024,9,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,10,115110,Hospital de Santa Cruz,1.0,,0.0,0.0,True
+2024,10,115100,Hospital Dr. Franco Ravera Zunino,,,447.0,447.0,True
+2024,10,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,11,115110,Hospital de Santa Cruz,,,,0.0,True
+2024,11,115100,Hospital Dr. Franco Ravera Zunino,,,394.0,394.0,True
+2024,11,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2024,12,115110,Hospital de Santa Cruz,6.0,,0.0,0.0,True
+2024,12,115100,Hospital Dr. Franco Ravera Zunino,,,364.0,364.0,True
+2024,12,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,1,115110,Hospital de Santa Cruz,5.0,,0.0,0.0,True
+2025,1,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,405.0,405.0,True
+2025,1,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,2,115110,Hospital de Santa Cruz,,,,,True
+2025,2,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,387.0,387.0,True
+2025,2,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,3,115110,Hospital de Santa Cruz,5.0,,0.0,0.0,True
+2025,3,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,425.0,425.0,True
+2025,3,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,4,115110,Hospital de Santa Cruz,8.0,,0.0,0.0,True
+2025,4,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,343.0,343.0,True
+2025,4,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,5,115110,Hospital de Santa Cruz,10.0,,0.0,0.0,True
+2025,5,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,397.0,397.0,True
+2025,5,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,6,115110,Hospital de Santa Cruz,2.0,,0.0,0.0,True
+2025,6,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,453.0,453.0,True
+2025,6,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,7,115110,Hospital de Santa Cruz,7.0,,0.0,0.0,True
+2025,7,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,435.0,435.0,True
+2025,7,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,8,115110,Hospital de Santa Cruz,6.0,,0.0,0.0,True
+2025,8,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,462.0,462.0,True
+2025,8,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,9,115110,Hospital de Santa Cruz,2.0,,0.0,0.0,True
+2025,9,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,522.0,522.0,True
+2025,9,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,10,115110,Hospital de Santa Cruz,13.0,,0.0,0.0,True
+2025,10,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,448.0,448.0,True
+2025,10,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,11,115110,Hospital de Santa Cruz,13.0,,0.0,0.0,True
+2025,11,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,456.0,456.0,True
+2025,11,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2025,12,115110,Hospital de Santa Cruz,9.0,,0.0,0.0,True
+2025,12,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,446.0,446.0,True
+2025,12,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,1,115110,Hospital de Santa Cruz,3.0,,0.0,0.0,True
+2026,1,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,423.0,423.0,True
+2026,1,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,2,115110,Hospital de Santa Cruz,11.0,,0.0,0.0,True
+2026,2,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,490.0,490.0,True
+2026,2,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,3,115110,Hospital de Santa Cruz,15.0,,0.0,0.0,True
+2026,3,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,486.0,486.0,True
+2026,3,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,4,115110,Hospital de Santa Cruz,,,,,True
+2026,4,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,451.0,451.0,True
+2026,4,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,5,115110,Hospital de Santa Cruz,,,,,True
+2026,5,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,493.0,493.0,True
+2026,5,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,6,115110,Hospital de Santa Cruz,17.0,,0.0,0.0,True
+2026,6,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,481.0,481.0,True
+2026,6,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,7,115110,Hospital de Santa Cruz,22.0,,0.0,0.0,True
+2026,7,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,507.0,507.0,True
+2026,7,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,8,115110,Hospital de Santa Cruz,21.0,,0.0,0.0,True
+2026,8,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,646.0,646.0,True
+2026,8,115107,Hospital San Juan de Dios de San Fernando,,,,,True
+2026,9,115110,Hospital de Santa Cruz,23.0,,0.0,0.0,True
+2026,9,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,597.0,597.0,True
+2026,9,115107,Hospital San Juan de Dios de San Fernando,0.0,0.0,1.0,1.0,True
+2026,10,115110,Hospital de Santa Cruz,14.0,,0.0,0.0,True
+2026,10,115100,Hospital Dr. Franco Ravera Zunino,0.0,0.0,553.0,553.0,True
+2026,10,115107,Hospital San Juan de Dios de San Fernando,0.0,0.0,1.0,1.0,True
+2026,11,115110,Hospital de Santa Cruz,,,,,False
+2026,11,115100,Hospital Dr. Franco Ravera Zunino,,,,,False
+2026,11,115107,Hospital San Juan de Dios de San Fernando,,,,,False
+2026,12,115110,Hospital de Santa Cruz,,,,,False
+2026,12,115100,Hospital Dr. Franco Ravera Zunino,,,,,False
+2026,12,115107,Hospital San Juan de Dios de San Fernando,,,,,False

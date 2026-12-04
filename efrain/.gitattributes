@@ -1,0 +1,2 @@
+*.csv text eol=lf
+06_evidencias/openrem_resumen_navegador.txt -whitespace

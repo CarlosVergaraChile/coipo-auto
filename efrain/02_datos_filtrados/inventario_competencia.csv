@@ -1,0 +1,18 @@
+comuna,prestador,sector,direccion,rm_estado,equipo_rm,tac,rx,eco,mamografia,fonasa_nivel,fuente_url,nota
+Santa Cruz,MedImagen,privado,Claudio Cancino 79,ofertada,Siemens alto campo,sí,sí,,,,https://medimagen.cl/,El sitio distingue dirección de RM y de consultas
+Santa Cruz,Centro de Diagnóstico San Lorenzo,privado,J. J. Carvacho 37,ofertada,1.5 T,64 canales,,sí,,3,https://cdsanlorenzo.cl/san-lorenzo-santa-cruz-inauguracion.html,Local inaugurado en abril de 2026
+Santa Cruz,BioImagen,privado,Octavio Godoy 47,ofertada,,,sí,sí,sí,2,https://www.bioimagen.cl/,Nivel declarado por la red
+Nancagua,BioImagen,privado,21 de Mayo 270,sin evidencia por sede,,,sí,sí,,2,https://www.bioimagen.cl/,Nivel declarado por la red
+San Fernando,BioImagen,privado,Manuel Rodríguez 465,sin evidencia por sede,,sí,sí,sí,sí,2,https://www.bioimagen.cl/,La página de sedes asigna RM a Santa Cruz
+San Fernando,ImagenSalud Casa Matriz,privado,Carampangue 492,ofertada,,sí,sí,sí,sí,,https://imagensalud.cl/sucursales/san-fernando,La casa matriz concentra las prestaciones listadas
+San Fernando,SISA Médica,privado,Manuel Rodríguez 421,ofertada,,sí,sí,sí,sí,,https://www.sisamedica.cl/,Prestaciones declaradas por el centro
+San Fernando,Clínica San Francisco,privado,,agendamiento anunciado,,,,,,,https://www.clinicasanfrancisco.cl/contacto/,El canal publica reserva RM en San Fernando sin identificar el equipo
+Rancagua,Centro de Diagnóstico San Lorenzo,privado,Astorga 58,ofertada,3 T,128 canales,,,,3,https://imagenologiasanlorenzo.cl/index.html,Casa matriz con PET-CT
+Rancagua,Hospital Clínico FUSAT,privado,,ofertada,,sí,,,,,https://www.fusat.cl/,Centro de Scanner y Resonancia Magnética
+Rancagua,Clínica RedSalud Rancagua,privado,,ofertada,GE Signa Victor 1.5 T,,,,,,https://www.redsalud.cl/noticias/tecnologia-en-imagenes-para-beneficiar-tu-salud,Equipo documentado por la clínica
+Rancagua,UC CHRISTUS Centro Médico Rancagua,privado,,ampliación anunciada,,,,,,,https://www.ucchristus.cl/blog-salud-uc/articulos/2026/nuevo-centro-m%C3%A9dico-uc-christus-rancagua-incorporar%C3%A1-radiolog%C3%ADa-y-resonancia-magn%C3%A9tica,Apertura prevista noviembre de 2026 en comunicado de agosto
+Rancagua,Hospital Regional Rancagua,público,,catastro,1 equipo,2 equipos,,,,,https://fenchile.org/datos/informe-completo/,Catastro Subsecretaría de Redes Asistenciales AO002T0010734
+Santa Cruz,Hospital Santa Cruz,público,,compra externa documentada,,1 equipo,,,,,https://fenchile.org/datos/informe-completo/,Catastro AO002T0010734 y licitación 2107-58-LE26
+San Fernando,Hospital San Fernando,público,,sin registro en catastro consultado,,1 equipo,,,,,https://fenchile.org/datos/informe-completo/,Catastro Subsecretaría de Redes Asistenciales AO002T0010734
+Pichilemu,Clínica Vidamar,privado,,sin evidencia por sede,,,sí,sí,sí,,https://www.leylobby.gob.cl/instituciones/AO024/cargos-pasivos/746697/audiencias,Oferta declarada por clínica en audiencia pública 2025-10-20 AO024AW1976950
+Litueche,Hospital de Litueche,público,,sin evidencia de RM,,,equipo referido en licitación 2026,,,,https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1398-119-LE26,Compra de detector para equipo de Rayos X

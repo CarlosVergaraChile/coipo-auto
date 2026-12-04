@@ -1,0 +1,98 @@
+sector,anio,zona,modalidad,cantidad,meses_con_dato,mes_primero,mes_ultimo,clase_dato,poblacion,examenes_reportados_por_1000
+privado,2017,polo,Ecografía,44584,12,1,12,proyeccion_base2017,331559,134.468
+privado,2017,polo,Mamografía,11037,12,1,12,proyeccion_base2017,331559,33.288
+privado,2017,polo,Radiografía,15579,12,1,12,proyeccion_base2017,331559,46.987
+privado,2017,polo,Resonancia magnética,6220,12,1,12,proyeccion_base2017,331559,18.76
+privado,2017,polo,Tomografía computarizada,15556,12,1,12,proyeccion_base2017,331559,46.918
+privado,2018,polo,Ecografía,79735,12,1,12,proyeccion_base2017,335613,237.58
+privado,2018,polo,Mamografía,9469,12,1,12,proyeccion_base2017,335613,28.214
+privado,2018,polo,Radiografía,3011,9,1,12,proyeccion_base2017,335613,8.972
+privado,2018,polo,Resonancia magnética,12585,12,1,12,proyeccion_base2017,335613,37.499
+privado,2018,polo,Tomografía computarizada,28411,12,1,12,proyeccion_base2017,335613,84.654
+privado,2019,polo,Ecografía,74894,12,1,12,proyeccion_base2017,339755,220.435
+privado,2019,polo,Mamografía,16451,12,1,12,proyeccion_base2017,339755,48.42
+privado,2019,polo,Radiografía,8087,8,1,12,proyeccion_base2017,339755,23.802
+privado,2019,polo,Resonancia magnética,10313,12,1,12,proyeccion_base2017,339755,30.354
+privado,2019,polo,Tomografía computarizada,23859,12,1,12,proyeccion_base2017,339755,70.224
+privado,2019,primaria,Ecografía,3319,12,1,12,proyeccion_base2017,107445,30.89
+privado,2019,primaria_y_ampliada,Ecografía,3319,12,1,12,proyeccion_base2017,142835,23.237
+privado,2020,polo,Ecografía,59516,12,1,12,proyeccion_base2017,343853,173.086
+privado,2020,polo,Mamografía,10216,12,1,12,proyeccion_base2017,343853,29.71
+privado,2020,polo,Radiografía,13853,11,1,11,proyeccion_base2017,343853,40.288
+privado,2020,polo,Resonancia magnética,8890,12,1,12,proyeccion_base2017,343853,25.854
+privado,2020,polo,Tomografía computarizada,23301,12,1,12,proyeccion_base2017,343853,67.764
+privado,2020,primaria,Ecografía,2029,10,1,12,proyeccion_base2017,108598,18.684
+privado,2020,primaria,Resonancia magnética,9,1,7,7,proyeccion_base2017,108598,0.083
+privado,2020,primaria_y_ampliada,Ecografía,2029,10,1,12,proyeccion_base2017,144408,14.05
+privado,2020,primaria_y_ampliada,Resonancia magnética,9,1,7,7,proyeccion_base2017,144408,0.062
+privado,2021,polo,Ecografía,82227,12,1,12,proyeccion_base2017,347182,236.841
+privado,2021,polo,Mamografía,14331,12,1,12,proyeccion_base2017,347182,41.278
+privado,2021,polo,Radiografía,23025,12,1,12,proyeccion_base2017,347182,66.32
+privado,2021,polo,Resonancia magnética,9431,12,1,12,proyeccion_base2017,347182,27.164
+privado,2021,polo,Tomografía computarizada,29082,12,1,12,proyeccion_base2017,347182,83.766
+privado,2022,polo,Ecografía,92070,12,1,12,proyeccion_base2017,350076,263.0
+privado,2022,polo,Mamografía,16061,12,1,12,proyeccion_base2017,350076,45.879
+privado,2022,polo,Radiografía,33909,12,1,12,proyeccion_base2017,350076,96.862
+privado,2022,polo,Resonancia magnética,14923,12,1,12,proyeccion_base2017,350076,42.628
+privado,2022,polo,Tomografía computarizada,31658,12,1,12,proyeccion_base2017,350076,90.432
+privado,2022,primaria,Ecografía,185,1,1,1,proyeccion_base2017,110265,1.678
+privado,2022,primaria_y_ampliada,Ecografía,185,1,1,1,proyeccion_base2017,146705,1.261
+privado,2023,polo,Ecografía,102489,12,1,12,proyeccion_base2017,352837,290.471
+privado,2023,polo,Mamografía,26266,12,1,12,proyeccion_base2017,352837,74.442
+privado,2023,polo,Radiografía,47770,12,1,12,proyeccion_base2017,352837,135.388
+privado,2023,polo,Resonancia magnética,21770,12,1,12,proyeccion_base2017,352837,61.7
+privado,2023,polo,Tomografía computarizada,33414,12,1,12,proyeccion_base2017,352837,94.701
+publico,2024,ampliada,Ecografía,570,12,1,12,censo_observado,41973,13.58
+publico,2024,ampliada,Mamografía,0,12,1,12,censo_observado,41973,0.0
+publico,2024,ampliada,Radiografía,15683,12,1,12,censo_observado,41973,373.645
+publico,2024,ampliada,Resonancia magnética,0,12,1,12,censo_observado,41973,0.0
+publico,2024,ampliada,Tomografía computarizada,0,12,1,12,censo_observado,41973,0.0
+publico,2024,polo,Ecografía,33261,12,1,12,censo_observado,333329,99.784
+publico,2024,polo,Mamografía,6126,12,1,12,censo_observado,333329,18.378
+publico,2024,polo,Radiografía,118207,12,1,12,censo_observado,333329,354.626
+publico,2024,polo,Resonancia magnética,5073,12,1,12,censo_observado,333329,15.219
+publico,2024,polo,Tomografía computarizada,72960,12,1,12,censo_observado,333329,218.883
+publico,2024,primaria,Ecografía,5685,12,1,12,censo_observado,108944,52.183
+publico,2024,primaria,Mamografía,129,12,1,12,censo_observado,108944,1.184
+publico,2024,primaria,Radiografía,41279,12,1,12,censo_observado,108944,378.901
+publico,2024,primaria,Resonancia magnética,0,12,1,12,censo_observado,108944,0.0
+publico,2024,primaria,Tomografía computarizada,10857,12,1,12,censo_observado,108944,99.657
+publico,2024,primaria_y_ampliada,Ecografía,6255,12,1,12,censo_observado,150917,41.447
+publico,2024,primaria_y_ampliada,Mamografía,129,12,1,12,censo_observado,150917,0.855
+publico,2024,primaria_y_ampliada,Radiografía,56962,12,1,12,censo_observado,150917,377.439
+publico,2024,primaria_y_ampliada,Resonancia magnética,0,12,1,12,censo_observado,150917,0.0
+publico,2024,primaria_y_ampliada,Tomografía computarizada,10857,12,1,12,censo_observado,150917,71.94
+publico,2025,ampliada,Ecografía,743,12,1,12,proyeccion_base2017,37245,19.949
+publico,2025,ampliada,Radiografía,22217,12,1,12,proyeccion_base2017,37245,596.51
+publico,2025,polo,Ecografía,34034,12,1,12,proyeccion_base2017,358147,95.028
+publico,2025,polo,Mamografía,3462,12,1,12,proyeccion_base2017,358147,9.666
+publico,2025,polo,Radiografía,113762,12,1,12,proyeccion_base2017,358147,317.641
+publico,2025,polo,Resonancia magnética,5179,12,1,12,proyeccion_base2017,358147,14.461
+publico,2025,polo,Tomografía computarizada,76596,12,1,12,proyeccion_base2017,358147,213.867
+publico,2025,primaria,Ecografía,5205,12,1,12,proyeccion_base2017,112362,46.323
+publico,2025,primaria,Mamografía,91,12,1,12,proyeccion_base2017,112362,0.81
+publico,2025,primaria,Radiografía,38597,12,1,12,proyeccion_base2017,112362,343.506
+publico,2025,primaria,Resonancia magnética,0,11,1,12,proyeccion_base2017,112362,0.0
+publico,2025,primaria,Tomografía computarizada,11971,12,1,12,proyeccion_base2017,112362,106.54
+publico,2025,primaria_y_ampliada,Ecografía,5948,12,1,12,proyeccion_base2017,149607,39.757
+publico,2025,primaria_y_ampliada,Mamografía,91,12,1,12,proyeccion_base2017,149607,0.608
+publico,2025,primaria_y_ampliada,Radiografía,60814,12,1,12,proyeccion_base2017,149607,406.492
+publico,2025,primaria_y_ampliada,Resonancia magnética,0,11,1,12,proyeccion_base2017,149607,0.0
+publico,2025,primaria_y_ampliada,Tomografía computarizada,11971,12,1,12,proyeccion_base2017,149607,80.016
+publico,2026,ampliada,Ecografía,674,10,1,10,proyeccion_base2017,37503,17.972
+publico,2026,ampliada,Radiografía,19277,10,1,10,proyeccion_base2017,37503,514.012
+publico,2026,polo,Ecografía,28106,10,1,10,proyeccion_base2017,360706,77.919
+publico,2026,polo,Mamografía,704,10,1,10,proyeccion_base2017,360706,1.952
+publico,2026,polo,Radiografía,91188,10,1,10,proyeccion_base2017,360706,252.804
+publico,2026,polo,Resonancia magnética,5129,10,1,10,proyeccion_base2017,360706,14.219
+publico,2026,polo,Tomografía computarizada,67772,10,1,10,proyeccion_base2017,360706,187.887
+publico,2026,primaria,Ecografía,2709,10,1,10,proyeccion_base2017,113018,23.97
+publico,2026,primaria,Mamografía,76,10,1,10,proyeccion_base2017,113018,0.672
+publico,2026,primaria,Radiografía,27351,10,1,10,proyeccion_base2017,113018,242.006
+publico,2026,primaria,Resonancia magnética,0,8,1,10,proyeccion_base2017,113018,0.0
+publico,2026,primaria,Tomografía computarizada,10444,10,1,10,proyeccion_base2017,113018,92.41
+publico,2026,primaria_y_ampliada,Ecografía,3383,10,1,10,proyeccion_base2017,150521,22.475
+publico,2026,primaria_y_ampliada,Mamografía,76,10,1,10,proyeccion_base2017,150521,0.505
+publico,2026,primaria_y_ampliada,Radiografía,46628,10,1,10,proyeccion_base2017,150521,309.777
+publico,2026,primaria_y_ampliada,Resonancia magnética,0,8,1,10,proyeccion_base2017,150521,0.0
+publico,2026,primaria_y_ampliada,Tomografía computarizada,10444,10,1,10,proyeccion_base2017,150521,69.386

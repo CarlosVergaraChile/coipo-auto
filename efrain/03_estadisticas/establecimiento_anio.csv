@@ -1,0 +1,371 @@
+sector,anio,comuna,zona,codigo_establecimiento,establecimiento,modalidad,cantidad,meses_con_dato
+privado,2017,Rancagua,polo,115203,Clínica Mutual de Seguridad CChC Rancagua,Mamografía,1188,1
+privado,2017,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,15291,12
+privado,2017,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,5,2
+privado,2017,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,3871,12
+privado,2017,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,9121,12
+privado,2017,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,19881,11
+privado,2017,Rancagua,polo,115222,Clínica de Salud Integral,Mamografía,2995,4
+privado,2017,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,14391,7
+privado,2017,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,2115,10
+privado,2017,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,4341,7
+privado,2017,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,8185,12
+privado,2017,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,5135,12
+privado,2017,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,809,4
+privado,2017,Rancagua,polo,115235,Centro InterSalud Rancagua,Resonancia magnética,142,1
+privado,2017,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,2094,11
+privado,2017,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,411,1
+privado,2017,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,177,2
+privado,2017,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Resonancia magnética,92,1
+privado,2017,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,816,12
+privado,2017,Rancagua,polo,200224,Integramédica Rancagua,Mamografía,1542,1
+privado,2017,Rancagua,polo,200224,Integramédica Rancagua,Radiografía,374,10
+privado,2018,Rancagua,polo,115202,Hospital del Trabajador AChS,Ecografía,1,1
+privado,2018,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,19458,12
+privado,2018,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Mamografía,9,2
+privado,2018,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,38,7
+privado,2018,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,4975,12
+privado,2018,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,11556,12
+privado,2018,Rancagua,polo,115221,Clínica Isamedica,Ecografía,10217,12
+privado,2018,Rancagua,polo,115221,Clínica Isamedica,Mamografía,176,1
+privado,2018,Rancagua,polo,115221,Clínica Isamedica,Resonancia magnética,3259,12
+privado,2018,Rancagua,polo,115221,Clínica Isamedica,Tomografía computarizada,6026,12
+privado,2018,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,31970,12
+privado,2018,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,1,1
+privado,2018,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,3806,12
+privado,2018,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,8337,12
+privado,2018,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,6897,12
+privado,2018,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,4746,12
+privado,2018,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,2198,5
+privado,2018,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,2003,12
+privado,2018,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,6789,12
+privado,2018,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,720,12
+privado,2018,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Radiografía,365,1
+privado,2018,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,4403,12
+privado,2018,Rancagua,polo,200224,Integramédica Rancagua,Mamografía,3818,12
+privado,2018,Rancagua,polo,200224,Integramédica Rancagua,Radiografía,409,2
+privado,2018,Rancagua,polo,200224,Integramédica Rancagua,Resonancia magnética,545,12
+privado,2018,Rancagua,polo,200224,Integramédica Rancagua,Tomografía computarizada,489,12
+privado,2019,Rancagua,polo,115202,Hospital del Trabajador AChS,Ecografía,0,1
+privado,2019,Rancagua,polo,115202,Hospital del Trabajador AChS,Radiografía,0,1
+privado,2019,Rancagua,polo,115202,Hospital del Trabajador AChS,Resonancia magnética,0,1
+privado,2019,Rancagua,polo,115202,Hospital del Trabajador AChS,Tomografía computarizada,0,1
+privado,2019,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,21854,12
+privado,2019,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,5,2
+privado,2019,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,5387,12
+privado,2019,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,11707,12
+privado,2019,Rancagua,polo,115221,Clínica Isamedica,Ecografía,1125,1
+privado,2019,Rancagua,polo,115221,Clínica Isamedica,Mamografía,189,1
+privado,2019,Rancagua,polo,115221,Clínica Isamedica,Tomografía computarizada,542,1
+privado,2019,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,33621,12
+privado,2019,Rancagua,polo,115222,Clínica de Salud Integral,Mamografía,4186,7
+privado,2019,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,4261,2
+privado,2019,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,4054,12
+privado,2019,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,8924,12
+privado,2019,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,6410,12
+privado,2019,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,5057,12
+privado,2019,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,1517,3
+privado,2019,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,2052,12
+privado,2019,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,6190,12
+privado,2019,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,745,12
+privado,2019,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Radiografía,669,2
+privado,2019,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,5694,12
+privado,2019,Rancagua,polo,200224,Integramédica Rancagua,Mamografía,6274,12
+privado,2019,Rancagua,polo,200224,Integramédica Rancagua,Radiografía,1635,7
+privado,2019,Rancagua,polo,200224,Integramédica Rancagua,Resonancia magnética,872,12
+privado,2019,Rancagua,polo,200224,Integramédica Rancagua,Tomografía computarizada,634,12
+privado,2019,Santa Cruz,primaria,115261,Centro Médico y Laboratorio Clínico Santa Cruz,Ecografía,3319,12
+privado,2020,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,14645,12
+privado,2020,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,2,2
+privado,2020,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,4812,12
+privado,2020,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,12796,12
+privado,2020,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,28841,12
+privado,2020,Rancagua,polo,115222,Clínica de Salud Integral,Mamografía,4179,12
+privado,2020,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,8368,5
+privado,2020,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,3615,12
+privado,2020,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,8329,12
+privado,2020,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,5199,12
+privado,2020,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,2411,12
+privado,2020,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,3669,7
+privado,2020,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,1907,12
+privado,2020,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,7550,12
+privado,2020,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,596,10
+privado,2020,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Radiografía,1147,3
+privado,2020,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,3281,6
+privado,2020,Rancagua,polo,200224,Integramédica Rancagua,Mamografía,3030,6
+privado,2020,Rancagua,polo,200224,Integramédica Rancagua,Radiografía,667,3
+privado,2020,Rancagua,polo,200224,Integramédica Rancagua,Resonancia magnética,463,6
+privado,2020,Rancagua,polo,200224,Integramédica Rancagua,Tomografía computarizada,269,6
+privado,2020,Santa Cruz,primaria,115261,Centro Médico y Laboratorio Clínico Santa Cruz,Ecografía,2029,10
+privado,2020,Santa Cruz,primaria,115261,Centro Médico y Laboratorio Clínico Santa Cruz,Resonancia magnética,9,1
+privado,2021,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,16229,12
+privado,2021,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,3,3
+privado,2021,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,4867,12
+privado,2021,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,14021,12
+privado,2021,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,41472,12
+privado,2021,Rancagua,polo,115222,Clínica de Salud Integral,Mamografía,6457,12
+privado,2021,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,14069,8
+privado,2021,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,4085,12
+privado,2021,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,11553,12
+privado,2021,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,7049,12
+privado,2021,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,5614,12
+privado,2021,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,4630,6
+privado,2021,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,2855,12
+privado,2021,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,16949,12
+privado,2021,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,2260,12
+privado,2021,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Radiografía,4323,4
+privado,2021,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Resonancia magnética,400,1
+privado,2021,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Tomografía computarizada,585,1
+privado,2021,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,528,3
+privado,2021,Rancagua,polo,200224,Integramédica Rancagua,Resonancia magnética,79,7
+privado,2021,Rancagua,polo,200224,Integramédica Rancagua,Tomografía computarizada,68,4
+privado,2021,San Fernando,polo,115257,Laboratorio Clínico Coloma,Ecografía,0,4
+privado,2021,San Fernando,polo,115257,Laboratorio Clínico Coloma,Radiografía,0,4
+privado,2021,San Fernando,polo,115257,Laboratorio Clínico Coloma,Resonancia magnética,0,4
+privado,2021,San Fernando,polo,115257,Laboratorio Clínico Coloma,Tomografía computarizada,0,4
+privado,2022,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,18372,12
+privado,2022,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,2,2
+privado,2022,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,5497,12
+privado,2022,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,13896,12
+privado,2022,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,37492,12
+privado,2022,Rancagua,polo,115222,Clínica de Salud Integral,Mamografía,6216,11
+privado,2022,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,11090,6
+privado,2022,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,4565,12
+privado,2022,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,11813,12
+privado,2022,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,5235,12
+privado,2022,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,5838,12
+privado,2022,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,7011,11
+privado,2022,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,1164,12
+privado,2022,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,3818,12
+privado,2022,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,100,8
+privado,2022,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,736,8
+privado,2022,Rancagua,polo,200224,Integramédica Rancagua,Mamografía,5,3
+privado,2022,Rancagua,polo,200224,Integramédica Rancagua,Radiografía,46,2
+privado,2022,Rancagua,polo,200224,Integramédica Rancagua,Resonancia magnética,242,6
+privado,2022,Rancagua,polo,200224,Integramédica Rancagua,Tomografía computarizada,138,5
+privado,2022,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Ecografía,26417,12
+privado,2022,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Mamografía,3902,12
+privado,2022,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Radiografía,15760,11
+privado,2022,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Resonancia magnética,4619,12
+privado,2022,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Tomografía computarizada,4647,12
+privado,2022,Santa Cruz,primaria,115261,Centro Médico y Laboratorio Clínico Santa Cruz,Ecografía,185,1
+privado,2023,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Ecografía,19052,12
+privado,2023,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Mamografía,53,11
+privado,2023,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Radiografía,2,2
+privado,2023,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Resonancia magnética,5437,12
+privado,2023,Rancagua,polo,115206,Hospital Clínico Fusat Rancagua,Tomografía computarizada,12907,12
+privado,2023,Rancagua,polo,115222,Clínica de Salud Integral,Ecografía,21478,12
+privado,2023,Rancagua,polo,115222,Clínica de Salud Integral,Mamografía,5289,12
+privado,2023,Rancagua,polo,115222,Clínica de Salud Integral,Radiografía,16680,9
+privado,2023,Rancagua,polo,115222,Clínica de Salud Integral,Resonancia magnética,4675,12
+privado,2023,Rancagua,polo,115222,Clínica de Salud Integral,Tomografía computarizada,11679,12
+privado,2023,Rancagua,polo,115235,Centro InterSalud Rancagua,Ecografía,7217,12
+privado,2023,Rancagua,polo,115235,Centro InterSalud Rancagua,Mamografía,6960,12
+privado,2023,Rancagua,polo,115235,Centro InterSalud Rancagua,Radiografía,5762,10
+privado,2023,Rancagua,polo,115235,Centro InterSalud Rancagua,Tomografía computarizada,712,12
+privado,2023,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Ecografía,11420,12
+privado,2023,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Mamografía,1396,12
+privado,2023,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Radiografía,3200,6
+privado,2023,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Resonancia magnética,3,3
+privado,2023,Rancagua,polo,115236,MegaSalud S.A. Centro Médico y Dental Rancagua,Tomografía computarizada,1,1
+privado,2023,Rancagua,polo,200224,Integramédica Rancagua,Ecografía,6991,12
+privado,2023,Rancagua,polo,200224,Integramédica Rancagua,Mamografía,5673,12
+privado,2023,Rancagua,polo,200224,Integramédica Rancagua,Radiografía,3425,7
+privado,2023,Rancagua,polo,200224,Integramédica Rancagua,Resonancia magnética,2484,12
+privado,2023,Rancagua,polo,200224,Integramédica Rancagua,Tomografía computarizada,1328,12
+privado,2023,San Fernando,polo,115266,Clínica San Francisco,Ecografía,8257,12
+privado,2023,San Fernando,polo,115266,Clínica San Francisco,Mamografía,1498,10
+privado,2023,San Fernando,polo,115266,Clínica San Francisco,Radiografía,1550,6
+privado,2023,San Fernando,polo,115266,Clínica San Francisco,Resonancia magnética,4927,12
+privado,2023,San Fernando,polo,115266,Clínica San Francisco,Tomografía computarizada,2377,12
+privado,2023,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Ecografía,23211,12
+privado,2023,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Mamografía,4070,12
+privado,2023,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Radiografía,16934,12
+privado,2023,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Resonancia magnética,4244,10
+privado,2023,San Fernando,polo,200240,Centro de Imagenología Médica ImagenSalud,Tomografía computarizada,4410,12
+privado,2023,San Fernando,polo,201216,Labotest,Ecografía,4863,12
+privado,2023,San Fernando,polo,201216,Labotest,Mamografía,1327,12
+privado,2023,San Fernando,polo,201216,Labotest,Radiografía,217,7
+publico,2024,Chépica,primaria,115315,Centro de Salud Familiar Chépica,Ecografía,1048,12
+publico,2024,Litueche,ampliada,115114,Hospital de Litueche,Ecografía,15,12
+publico,2024,Litueche,ampliada,115114,Hospital de Litueche,Mamografía,0,12
+publico,2024,Litueche,ampliada,115114,Hospital de Litueche,Radiografía,2657,12
+publico,2024,Litueche,ampliada,115114,Hospital de Litueche,Resonancia magnética,0,12
+publico,2024,Litueche,ampliada,115114,Hospital de Litueche,Tomografía computarizada,0,12
+publico,2024,Litueche,ampliada,115463,Posta de Salud Rural Quelentaro,Ecografía,0,3
+publico,2024,Litueche,ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,0,2
+publico,2024,Lolol,primaria,115113,Hospital de Lolol,Ecografía,40,12
+publico,2024,Lolol,primaria,115113,Hospital de Lolol,Mamografía,0,12
+publico,2024,Lolol,primaria,115113,Hospital de Lolol,Radiografía,6436,12
+publico,2024,Lolol,primaria,115113,Hospital de Lolol,Resonancia magnética,0,12
+publico,2024,Lolol,primaria,115113,Hospital de Lolol,Tomografía computarizada,0,12
+publico,2024,Lolol,primaria,115459,Posta de Salud Rural El Membrillo,Ecografía,0,7
+publico,2024,Lolol,primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,0,6
+publico,2024,Lolol,primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,0,10
+publico,2024,Marchigüe,ampliada,115111,Hospital de Marchigüe,Ecografía,0,12
+publico,2024,Marchigüe,ampliada,115111,Hospital de Marchigüe,Mamografía,0,12
+publico,2024,Marchigüe,ampliada,115111,Hospital de Marchigüe,Radiografía,2682,12
+publico,2024,Marchigüe,ampliada,115111,Hospital de Marchigüe,Resonancia magnética,0,12
+publico,2024,Marchigüe,ampliada,115111,Hospital de Marchigüe,Tomografía computarizada,0,12
+publico,2024,Nancagua,primaria,115109,Hospital de Nancagua,Ecografía,0,12
+publico,2024,Nancagua,primaria,115109,Hospital de Nancagua,Mamografía,0,12
+publico,2024,Nancagua,primaria,115109,Hospital de Nancagua,Radiografía,6384,12
+publico,2024,Nancagua,primaria,115109,Hospital de Nancagua,Resonancia magnética,0,12
+publico,2024,Nancagua,primaria,115109,Hospital de Nancagua,Tomografía computarizada,0,12
+publico,2024,Nancagua,primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,200,12
+publico,2024,Nancagua,primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,0,12
+publico,2024,Palmilla,primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,0,1
+publico,2024,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,49,12
+publico,2024,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,36,7
+publico,2024,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,0,11
+publico,2024,Pichilemu,ampliada,115112,Hospital de Pichilemu,Ecografía,555,12
+publico,2024,Pichilemu,ampliada,115112,Hospital de Pichilemu,Mamografía,0,12
+publico,2024,Pichilemu,ampliada,115112,Hospital de Pichilemu,Radiografía,10344,12
+publico,2024,Pichilemu,ampliada,115112,Hospital de Pichilemu,Resonancia magnética,0,12
+publico,2024,Pichilemu,ampliada,115112,Hospital de Pichilemu,Tomografía computarizada,0,12
+publico,2024,Rancagua,polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Ecografía,0,12
+publico,2024,Rancagua,polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Mamografía,0,12
+publico,2024,Rancagua,polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Radiografía,0,12
+publico,2024,Rancagua,polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Resonancia magnética,0,12
+publico,2024,Rancagua,polo,115010,Actividades gestionadas por la Dirección del Servicio para apoyo de la Red (S.S Del Libertador Bernardo O'Higgins),Tomografía computarizada,0,12
+publico,2024,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,19502,12
+publico,2024,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,1600,12
+publico,2024,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,73840,12
+publico,2024,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,5073,12
+publico,2024,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,46365,12
+publico,2024,Rancagua,polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,473,12
+publico,2024,Rancagua,polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,306,9
+publico,2024,Rancagua,polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Radiografía,36,1
+publico,2024,Rancagua,polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,0,12
+publico,2024,Rancagua,polo,115600,COSAM Centro 1 de Rancagua,Ecografía,0,12
+publico,2024,Rancagua,polo,115600,COSAM Centro 1 de Rancagua,Mamografía,0,12
+publico,2024,Rancagua,polo,115600,COSAM Centro 1 de Rancagua,Radiografía,0,12
+publico,2024,Rancagua,polo,115600,COSAM Centro 1 de Rancagua,Resonancia magnética,0,12
+publico,2024,Rancagua,polo,115600,COSAM Centro 1 de Rancagua,Tomografía computarizada,0,12
+publico,2024,Rancagua,polo,115800,SAR Enrique Dintrans,Radiografía,5818,12
+publico,2024,Rancagua,polo,115803,SAR María Latife,Radiografía,5759,12
+publico,2024,Rancagua,polo,200042,COSAM Centro 2 de Rancagua,Ecografía,0,12
+publico,2024,Rancagua,polo,200042,COSAM Centro 2 de Rancagua,Mamografía,0,12
+publico,2024,Rancagua,polo,200042,COSAM Centro 2 de Rancagua,Radiografía,0,12
+publico,2024,Rancagua,polo,200042,COSAM Centro 2 de Rancagua,Resonancia magnética,0,12
+publico,2024,Rancagua,polo,200042,COSAM Centro 2 de Rancagua,Tomografía computarizada,0,12
+publico,2024,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,10753,12
+publico,2024,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,271,12
+publico,2024,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,32534,12
+publico,2024,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,26595,12
+publico,2024,San Fernando,polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,2181,12
+publico,2024,San Fernando,polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,4255,12
+publico,2024,San Fernando,polo,115317,Centro de Salud Familiar Chacabuco,Radiografía,174,7
+publico,2024,San Fernando,polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Ecografía,31,5
+publico,2024,San Fernando,polo,115717,Centro Comunitario de Salud Familiar Consultorio Chacabuco,Radiografía,29,7
+publico,2024,San Fernando,polo,200491,Centro Comunitario de Salud Familiar Angostura,Ecografía,15,5
+publico,2024,San Fernando,polo,200491,Centro Comunitario de Salud Familiar Angostura,Radiografía,17,4
+publico,2024,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Ecografía,2913,12
+publico,2024,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Mamografía,93,12
+publico,2024,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Radiografía,21605,12
+publico,2024,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Resonancia magnética,0,12
+publico,2024,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,10857,12
+publico,2024,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,1435,9
+publico,2024,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,0,6
+publico,2024,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,1449,12
+publico,2024,Santa Cruz,primaria,115601,COSAM Santa Cruz,Ecografía,0,12
+publico,2024,Santa Cruz,primaria,115601,COSAM Santa Cruz,Mamografía,0,12
+publico,2024,Santa Cruz,primaria,115601,COSAM Santa Cruz,Radiografía,0,12
+publico,2024,Santa Cruz,primaria,115601,COSAM Santa Cruz,Resonancia magnética,0,12
+publico,2024,Santa Cruz,primaria,115601,COSAM Santa Cruz,Tomografía computarizada,0,12
+publico,2024,Santa Cruz,primaria,200623,SAR Santa Cruz,Radiografía,5405,12
+publico,2025,Chépica,primaria,115315,Centro de Salud Familiar Chépica,Ecografía,969,12
+publico,2025,Litueche,ampliada,115114,Hospital de Litueche,Ecografía,181,9
+publico,2025,Litueche,ampliada,115114,Hospital de Litueche,Radiografía,2939,12
+publico,2025,Litueche,ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,0,1
+publico,2025,Lolol,primaria,115113,Hospital de Lolol,Ecografía,16,8
+publico,2025,Lolol,primaria,115113,Hospital de Lolol,Radiografía,6669,12
+publico,2025,Lolol,primaria,115459,Posta de Salud Rural El Membrillo,Mamografía,0,2
+publico,2025,Lolol,primaria,115459,Posta de Salud Rural El Membrillo,Radiografía,0,5
+publico,2025,Lolol,primaria,115475,Posta de Salud Rural Ranguil,Radiografía,0,1
+publico,2025,Marchigüe,ampliada,115111,Hospital de Marchigüe,Radiografía,2735,12
+publico,2025,Nancagua,primaria,115109,Hospital de Nancagua,Radiografía,6860,12
+publico,2025,Nancagua,primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,195,12
+publico,2025,Nancagua,primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,0,12
+publico,2025,Palmilla,primaria,115445,Centro de Salud Familiar de Palmilla,Radiografía,0,1
+publico,2025,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,132,11
+publico,2025,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,0,6
+publico,2025,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,0,12
+publico,2025,Pichilemu,ampliada,115112,Hospital de Pichilemu,Ecografía,528,12
+publico,2025,Pichilemu,ampliada,115112,Hospital de Pichilemu,Radiografía,16543,12
+publico,2025,Pichilemu,ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,15,1
+publico,2025,Pichilemu,ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,9,1
+publico,2025,Pichilemu,ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,10,1
+publico,2025,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,19945,12
+publico,2025,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,801,12
+publico,2025,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,73022,12
+publico,2025,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,5179,12
+publico,2025,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,48110,12
+publico,2025,Rancagua,polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,471,10
+publico,2025,Rancagua,polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,377,11
+publico,2025,Rancagua,polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,0,10
+publico,2025,Rancagua,polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,0,10
+publico,2025,Rancagua,polo,115324,Centro de Salud Familiar N° 6 Ignacio Caroca,Ecografía,79,5
+publico,2025,Rancagua,polo,115800,SAR Enrique Dintrans,Radiografía,5138,12
+publico,2025,Rancagua,polo,115803,SAR María Latife,Mamografía,154,2
+publico,2025,Rancagua,polo,115803,SAR María Latife,Radiografía,3506,12
+publico,2025,Rancagua,polo,201143,Centro de Salud Familiar N° 8 Dr. Nicolás Díaz Sánchez,Ecografía,228,9
+publico,2025,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,12222,12
+publico,2025,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,190,11
+publico,2025,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,32096,12
+publico,2025,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,28486,12
+publico,2025,San Fernando,polo,115317,Centro de Salud Familiar Chacabuco,Ecografía,712,10
+publico,2025,San Fernando,polo,115317,Centro de Salud Familiar Chacabuco,Mamografía,2317,7
+publico,2025,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Ecografía,3747,12
+publico,2025,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Mamografía,91,12
+publico,2025,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Radiografía,19737,12
+publico,2025,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Resonancia magnética,0,11
+publico,2025,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,11971,12
+publico,2025,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,146,10
+publico,2025,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,176,2
+publico,2025,Santa Cruz,primaria,200623,SAR Santa Cruz,Radiografía,5155,12
+publico,2026,Chépica,primaria,115315,Centro de Salud Familiar Chépica,Ecografía,81,1
+publico,2026,Litueche,ampliada,115114,Hospital de Litueche,Ecografía,201,9
+publico,2026,Litueche,ampliada,115114,Hospital de Litueche,Radiografía,2997,10
+publico,2026,Litueche,ampliada,115463,Posta de Salud Rural Quelentaro,Radiografía,0,1
+publico,2026,Litueche,ampliada,115479,Posta de Salud Rural Pulin,Radiografía,0,1
+publico,2026,Lolol,primaria,115113,Hospital de Lolol,Ecografía,13,8
+publico,2026,Lolol,primaria,115113,Hospital de Lolol,Radiografía,5871,10
+publico,2026,Marchigüe,ampliada,115111,Hospital de Marchigüe,Radiografía,2559,10
+publico,2026,Nancagua,primaria,115109,Hospital de Nancagua,Radiografía,5939,10
+publico,2026,Nancagua,primaria,115328,Centro de Salud Familiar Cunaco,Ecografía,20,1
+publico,2026,Nancagua,primaria,115328,Centro de Salud Familiar Cunaco,Radiografía,0,1
+publico,2026,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Ecografía,0,1
+publico,2026,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Mamografía,0,1
+publico,2026,Peralillo,primaria,115313,Centro de Salud Familiar Peralillo,Radiografía,0,1
+publico,2026,Pichilemu,ampliada,115112,Hospital de Pichilemu,Ecografía,445,10
+publico,2026,Pichilemu,ampliada,115112,Hospital de Pichilemu,Radiografía,13721,10
+publico,2026,Pichilemu,ampliada,115458,Posta de Salud Rural Cahuil,Ecografía,11,1
+publico,2026,Pichilemu,ampliada,115461,Posta de Salud Rural Alto Ramírez,Ecografía,2,1
+publico,2026,Pichilemu,ampliada,115474,Posta de Salud Rural Cardonal de Panilonco,Ecografía,15,1
+publico,2026,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Ecografía,17850,10
+publico,2026,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Mamografía,587,10
+publico,2026,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Radiografía,60861,10
+publico,2026,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Resonancia magnética,5127,10
+publico,2026,Rancagua,polo,115100,Hospital Dr. Franco Ravera Zunino,Tomografía computarizada,43055,10
+publico,2026,Rancagua,polo,115300,Centro de Salud Familiar N° 1 Dr. Enrique Dintrans,Radiografía,0,1
+publico,2026,Rancagua,polo,115301,Centro de Salud Familiar N° 2 Dr. Eduardo Geyter,Ecografía,56,1
+publico,2026,Rancagua,polo,115302,Centro de Salud Familiar N° 3 Dr. Abel Zapata,Ecografía,52,1
+publico,2026,Rancagua,polo,115303,Centro de Salud Familiar Nº 4 Dra. María Latife,Radiografía,0,1
+publico,2026,Rancagua,polo,115304,Centro de Salud Familiar N° 5 Dr. Juan Chiorrini,Radiografía,0,1
+publico,2026,Rancagua,polo,115800,SAR Enrique Dintrans,Radiografía,532,1
+publico,2026,Rancagua,polo,115803,SAR María Latife,Radiografía,400,1
+publico,2026,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Ecografía,10148,10
+publico,2026,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Mamografía,117,10
+publico,2026,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Radiografía,29395,10
+publico,2026,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Resonancia magnética,2,2
+publico,2026,San Fernando,polo,115107,Hospital San Juan de Dios de San Fernando,Tomografía computarizada,24717,10
+publico,2026,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Ecografía,2577,10
+publico,2026,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Mamografía,76,10
+publico,2026,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Radiografía,14733,10
+publico,2026,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Resonancia magnética,0,8
+publico,2026,Santa Cruz,primaria,115110,Hospital de Santa Cruz,Tomografía computarizada,10444,10
+publico,2026,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Ecografía,18,1
+publico,2026,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Mamografía,0,1
+publico,2026,Santa Cruz,primaria,115319,Centro de Salud Familiar Santa Cruz,Radiografía,169,1
+publico,2026,Santa Cruz,primaria,200623,SAR Santa Cruz,Radiografía,639,1

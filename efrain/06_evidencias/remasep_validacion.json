@@ -1,0 +1,37 @@
+{
+  "2017": {
+    "filas_codigos_objetivo_seremi_6": 213,
+    "filas_exportadas": 151,
+    "rx_simples_sin_desglose_mamografia": 62
+  },
+  "2018": {
+    "filas_codigos_objetivo_seremi_6": 330,
+    "filas_exportadas": 244,
+    "rx_simples_sin_desglose_mamografia": 86
+  },
+  "2019": {
+    "filas_codigos_objetivo_seremi_6": 313,
+    "filas_exportadas": 236,
+    "rx_simples_sin_desglose_mamografia": 77
+  },
+  "2020": {
+    "filas_codigos_objetivo_seremi_6": 287,
+    "filas_exportadas": 215,
+    "rx_simples_sin_desglose_mamografia": 72
+  },
+  "2021": {
+    "filas_codigos_objetivo_seremi_6": 364,
+    "filas_exportadas": 215,
+    "rx_simples_sin_desglose_mamografia": 89
+  },
+  "2022": {
+    "filas_codigos_objetivo_seremi_6": 369,
+    "filas_exportadas": 273,
+    "rx_simples_sin_desglose_mamografia": 91
+  },
+  "2023": {
+    "filas_codigos_objetivo_seremi_6": 538,
+    "filas_exportadas": 441,
+    "rx_simples_sin_desglose_mamografia": 85
+  }
+}

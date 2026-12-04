@@ -1,0 +1,155 @@
+sector,anio,comuna,modalidad,cantidad,meses_con_dato,clase_dato,poblacion,examenes_reportados_por_1000
+privado,2017,Rancagua,Ecografía,44584,12,proyeccion_base2017,255550,174.463
+privado,2017,Rancagua,Mamografía,11037,12,proyeccion_base2017,255550,43.189
+privado,2017,Rancagua,Radiografía,15579,12,proyeccion_base2017,255550,60.963
+privado,2017,Rancagua,Resonancia magnética,6220,12,proyeccion_base2017,255550,24.34
+privado,2017,Rancagua,Tomografía computarizada,15556,12,proyeccion_base2017,255550,60.873
+privado,2018,Rancagua,Ecografía,79735,12,proyeccion_base2017,258738,308.169
+privado,2018,Rancagua,Mamografía,9469,12,proyeccion_base2017,258738,36.597
+privado,2018,Rancagua,Radiografía,3011,9,proyeccion_base2017,258738,11.637
+privado,2018,Rancagua,Resonancia magnética,12585,12,proyeccion_base2017,258738,48.64
+privado,2018,Rancagua,Tomografía computarizada,28411,12,proyeccion_base2017,258738,109.806
+privado,2019,Rancagua,Ecografía,74894,12,proyeccion_base2017,261992,285.864
+privado,2019,Rancagua,Mamografía,16451,12,proyeccion_base2017,261992,62.792
+privado,2019,Rancagua,Radiografía,8087,8,proyeccion_base2017,261992,30.867
+privado,2019,Rancagua,Resonancia magnética,10313,12,proyeccion_base2017,261992,39.364
+privado,2019,Rancagua,Tomografía computarizada,23859,12,proyeccion_base2017,261992,91.068
+privado,2019,Santa Cruz,Ecografía,3319,12,proyeccion_base2017,40574,81.801
+privado,2020,Rancagua,Ecografía,59516,12,proyeccion_base2017,265211,224.41
+privado,2020,Rancagua,Mamografía,10216,12,proyeccion_base2017,265211,38.52
+privado,2020,Rancagua,Radiografía,13853,11,proyeccion_base2017,265211,52.234
+privado,2020,Rancagua,Resonancia magnética,8890,12,proyeccion_base2017,265211,33.52
+privado,2020,Rancagua,Tomografía computarizada,23301,12,proyeccion_base2017,265211,87.858
+privado,2020,Santa Cruz,Ecografía,2029,10,proyeccion_base2017,41096,49.372
+privado,2020,Santa Cruz,Resonancia magnética,9,1,proyeccion_base2017,41096,0.219
+privado,2021,Rancagua,Ecografía,82227,12,proyeccion_base2017,267829,307.013
+privado,2021,Rancagua,Mamografía,14331,12,proyeccion_base2017,267829,53.508
+privado,2021,Rancagua,Radiografía,23025,11,proyeccion_base2017,267829,85.969
+privado,2021,Rancagua,Resonancia magnética,9431,12,proyeccion_base2017,267829,35.213
+privado,2021,Rancagua,Tomografía computarizada,29082,12,proyeccion_base2017,267829,108.584
+privado,2021,San Fernando,Ecografía,0,4,proyeccion_base2017,79353,0.0
+privado,2021,San Fernando,Radiografía,0,4,proyeccion_base2017,79353,0.0
+privado,2021,San Fernando,Resonancia magnética,0,4,proyeccion_base2017,79353,0.0
+privado,2021,San Fernando,Tomografía computarizada,0,4,proyeccion_base2017,79353,0.0
+privado,2022,Rancagua,Ecografía,65653,12,proyeccion_base2017,270112,243.058
+privado,2022,Rancagua,Mamografía,12159,12,proyeccion_base2017,270112,45.015
+privado,2022,Rancagua,Radiografía,18149,12,proyeccion_base2017,270112,67.191
+privado,2022,Rancagua,Resonancia magnética,10304,12,proyeccion_base2017,270112,38.147
+privado,2022,Rancagua,Tomografía computarizada,27011,12,proyeccion_base2017,270112,99.999
+privado,2022,San Fernando,Ecografía,26417,12,proyeccion_base2017,79964,330.361
+privado,2022,San Fernando,Mamografía,3902,12,proyeccion_base2017,79964,48.797
+privado,2022,San Fernando,Radiografía,15760,11,proyeccion_base2017,79964,197.089
+privado,2022,San Fernando,Resonancia magnética,4619,12,proyeccion_base2017,79964,57.763
+privado,2022,San Fernando,Tomografía computarizada,4647,12,proyeccion_base2017,79964,58.114
+privado,2022,Santa Cruz,Ecografía,185,1,proyeccion_base2017,41884,4.417
+privado,2023,Rancagua,Ecografía,66158,12,proyeccion_base2017,272290,242.969
+privado,2023,Rancagua,Mamografía,19371,12,proyeccion_base2017,272290,71.141
+privado,2023,Rancagua,Radiografía,29069,12,proyeccion_base2017,272290,106.758
+privado,2023,Rancagua,Resonancia magnética,12599,12,proyeccion_base2017,272290,46.271
+privado,2023,Rancagua,Tomografía computarizada,26627,12,proyeccion_base2017,272290,97.789
+privado,2023,San Fernando,Ecografía,36331,12,proyeccion_base2017,80547,451.053
+privado,2023,San Fernando,Mamografía,6895,12,proyeccion_base2017,80547,85.602
+privado,2023,San Fernando,Radiografía,18701,12,proyeccion_base2017,80547,232.175
+privado,2023,San Fernando,Resonancia magnética,9171,12,proyeccion_base2017,80547,113.859
+privado,2023,San Fernando,Tomografía computarizada,6787,12,proyeccion_base2017,80547,84.261
+publico,2024,Chépica,Ecografía,1048,12,censo_observado,15668,66.888
+publico,2024,Litueche,Ecografía,15,12,censo_observado,8852,1.695
+publico,2024,Litueche,Mamografía,0,12,censo_observado,8852,0.0
+publico,2024,Litueche,Radiografía,2657,12,censo_observado,8852,300.158
+publico,2024,Litueche,Resonancia magnética,0,12,censo_observado,8852,0.0
+publico,2024,Litueche,Tomografía computarizada,0,12,censo_observado,8852,0.0
+publico,2024,Lolol,Ecografía,40,12,censo_observado,7791,5.134
+publico,2024,Lolol,Mamografía,0,12,censo_observado,7791,0.0
+publico,2024,Lolol,Radiografía,6436,12,censo_observado,7791,826.081
+publico,2024,Lolol,Resonancia magnética,0,12,censo_observado,7791,0.0
+publico,2024,Lolol,Tomografía computarizada,0,12,censo_observado,7791,0.0
+publico,2024,Marchigüe,Ecografía,0,12,censo_observado,8715,0.0
+publico,2024,Marchigüe,Mamografía,0,12,censo_observado,8715,0.0
+publico,2024,Marchigüe,Radiografía,2682,12,censo_observado,8715,307.745
+publico,2024,Marchigüe,Resonancia magnética,0,12,censo_observado,8715,0.0
+publico,2024,Marchigüe,Tomografía computarizada,0,12,censo_observado,8715,0.0
+publico,2024,Nancagua,Ecografía,200,12,censo_observado,18723,10.682
+publico,2024,Nancagua,Mamografía,0,12,censo_observado,18723,0.0
+publico,2024,Nancagua,Radiografía,6384,12,censo_observado,18723,340.971
+publico,2024,Nancagua,Resonancia magnética,0,12,censo_observado,18723,0.0
+publico,2024,Nancagua,Tomografía computarizada,0,12,censo_observado,18723,0.0
+publico,2024,Palmilla,Radiografía,0,1,censo_observado,13060,0.0
+publico,2024,Peralillo,Ecografía,49,12,censo_observado,12493,3.922
+publico,2024,Peralillo,Mamografía,36,7,censo_observado,12493,2.882
+publico,2024,Peralillo,Radiografía,0,11,censo_observado,12493,0.0
+publico,2024,Pichilemu,Ecografía,555,12,censo_observado,19847,27.964
+publico,2024,Pichilemu,Mamografía,0,12,censo_observado,19847,0.0
+publico,2024,Pichilemu,Radiografía,10344,12,censo_observado,19847,521.187
+publico,2024,Pichilemu,Resonancia magnética,0,12,censo_observado,19847,0.0
+publico,2024,Pichilemu,Tomografía computarizada,0,12,censo_observado,19847,0.0
+publico,2024,Rancagua,Ecografía,20281,12,censo_observado,257744,78.687
+publico,2024,Rancagua,Mamografía,1600,12,censo_observado,257744,6.208
+publico,2024,Rancagua,Radiografía,85453,12,censo_observado,257744,331.542
+publico,2024,Rancagua,Resonancia magnética,5073,12,censo_observado,257744,19.682
+publico,2024,Rancagua,Tomografía computarizada,46365,12,censo_observado,257744,179.888
+publico,2024,San Fernando,Ecografía,12980,12,censo_observado,75585,171.727
+publico,2024,San Fernando,Mamografía,4526,12,censo_observado,75585,59.88
+publico,2024,San Fernando,Radiografía,32754,12,censo_observado,75585,433.34
+publico,2024,San Fernando,Tomografía computarizada,26595,12,censo_observado,75585,351.856
+publico,2024,Santa Cruz,Ecografía,4348,12,censo_observado,41209,105.511
+publico,2024,Santa Cruz,Mamografía,93,12,censo_observado,41209,2.257
+publico,2024,Santa Cruz,Radiografía,28459,12,censo_observado,41209,690.602
+publico,2024,Santa Cruz,Resonancia magnética,0,12,censo_observado,41209,0.0
+publico,2024,Santa Cruz,Tomografía computarizada,10857,12,censo_observado,41209,263.462
+publico,2025,Chépica,Ecografía,969,12,proyeccion_base2017,16189,59.855
+publico,2025,Litueche,Ecografía,181,9,proyeccion_base2017,6989,25.898
+publico,2025,Litueche,Radiografía,2939,12,proyeccion_base2017,6989,420.518
+publico,2025,Lolol,Ecografía,16,8,proyeccion_base2017,7489,2.136
+publico,2025,Lolol,Mamografía,0,2,proyeccion_base2017,7489,0.0
+publico,2025,Lolol,Radiografía,6669,12,proyeccion_base2017,7489,890.506
+publico,2025,Marchigüe,Radiografía,2735,12,proyeccion_base2017,7730,353.816
+publico,2025,Nancagua,Ecografía,195,12,proyeccion_base2017,19855,9.821
+publico,2025,Nancagua,Radiografía,6860,12,proyeccion_base2017,19855,345.505
+publico,2025,Palmilla,Radiografía,0,1,proyeccion_base2017,13666,0.0
+publico,2025,Peralillo,Ecografía,132,11,proyeccion_base2017,12249,10.776
+publico,2025,Peralillo,Mamografía,0,6,proyeccion_base2017,12249,0.0
+publico,2025,Peralillo,Radiografía,0,12,proyeccion_base2017,12249,0.0
+publico,2025,Pichilemu,Ecografía,562,12,proyeccion_base2017,19016,29.554
+publico,2025,Pichilemu,Radiografía,16543,12,proyeccion_base2017,19016,869.952
+publico,2025,Rancagua,Ecografía,21100,12,proyeccion_base2017,276470,76.319
+publico,2025,Rancagua,Mamografía,955,12,proyeccion_base2017,276470,3.454
+publico,2025,Rancagua,Radiografía,81666,12,proyeccion_base2017,276470,295.388
+publico,2025,Rancagua,Resonancia magnética,5179,12,proyeccion_base2017,276470,18.733
+publico,2025,Rancagua,Tomografía computarizada,48110,12,proyeccion_base2017,276470,174.015
+publico,2025,San Fernando,Ecografía,12934,12,proyeccion_base2017,81677,158.355
+publico,2025,San Fernando,Mamografía,2507,12,proyeccion_base2017,81677,30.694
+publico,2025,San Fernando,Radiografía,32096,12,proyeccion_base2017,81677,392.963
+publico,2025,San Fernando,Tomografía computarizada,28486,12,proyeccion_base2017,81677,348.764
+publico,2025,Santa Cruz,Ecografía,3893,12,proyeccion_base2017,42914,90.716
+publico,2025,Santa Cruz,Mamografía,91,12,proyeccion_base2017,42914,2.121
+publico,2025,Santa Cruz,Radiografía,25068,12,proyeccion_base2017,42914,584.145
+publico,2025,Santa Cruz,Resonancia magnética,0,11,proyeccion_base2017,42914,0.0
+publico,2025,Santa Cruz,Tomografía computarizada,11971,12,proyeccion_base2017,42914,278.953
+publico,2026,Chépica,Ecografía,81,1,proyeccion_base2017,16228,4.991
+publico,2026,Litueche,Ecografía,201,9,proyeccion_base2017,7028,28.6
+publico,2026,Litueche,Radiografía,2997,10,proyeccion_base2017,7028,426.437
+publico,2026,Lolol,Ecografía,13,8,proyeccion_base2017,7523,1.728
+publico,2026,Lolol,Radiografía,5871,10,proyeccion_base2017,7523,780.407
+publico,2026,Marchigüe,Radiografía,2559,10,proyeccion_base2017,7745,330.407
+publico,2026,Nancagua,Ecografía,20,1,proyeccion_base2017,19981,1.001
+publico,2026,Nancagua,Radiografía,5939,10,proyeccion_base2017,19981,297.232
+publico,2026,Peralillo,Ecografía,0,1,proyeccion_base2017,12320,0.0
+publico,2026,Peralillo,Mamografía,0,1,proyeccion_base2017,12320,0.0
+publico,2026,Peralillo,Radiografía,0,1,proyeccion_base2017,12320,0.0
+publico,2026,Pichilemu,Ecografía,473,10,proyeccion_base2017,19223,24.606
+publico,2026,Pichilemu,Radiografía,13721,10,proyeccion_base2017,19223,713.78
+publico,2026,Rancagua,Ecografía,17958,10,proyeccion_base2017,278486,64.484
+publico,2026,Rancagua,Mamografía,587,10,proyeccion_base2017,278486,2.108
+publico,2026,Rancagua,Radiografía,61793,10,proyeccion_base2017,278486,221.889
+publico,2026,Rancagua,Resonancia magnética,5127,10,proyeccion_base2017,278486,18.41
+publico,2026,Rancagua,Tomografía computarizada,43055,10,proyeccion_base2017,278486,154.604
+publico,2026,San Fernando,Ecografía,10148,10,proyeccion_base2017,82220,123.425
+publico,2026,San Fernando,Mamografía,117,10,proyeccion_base2017,82220,1.423
+publico,2026,San Fernando,Radiografía,29395,10,proyeccion_base2017,82220,357.516
+publico,2026,San Fernando,Resonancia magnética,2,2,proyeccion_base2017,82220,0.024
+publico,2026,San Fernando,Tomografía computarizada,24717,10,proyeccion_base2017,82220,300.62
+publico,2026,Santa Cruz,Ecografía,2595,10,proyeccion_base2017,43241,60.012
+publico,2026,Santa Cruz,Mamografía,76,10,proyeccion_base2017,43241,1.758
+publico,2026,Santa Cruz,Radiografía,15541,10,proyeccion_base2017,43241,359.404
+publico,2026,Santa Cruz,Resonancia magnética,0,8,proyeccion_base2017,43241,0.0
+publico,2026,Santa Cruz,Tomografía computarizada,10444,10,proyeccion_base2017,43241,241.53

@@ -1,0 +1,10 @@
+escenario,horizonte_anios,tasa,inversion_mm_clp,fijo_mes_mm_clp,flujo_operativo_anio_5_mm_clp,residual_mm_clp,van_mm_clp,van_publicado_mm_clp,tir_original_5_anios
+pesimista,5,0.15,785,19,-70.5,70,-1101.638731,-1101.64,
+pesimista,7,0.15,785,19,-70.5,70,-1167.108167,-1167.11,
+pesimista,10,0.15,785,19,-70.5,70,-1236.634427,-1236.63,
+central,5,0.15,685,16,144,100,-405.74776,-405.75,-0.07113599
+central,7,0.15,685,16,144,100,-301.481622,-301.48,
+central,10,0.15,685,16,144,100,-190.754615,-190.75,
+optimista,5,0.15,590,14,366.6,130,324.528257,324.53,0.31661332
+optimista,7,0.15,590,14,366.6,130,605.076912,605.08,
+optimista,10,0.15,590,14,366.6,130,903.009812,903.01,
