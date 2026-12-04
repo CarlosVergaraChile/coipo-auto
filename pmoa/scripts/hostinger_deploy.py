@@ -92,7 +92,7 @@ def pinned_ssh(directory, env):
     if fingerprints != [fingerprint]:
         raise Blocked("ssh_fingerprint_mismatch")
     identity = directory / "deploy-key"
-    with identity.open("x", opener=lambda path, flags: os.open(path, flags, 0o600)) as file:
+    with open(identity, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as file:
         file.write(key.rstrip() + "\n")
     return [
         "ssh", "-p", port, "-i", str(identity), "-o", "IdentitiesOnly=yes",
