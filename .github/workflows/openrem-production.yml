@@ -1,0 +1,81 @@
+name: OpenREM MRI production export
+on:
+  push:
+    paths: ['.github/workflows/openrem-production.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: pip install playwright
+      - run: python -m playwright install chromium
+      - run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          from playwright.sync_api import sync_playwright
+          out={}
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page()
+              page.goto("https://openrem.lapapista.cl/descargas_masivas",wait_until="domcontentloaded")
+              def post(path,data):
+                r=page.request.post("https://openrem.lapapista.cl"+path,data=data,timeout=60000)
+                if not r.ok: raise RuntimeError(f"{path}: HTTP {r.status}")
+                return r.json()
+              est=post("/establecimientos_filtrados",{"filtros":{"servicio_salud":"SS_15"}})
+              out["establishment_count"]=len(est.get("establecimientos",[]))
+              out["hospitals"]=[{k:e.get(k) for k in ("codigo","nombre","comuna")} for e in est.get("establecimientos",[]) if "HOSPITAL" in e.get("tipo","")]
+              structure=post("/obtener_estructura_jerarquica",{"series":["A","BS"],"anos":[2026]})
+              def walk(x,path=()):
+                if isinstance(x,dict):
+                  for k,v in x.items(): yield from walk(v,path+(str(k),))
+                elif isinstance(x,list):
+                  for i,v in enumerate(x): yield from walk(v,path+(str(i),))
+                elif "resonancia" in str(x).lower(): yield {"path":path,"value":x}
+              out["matches"]=list(walk(structure))
+              out["match_context"]=[]
+              for m in out["matches"][:30]:
+                node=structure
+                for k in m["path"][:-1]: node=node[int(k)] if isinstance(node,list) else node[k]
+                out["match_context"].append({"path":m["path"],"parent":str(node)[:800]})
+              out["structure_preview"]=json.dumps(structure,ensure_ascii=False)[:5000]
+              sections=[]
+              for m in out["matches"]:
+                a=m["path"]
+                if a[1]=="BS" and a[3]=="B17":
+                  node=structure["estructura"]["BS"]["2026"]["B17"]["secciones"][a[5]]
+                  out["section_schema"]={k:v for k,v in node.items() if k!="id_concatenados"}
+                  sections.append({"serie":"BS","ano":2026,"hoja":"B17","seccion":a[5],"meses":list(range(1,13)),"id_concatenados":[m["value"]],"columnas":node.get("columnas",[])})
+              assert sections
+              codes=[str(e["codigo"]) for e in est["establecimientos"] if e.get("servicio_codigo")=="SS_15"]
+              assert codes and "115110" in codes
+              params={"secciones":sections,"establecimientos":codes,"filtros_establecimiento":{"servicio_salud":"SS_15"}}
+              out["count"]=post("/contar_exportacion",params)
+              r=page.request.post("https://openrem.lapapista.cl/exportar_unificado",data={"formato":"csv","tipo_formato":"sabana","segmentacion":"ninguna","acumulado":False,"contexto":"masivas","diferir":False,"metadata":{"series":"BS","ano":2026},"parametros_consulta":params},timeout=90000)
+              import pathlib,hashlib
+              raw=r.body()
+              out["export"]={"status":r.status,"headers":r.headers,"bytes":len(raw),"preview":raw[:4000].decode("utf-8",errors="replace")}
+              if r.status==200 and ("csv" in r.headers.get("content-type","") or ".csv" in r.headers.get("content-disposition","")):
+                pathlib.Path("evidence").mkdir(exist_ok=True)
+                pathlib.Path("evidence/mri2026.csv").write_bytes(raw)
+                out["sha256"]=hashlib.sha256(raw).hexdigest()
+              b.close()
+          except Exception as e: out["error"]=str(e)
+          body="OpenREM producción 2026: resultado de exportación B17.\n\n"+json.dumps({k:v for k,v in out.items() if k not in ("matches","match_context","structure_preview")},ensure_ascii=False)[:55000]
+          req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/issues/9/comments",json.dumps({"body":body}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json","User-Agent":"coipo-openrem"})
+          with urllib.request.urlopen(req) as r: print(json.load(r)["id"])
+          if "sha256" not in out: raise SystemExit("No verified CSV download")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mri2026-regional
+          path: evidence/
+          if-no-files-found: error
