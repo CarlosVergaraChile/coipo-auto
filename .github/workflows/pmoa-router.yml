@@ -20,6 +20,11 @@ permissions:
 
 jobs:
   route:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.issue.body || '', '```pmoa') ||
+      (github.event.action == 'labeled' &&
+      (github.event.label.name == 'pmoa:approved' || github.event.label.name == 'pmoa:rejected'))
     # The job lock also serializes manual dispatches against Issue events.
     concurrency:
       group: pmoa-issue-${{ github.event.issue.number || inputs.issue_number }}

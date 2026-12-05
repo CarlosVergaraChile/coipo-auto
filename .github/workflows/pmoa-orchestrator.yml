@@ -1,0 +1,50 @@
+name: PMOA natural orchestrator
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      natural_request:
+        description: Encargo en lenguaje natural
+        required: true
+        type: string
+      issue_number:
+        description: Issue abierto donde publicar el resultado, si corresponde
+        type: number
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: pmoa-natural-${{ github.event.issue.number || inputs.issue_number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'opened' && !contains(github.event.issue.body || '', '```pmoa')) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'pmoa:natural')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Clasificar y generar diagnóstico de solo lectura
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+        run: python3 pmoa/orchestrator.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmoa-natural-evidence-${{ github.run_id }}
+          path: pmoa/evidence/*/natural-${{ github.run_id }}.json
+          if-no-files-found: ignore
+          retention-days: 14
