@@ -1,3 +1,4 @@
+import base64
 import copy
 import hashlib
 import json
@@ -265,6 +266,80 @@ class NaturalOrchestratorTest(unittest.TestCase):
             token=self.env["GITHUB_TOKEN"],
         )
         orchestrate.assert_not_called()
+
+
+    def test_refinement_walks_from_interview_to_sealed_readonly_execution(self):
+        carlos = {"type": "User", "login": "CarlosVergaraChile", "id": 145161488}
+        teammate = {"type": "User", "login": "another-writer", "id": 9}
+        issue = {
+            "state": "open", "number": 34, "title": "Lista el repositorio",
+            "body": "", "labels": [{"name": "pmoa:refine"}],
+        }
+        bot_comments = []
+
+        def github(url, *, token=None, body=None, method=None):
+            if url.endswith("/comments?per_page=100&page=1"):
+                return bot_comments
+            if url.endswith("/issues/34/comments"):
+                bot_comments.append({"id": 80 + len(bot_comments),
+                                     "user": {"id": natural.BOT_ID}, "body": body["body"]})
+                return {}
+            if url.endswith("/issues/comments/80") and method == "PATCH":
+                bot_comments[0]["body"] = body["body"]
+                return {}
+            if "/labels" in url:
+                return {}
+            if "/contents?" in url:
+                return [{"name": "pmoa", "type": "dir"}]
+            self.fail(f"Unexpected API call: {url}")
+
+        def reply(comment_id, author, body):
+            event = {"issue": issue, "comment": {"id": comment_id, "user": author, "body": body}}
+            natural.handle_issue(event, self.env, self.root, is_comment=True)
+
+        def state():
+            marker = bot_comments[0]["body"].split("-->", 1)[0][len(natural.INTERVIEW_MARKER):]
+            return json.loads(base64.b64decode(marker))
+
+        with (patch.object(natural, "authorized", return_value=True),
+              patch.object(natural, "api_json", side_effect=github) as api):
+            natural.handle_issue({"action": "opened", "issue": issue, "sender": carlos}, self.env, self.root)
+            self.assertEqual(state()["phase"], "interview")
+            self.assertLessEqual(bot_comments[0]["body"].count("¿"), 4)
+            reply(100, carlos, "ejecuta")
+            self.assertEqual(state()["phase"], "interview")
+            reply(101, teammate, "Lista la estructura del repositorio actual.")
+            self.assertEqual(state()["phase"], "awaiting_confirmation")
+            reply(102, teammate, "aprobado")
+            self.assertEqual(state()["phase"], "awaiting_confirmation")
+            self.assertFalse((self.root / "pmoa/evidence").exists())
+            reply(103, carlos, "OK")
+            reply(103, carlos, "OK")
+
+        folder = self.root / "pmoa/evidence/issue-34"
+        data = (folder / "prompt_final.md").read_bytes()
+        self.assertIn(b"Alcance de esta", data)
+        self.assertEqual(state()["phase"], "ready")
+        self.assertEqual(state()["prompt_sha256"], hashlib.sha256(data).hexdigest())
+        self.assertEqual(json.loads((folder / "natural-42.json").read_text())["status"], "completed")
+        self.assertIn("```pmoa", bot_comments[-1]["body"])
+        self.assertEqual(sum("/contents?" in call.args[0] for call in api.call_args_list), 1)
+        self.assertTrue(any(call.kwargs.get("body") == {"labels": ["pmoa:ready"]}
+                            for call in api.call_args_list))
+        self.assertTrue(any(call.kwargs.get("method") == "DELETE" and
+                            call.args[0].endswith("pmoa%3Arefine") for call in api.call_args_list))
+
+    def test_bot_and_pull_request_comments_are_ignored(self):
+        issue = {"state": "open", "number": 34, "body": ""}
+        bot = {"id": natural.BOT_ID, "type": "Bot", "login": "github-actions[bot]"}
+        human = {"id": 3, "type": "User", "login": "writer"}
+        cases = [(issue, bot), ({**issue, "pull_request": {}}, human)]
+        with patch.object(natural, "api_json") as api:
+            for target, sender in cases:
+                natural.handle_issue({
+                    "issue": target, "comment": {"id": 1, "user": sender, "body": "ejecuta"},
+                }, self.env, self.root, is_comment=True)
+        api.assert_not_called()
 
 
 if __name__ == "__main__":

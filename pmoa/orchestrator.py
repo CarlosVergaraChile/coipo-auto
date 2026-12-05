@@ -1,6 +1,7 @@
 """Classify natural requests and run a fixed set of read-only diagnostics."""
 
 import ast
+import base64
 from dataclasses import dataclass
 import hashlib
 import json
@@ -9,7 +10,8 @@ from pathlib import Path
 import re
 import sys
 import unicodedata
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -33,6 +35,18 @@ CHANGE = (
     r"remove|chmod|sudo|ssh|curl|token\w*|secrets?|credencial\w*)\b"
 )
 LIMIT = 4000
+INTERVIEW_MARKER = "<!-- pmoa-refinement-v1:"
+READY_LABEL = "pmoa:ready"
+REFINE_LABEL = "pmoa:refine"
+CARLOS = ("carlosvergarachile", 145161488)
+BOT_ID = 41898282
+CONFIRMATIONS = {"ejecuta", "ok", "aprobado"}
+DIAGNOSTICS = {
+    "hostinger": "Listar sitios en la primera página de Hostinger.",
+    "github": "Listar la raíz del repositorio actual en el commit de ejecución.",
+    "audit": "Inventariar documentación y comprobar sintaxis Python sin ejecutar el código.",
+}
+
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -40,7 +54,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def api_json(url, *, token=None, headers=None, body=None):
+def api_json(url, *, token=None, headers=None, body=None, method=None):
     fields = {"Accept": "application/json", "User-Agent": "coipo-pmoa-natural", **(headers or {})}
     if token:
         fields["Authorization"] = f"Bearer {token}"
@@ -48,12 +62,12 @@ def api_json(url, *, token=None, headers=None, body=None):
     if body is not None:
         fields["Content-Type"] = "application/json"
         data = json.dumps(body).encode()
-    request = Request(url, data=data, headers=fields)
+    request = Request(url, data=data, headers=fields, method=method)
     with build_opener(NoRedirect()).open(request, timeout=12) as response:
         raw = response.read(1_048_577)
     if len(raw) > 1_048_576:
         raise ValueError("Response exceeded limit")
-    return json.loads(raw)
+    return json.loads(raw) if raw else None
 
 
 def inventory(env):
@@ -218,8 +232,8 @@ def publish(summary, env, issue_number):
     return summary
 
 
-def orchestrate(text, env, root, issue_number=None):
-    plan = classify(text, env)
+def orchestrate(text, env, root, issue_number=None, *, plan=None):
+    plan = plan or classify(text, env)
     if plan.phase == "consult_first":
         return publish(consult_message(plan), env, issue_number)
     commit = env["GITHUB_SHA"]
@@ -293,6 +307,184 @@ def authorized(actor, env, expected_id=None):
     )
 
 
+def clean_scope(text, env):
+    # Issue content remains data. Avoid repeating configured secrets in comments or artifacts.
+    for key in ("GEMINI_API_KEY", "OPENAI_API_KEY", "HOSTINGER_API_TOKEN", "GITHUB_TOKEN"):
+        if value := env.get(key):
+            text = text.replace(value, "[redactado]")
+    return re.sub(r"(?i)\b(?:github_pat_|gh[pousr]_|sk-)[A-Za-z0-9_-]{12,}", "[redactado]", text)
+
+
+def draft_prompt(scope, plan, *, objective=None):
+    integrations = [DIAGNOSTICS[tool] for tool in plan.tools]
+    return "\n".join([
+        "# Prompt PMOA", "", "Agente: especialista en diagnóstico de solo lectura.", "",
+        *(["Solicitud original", "", objective, ""] if objective else []),
+        "Alcance de esta ejecución", "", scope, "",
+        "Herramientas y operaciones permitidas", "",
+        *(f"- {item}" for item in integrations),
+        *([] if integrations else ["- Por confirmar durante la entrevista."]),
+        "", "Criterios de aceptación", "",
+        "- Toda integración seleccionada debe producir un resultado trazable o identificar el fallo.",
+        "- Registrar commit, ejecución y SHA-256 del diagnóstico.",
+        "- Publicar resumen y bloque PMOA para revisión humana.",
+        "- Conservar una separación explícita entre el diagnóstico y cambios futuros.", "",
+    ])
+
+
+def load_interview(issue_number, env):
+    page = 1
+    while True:
+        comments = api_json(
+            f"{GITHUB}/issues/{issue_number}/comments?per_page=100&page={page}",
+            token=env["GITHUB_TOKEN"],
+        )
+        for comment in comments:
+            body = comment.get("body") or ""
+            if comment["user"]["id"] == BOT_ID and body.startswith(INTERVIEW_MARKER):
+                encoded = body.split("-->", 1)[0][len(INTERVIEW_MARKER):]
+                return comment["id"], json.loads(base64.b64decode(encoded, validate=True))
+        if len(comments) < 100:
+            return None, None
+        page += 1
+
+
+def save_interview(issue_number, env, comment_id, state, heading, message):
+    encoded = base64.b64encode(json.dumps(state, ensure_ascii=False).encode()).decode()
+    body = {"body": f"{INTERVIEW_MARKER}{encoded}-->\n### PMOA · {heading}\n\n{message}"}
+    if comment_id is None:
+        api_json(f"{GITHUB}/issues/{issue_number}/comments", token=env["GITHUB_TOKEN"], body=body)
+    else:
+        api_json(f"{GITHUB}/issues/comments/{comment_id}", token=env["GITHUB_TOKEN"], body=body, method="PATCH")
+
+
+def ask_questions(number, env, comment_id, state, plan):
+    questions = plan.questions or (
+        "¿Cuál es el objetivo prioritario y qué integraciones autorizas?",
+        "¿Qué recurso exacto debo revisar y qué resultado esperas?",
+    )
+    message = "\n".join([
+        "Propuesta de prompt", "", state["draft"], "",
+        *(f"- {question}" for question in questions[:4]), "",
+        "Responde en un comentario con el alcance concreto de solo lectura.",
+    ])
+    save_interview(number, env, comment_id, state, "Entrevista de refinamiento", message)
+
+
+def set_ready(number, env, issue_labels):
+    token = env["GITHUB_TOKEN"]
+    label_url = f"{GITHUB}/labels/{quote(READY_LABEL, safe='')}"
+    try:
+        api_json(label_url, token=token)
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+        try:
+            api_json(f"{GITHUB}/labels", token=token, body={
+                "name": READY_LABEL, "color": "0e8a16",
+                "description": "Alcance de diagnóstico confirmado por Carlos",
+            })
+        except HTTPError as conflict:
+            if conflict.code != 422:
+                raise
+            api_json(label_url, token=token)
+    api_json(f"{GITHUB}/issues/{number}/labels", token=token, body={"labels": [READY_LABEL]})
+    if REFINE_LABEL in issue_labels:
+        try:
+            api_json(f"{GITHUB}/issues/{number}/labels/{quote(REFINE_LABEL, safe='')}",
+                     token=token, method="DELETE")
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+
+
+def advance_interview(issue, comment, sender, env, root):
+    number = issue["number"]
+    comment_id, state = load_interview(number, env)
+    if state is None or state["phase"] == "ready" or comment["id"] <= state.get("last_reply", 0):
+        return
+    text = clean_scope(comment["body"], env).strip()
+    confirmation = normalize(text).strip(" .!") in CONFIRMATIONS
+    if confirmation:
+        if (sender["login"].casefold(), sender["id"]) != CARLOS or state["phase"] != "awaiting_confirmation":
+            return
+        tools = tuple(state["tools"])
+        missing = [tool for tool in tools if not inventory(env)[tool]]
+        if missing:
+            plan = Plan("consult_first", tools, state["source"],
+                        (f"¿Puedes habilitar el acceso requerido ({', '.join(missing)})?",))
+            state.update(phase="interview", last_reply=comment["id"])
+            ask_questions(number, env, comment_id, state, plan)
+            return
+        prompt = state["draft"].encode()
+        path = root / "pmoa/evidence" / f"issue-{number}" / "prompt_final.md"
+        if path.resolve() != path.absolute():
+            raise ValueError("Unsafe prompt evidence path")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(prompt)
+        digest = hashlib.sha256(prompt).hexdigest()
+        labels = {label["name"] for label in issue.get("labels", [])}
+        set_ready(number, env, labels)
+        state.update(phase="ready", last_reply=comment["id"], prompt_sha256=digest, actor=sender["login"])
+        url = f"https://github.com/{REPOSITORY}/actions/runs/{env['GITHUB_RUN_ID']}"
+        save_interview(number, env, comment_id, state, "Prompt confirmado", "\n".join([
+            f"Confirmado por {sender['login']}.",
+            f"Prompt sellado: `{path.relative_to(root)}` · SHA-256 `{digest}`.",
+            f"[Artefacto de la ejecución]({url}).",
+            "", state["draft"],
+        ]))
+        plan = Plan("execute_readonly", tools, state["source"])
+        try:
+            orchestrate("", env, root, number, plan=plan)
+        except (OSError, ValueError, KeyError, TypeError):
+            state["phase"] = "awaiting_confirmation"
+            save_interview(number, env, comment_id, state, "Ejecución pendiente",
+                           "No se pudo publicar el diagnóstico. Confirma con un nuevo comentario para reintentar.")
+            raise
+        return
+    plan = classify(text, env)
+    state.update(last_reply=comment["id"],
+                 draft=draft_prompt(text[:LIMIT], plan, objective=state.get("objective")),
+                 tools=list(plan.tools), source=plan.source)
+    if plan.phase != "execute_readonly":
+        state["phase"] = "interview"
+        ask_questions(number, env, comment_id, state, plan)
+        return
+    state["phase"] = "awaiting_confirmation"
+    save_interview(number, env, comment_id, state, "Prompt listo para confirmación", "\n".join([
+        state["draft"], "",
+        "Carlos puede confirmar este alcance respondiendo `ejecuta`, `ok` o `aprobado`.",
+    ]))
+
+
+def handle_issue(event, env, root, *, is_comment=False):
+    issue = event["issue"]
+    if (issue["state"] != "open" or issue.get("pull_request") is not None
+            or re.search(r"(?m)^\s*```pmoa\s*$", issue.get("body") or "")):
+        return
+    label = event.get("label", {}).get("name")
+    if not is_comment and event["action"] != "opened" and label not in {"pmoa:natural", REFINE_LABEL}:
+        return
+    sender = event["comment"]["user"] if is_comment else event["sender"]
+    if sender.get("type") != "User" or not authorized(sender["login"], env, sender["id"]):
+        print("PMOA natural: remitente sin permiso de escritura")
+        return
+    if is_comment:
+        advance_interview(issue, event["comment"], sender, env, root)
+        return
+    number = issue["number"]
+    text = clean_scope((issue["title"] + "\n" + (issue.get("body") or "")).strip(), env)
+    plan = classify(text, env)
+    labels = {item["name"] for item in issue.get("labels", [])}
+    if REFINE_LABEL in labels or label == REFINE_LABEL or plan.phase == "consult_first" or len(plan.tools) > 1:
+        comment_id, state = load_interview(number, env)
+        if state is None:
+            state = {"phase": "interview", "objective": text[:LIMIT], "draft": draft_prompt(text[:LIMIT], plan),
+                     "tools": list(plan.tools), "source": plan.source}
+            ask_questions(number, env, comment_id, state, plan)
+        return
+    orchestrate(text, env, root, number, plan=plan)
+
 def main():
     env = os.environ
     if env.get("GITHUB_REPOSITORY") != REPOSITORY or not env.get("GITHUB_TOKEN"):
@@ -308,19 +500,9 @@ def main():
             if issue.get("pull_request") is not None or issue["state"] != "open":
                 raise ValueError("Expected an open issue")
         text = inputs["natural_request"]
+        orchestrate(clean_scope(text, env), env, Path.cwd(), number)
     else:
-        issue = event["issue"]
-        if issue["state"] != "open" or re.search(r"(?m)^\s*```pmoa\s*$", issue.get("body") or ""):
-            return
-        if event["action"] != "opened" and event.get("label", {}).get("name") != "pmoa:natural":
-            return
-        sender = event["sender"]
-        if sender.get("type") != "User" or not authorized(sender["login"], env, sender["id"]):
-            print("PMOA natural: remitente sin permiso de escritura")
-            return
-        number = issue["number"]
-        text = (issue["title"] + "\n" + (issue.get("body") or "")).strip()
-    orchestrate(text, env, Path.cwd(), number)
+        handle_issue(event, env, Path.cwd(), is_comment=env.get("GITHUB_EVENT_NAME") == "issue_comment")
 
 
 if __name__ == "__main__":
