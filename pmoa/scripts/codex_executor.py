@@ -1,4 +1,4 @@
-"""Execute an owner-authorized PMOA Issue with the official Codex CLI."""
+"""Prepare an owner-authorized PMOA code change using Codex or Gemini."""
 
 import argparse
 from contextlib import contextmanager
@@ -11,7 +11,8 @@ import re
 import subprocess
 import tempfile
 
-from pmoa.orchestrator import CARLOS, GITHUB, REPOSITORY, api_json, issue_scope_digest, load_interview
+from pmoa.orchestrator import CARLOS, GITHUB, REPOSITORY, api_json, clean_scope, issue_scope_digest, load_interview
+from pmoa.scripts.gemini_executor import apply_gemini
 
 
 class Blocked(Exception):
@@ -138,16 +139,18 @@ def verify_and_commit(workspace, revision, paths, issue, *, worktree=None):
             raise Blocked("La entrega contiene un objeto distinto de un archivo regular.")
     git(workspace, "diff", "--cached", "--check")
     git(workspace, "-c", "user.name=PMOA Codex", "-c", "user.email=pmoa@users.noreply.github.com",
-        "-c", "commit.gpgsign=false", "commit", "-m", f"PMOA #{issue}: entrega Codex")
+        "-c", "commit.gpgsign=false", "commit", "-m", f"PMOA #{issue}: entrega para revisión")
     return git(workspace, "rev-parse", "HEAD")
 
 
-def execute(repo, directory, issue, revision, paths, permission, env, *, retry=False):
+def execute(repo, directory, issue, revision, paths, permission, env, *, retry=False, provider="codex", public_jarvis_brief=False):
     snapshot = hashlib.sha256(json.dumps(permission, sort_keys=True).encode()).hexdigest()
     with locked(directory):
         state_path = directory / "state.json"
         old = json.loads(state_path.read_text()) if state_path.exists() else {}
         scope = {"issue": issue, "base": revision, "authorization": snapshot, "paths": sorted(paths)}
+        if provider != "codex":
+            scope.update(provider=provider, public_jarvis_brief=public_jarvis_brief)
         if old and old["scope"] != scope:
             raise Blocked("El estado persistente corresponde a otro alcance. Usa un directorio nuevo.")
         if old.get("status") in {"prepared", "review_pending"}:
@@ -165,8 +168,14 @@ def execute(repo, directory, issue, revision, paths, permission, env, *, retry=F
             git(repo, "clone", "--no-hardlinks", "--no-checkout", "--", str(repo), str(workspace))
             git(workspace, "remote", "remove", "origin")
             git(workspace, "checkout", "--detach", revision)
-            stage = "codex"
-            record["codex_thread"] = execute_codex(workspace, permission["scope"], issue, paths, env)
+            stage = provider
+            if provider == "gemini":
+                record["gemini_model"] = apply_gemini(
+                    workspace, clean_scope(permission["scope"], env), issue, paths, env,
+                    public_jarvis_brief=public_jarvis_brief,
+                )
+            else:
+                record["codex_thread"] = execute_codex(workspace, permission["scope"], issue, paths, env)
             stage = "verification"
             # The agent's Git configuration and index are never used for delivery.
             delivery = Path(tempfile.mkdtemp(prefix=f"delivery-{attempt}-", dir=directory))
@@ -236,7 +245,7 @@ def deliver(repo, directory, issue, reviewed_commit, branch, pr):
         else:
             url = command(gh + [
                 "create", "--repo", REPOSITORY, "--head", branch, "--base", "main",
-                "--draft", "--title", f"PMOA #{issue}: entrega Codex",
+                "--draft", "--title", f"PMOA #{issue}: entrega para revisión",
                 "--body", f"Refs #{issue}. Commit revisado: {reviewed_commit}. Verificación CI y revisión pendientes.",
             ], repo)
         record.update(status="review_pending", pr_url=url)
@@ -251,6 +260,8 @@ def main():
     parser.add_argument("--base", required=True)
     parser.add_argument("--allow", required=True, action="append")
     parser.add_argument("--retry", action="store_true")
+    parser.add_argument("--provider", choices=("codex", "gemini"), default="codex")
+    parser.add_argument("--public-jarvis-brief", action="store_true")
     parser.add_argument("--reviewed-commit")
     parser.add_argument("--branch")
     parser.add_argument("--pr", type=int)
@@ -260,7 +271,8 @@ def main():
     if (args.issue < 1 or not REVISION.fullmatch(args.base) or directory.is_relative_to(repo)
             or bool(args.reviewed_commit) != bool(args.branch)
             or (args.pr is not None and (args.pr < 1 or not args.branch))
-            or (args.reviewed_commit and not REVISION.fullmatch(args.reviewed_commit))):
+            or (args.reviewed_commit and not REVISION.fullmatch(args.reviewed_commit))
+            or (args.public_jarvis_brief and args.provider != "gemini")):
         parser.error("Revisa issue, SHA completo, directorio externo y opciones de publicación.")
     try:
         env = dict(os.environ)
@@ -269,7 +281,17 @@ def main():
             raise Blocked("GitHub requiere autenticación para leer el recibo de autorización.")
         permission = authorize(args.issue, env)
         paths = approved_paths(args.allow)
-        record = execute(repo, directory, args.issue, args.base, paths, permission, env, retry=args.retry)
+        if args.provider == "gemini":
+            if not env.get("PMOA_GEMINI_FREE_TIER_KEY") or env.get("PMOA_GEMINI_BILLING_DISABLED") != "true":
+                raise Blocked("Gemini requiere una clave dedicada de proyecto sin facturación.")
+            if not args.public_jarvis_brief:
+                if api_json(GITHUB, token=env["GITHUB_TOKEN"]).get("visibility") != "public":
+                    raise Blocked("El contexto privado requiere una ficha pública aislada.")
+                api_json(f"{GITHUB}/commits/{args.base}", token=env["GITHUB_TOKEN"])
+        record = execute(
+            repo, directory, args.issue, args.base, paths, permission, env,
+            retry=args.retry, provider=args.provider, public_jarvis_brief=args.public_jarvis_brief,
+        )
         if args.reviewed_commit:
             record = deliver(repo, directory, args.issue, args.reviewed_commit, args.branch, args.pr)
         print(json.dumps({key: record[key] for key in ("status", "commit", "pr_url") if key in record}))
