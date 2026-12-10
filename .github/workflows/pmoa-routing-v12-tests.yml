@@ -1,0 +1,18 @@
+name: PMOA routing v1.2 tests
+on:
+  push:
+    branches: [fix/pmoa-v1.2-routing]
+  pull_request:
+    paths:
+      - 'pmoa/orchestrator.py'
+      - 'pmoa/tests/test_change_routing_v12.py'
+      - '.github/workflows/pmoa-routing-v12-tests.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s pmoa/tests -p test_change_routing_v12.py -v
