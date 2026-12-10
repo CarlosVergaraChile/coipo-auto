@@ -1,0 +1,49 @@
+name: JARVIS Cloud Run deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: Cloud Run region (us-central1 includes always-free tier)
+        required: true
+        default: us-central1
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy JARVIS backend to Cloud Run
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_JEY }}
+          ACCESS_TOKEN: ${{ secrets.JARVIS_ACCESS_TOKEN }}
+        run: |
+          test -n "$GEMINI_KEY" || { echo "Missing GEMINI_API_KEY"; exit 1; }
+          test -n "$ACCESS_TOKEN" || { echo "Missing JARVIS_ACCESS_TOKEN"; exit 1; }
+          cp Dockerfile.jarvis Dockerfile
+          gcloud run deploy jarvis-backend \
+            --project lithe-catbird-498815-t0 \
+            --region "${{ inputs.region }}" \
+            --source . \
+            --allow-unauthenticated \
+            --memory 256Mi \
+            --cpu 1 \
+            --max-instances 2 \
+            --set-env-vars "GEMINI_API_KEY=${GEMINI_KEY},JARVIS_ACCESS_TOKEN=${ACCESS_TOKEN}"
+          URL=$(gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${{ inputs.region }}" --format='value(status.url)')
+          echo "JARVIS_BACKEND_URL=$URL"
+          curl -fsS "${URL}/health"
