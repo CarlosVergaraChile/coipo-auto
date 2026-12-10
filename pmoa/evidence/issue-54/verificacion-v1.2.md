@@ -1,0 +1,7 @@
+# PMOA v1.2 · Verificación
+
+- Los runs [48641056120](https://github.com/CarlosVergaraChile/coipo-auto/actions/runs/48641056120) y [48641066050](https://github.com/CarlosVergaraChile/coipo-auto/actions/runs/48641066050) finalizaron con éxito para la revisión previa fd5175fb1cd8d77da2ad58fe508c9f31c9b77c02.
+- La nueva suite se ejecuta con `python3 -m unittest discover -s pmoa/tests -v`. Incluye autorización del titular ligada a la revisión del Issue, validación de rutas, fallos y recuperación, dependencias, verificación determinista, preparación del commit y transacción de despliegue con restauración. Las integraciones controladas utilizan dobles de transporte y Git local.
+- La sesión de ChatGPT delegó en paralelo la interpretación, la portada de JARVIS y el circuito aislado de Hostinger. El PR #55 conserva la entrega y el Issue #53 contiene la evidencia de la interfaz.
+- El sondeo oficial de Codex CLI en un repositorio de prueba, con sesión ChatGPT y sin clave API, finalizó en `turn.failed` por HTTP 401 y token no renovable. `codex cloud list` devolvió 401. La extensión de ejecución autónoma requiere renovar la sesión y repetir la prueba de proveedor.
+- La portada del dominio y `/healtheye/` respondieron HTTPS 200. `/jarvis/` respondió HTTPS 404. El repositorio carecía del entorno de producción configurado y la sesión de Hostinger no permite verificar el directorio de documentos. Estado real del despliegue, pendiente.

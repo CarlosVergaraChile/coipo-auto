@@ -1,4 +1,4 @@
-# PMOA v1.1
+# PMOA v1.2
 
 `python3 pmoa/scripts/cockpit.py` genera `pmoa/state/cockpit_summary.json` a partir de `pmoa/state/tasks.json`. El router también publica este resumen como artefacto por ejecución, con el estado del Issue procesado. El contador de correcciones excluye el intento inicial. El máximo total es de tres intentos.
 
@@ -32,7 +32,7 @@ El artefacto del workflow contiene `pmoa/state/hostinger_deploy_evidence.json`. 
 
 Abre un Issue de texto libre desde una cuenta con permiso de escritura, mantenimiento o administración. La etiqueta `pmoa:natural` permite volver a procesar un Issue de texto libre. Los Issues con bloque `pmoa` siguen entrando al router de tareas. En Actions también puedes ejecutar **PMOA natural orchestrator** con `natural_request` y, opcionalmente, `issue_number`. Si omites el número, el resultado queda en el resumen de la ejecución y en su artefacto.
 
-GitHub proporciona `GITHUB_TOKEN`. Los secretos opcionales `GEMINI_API_KEY` y `OPENAI_API_KEY` habilitan la clasificación externa. Si están ambos, se usa Gemini. Un encargo candidato a diagnóstico puede generar una llamada con el texto del Issue o del despacho. Evita incluir datos sensibles. Si falta el modelo o falla la llamada, se aplica la clasificación determinista. `HOSTINGER_API_TOKEN` habilita el inventario de sitios de la cuenta. La aprobación humana no habilita operaciones de escritura sobre repositorios ni sobre Hostinger en este flujo.
+GitHub proporciona `GITHUB_TOKEN`. La variable del repositorio `PMOA_NATURAL_LLM_ENABLED=true` y uno de los secretos opcionales `GEMINI_API_KEY` u `OPENAI_API_KEY` habilitan la clasificación externa. Si están ambos, se usa Gemini. Un encargo candidato a diagnóstico puede generar una llamada con el texto del Issue o del despacho. Evita incluir datos sensibles. Si falta el modelo o falla la llamada, se aplica la clasificación determinista. `HOSTINGER_API_TOKEN` habilita el inventario de sitios de la cuenta. La aprobación humana no habilita operaciones de escritura sobre repositorios ni sobre Hostinger en este flujo.
 
 El diagnóstico audita estáticamente la documentación y Python de PMOA, lista la raíz del repositorio actual o consulta la primera página de sitios de Hostinger, según el alcance. El JSON contiene solo los resultados seleccionados y el estado de disponibilidad de las integraciones. Se genera en `pmoa/evidence/issue-N/` y se publica como artefacto con retención de 14 días. El comentario muestra el SHA-256 y un bloque de seguimiento. Para tramitarlo como tarea del router, copia ese bloque a la descripción del Issue, conserva el JSON en esa ruta en una rama de revisión y ejecuta **PMOA router** sobre dicha rama con el número del Issue.
 
@@ -41,3 +41,22 @@ El diagnóstico audita estáticamente la documentación y Python de PMOA, lista 
 Usa `pmoa:refine` al solicitar una entrevista. Los encargos ambiguos o que seleccionan varias integraciones también pasan por refinamiento. PMOA propone un prompt con agente, herramientas, alcance y criterios. Hace hasta cuatro preguntas y actualiza un único comentario de entrevista cuando recibe respuestas de colaboradores autorizados. Los comentarios de bots y Pull Requests quedan excluidos.
 
 Tras recibir un alcance ejecutable, solo `CarlosVergaraChile` puede confirmarlo con un comentario que diga `ejecuta`, `ok` o `aprobado`. El flujo pasa a `pmoa:ready`, sella `pmoa/evidence/issue-N/prompt_final.md` con SHA-256 y ejecuta el diagnóstico permitido. El prompt y el diagnóstico quedan en el artefacto de esa ejecución. La confirmación autoriza el diagnóstico. El cierre de la tarea sigue dependiendo de la etiqueta humana `pmoa:approved`.
+
+### Delegación de código a Codex
+
+El router conserva las acciones afirmativas investigar, diseñar, construir, corregir, probar, publicar y monitorear. Una solicitud de cambios mantiene su intención y el Issue muestra si está pendiente de autorización o de ejecutor. El titular puede escribir `/pmoa ejecutar` en la primera línea de un Issue nuevo, como comentario en un Issue abierto, o en `natural_request` de **PMOA natural orchestrator** junto al número del Issue. El comentario persistente de GitHub Actions registra la cuenta del titular y el SHA-256 del título y cuerpo. Si cambia el encargo, se requiere una autorización para el nuevo alcance.
+
+La vía seleccionada combina [Codex CLI no interactivo](https://learn.chatgpt.com/docs/non-interactive-mode) con Git y GitHub CLI en una máquina dedicada con sesión ChatGPT. El [GitHub Action de Codex](https://learn.chatgpt.com/docs/github-action) requiere configurar una clave API. La [integración de GitHub](https://learn.chatgpt.com/docs/third-party/github) documenta revisión de PR con `@codex review`. [Codex Cloud](https://learn.chatgpt.com/docs/cloud) es otra vía de delegación cuando existe un entorno habilitado. El adaptador actual invoca `codex exec` con sandbox de escritura limitada y red desactivada para las herramientas del agente. Requiere una máquina de ejecución sin datos privados, que tenga como únicos accesos los necesarios para el repositorio y la sesión de Codex. La sesión se trata como una dependencia y su disponibilidad y cuota dependen de la cuenta.
+
+Ejecuta desde el repositorio con `gh` autenticado, Codex CLI compatible y un directorio de estado privado fuera del repositorio.
+
+```sh
+python3 -m pmoa.scripts.codex_executor 53 \
+  --base SHA_COMPLETO \
+  --state-dir /ruta/privada/pmoa/issue-53 \
+  --allow jarvis/index.html --allow jarvis/styles.css --allow jarvis/app.js
+```
+
+El ejecutor comprueba el recibo antes de invocar el agente. Usa un clon independiente por intento con una lista exacta de archivos permitidos y conserva estado, revisión base, intento y commit de entrega. Los fallos quedan registrados y `--retry` abre un intento limpio, hasta un máximo de tres. Los comandos independientes pueden ejecutarse en paralelo con distintos directorios por Issue. Las dependencias y la auditoría P3 siguen en el router de tareas.
+
+Después de revisar el commit preparado, repite la misma invocación con `--reviewed-commit SHA_REVISADO --branch fix/pmoa-v1.2-routing --pr 55` para entregar a un PR existente. Para un encargo independiente, una rama libre y sin `--pr` permiten crear un borrador hacia `main`. La entrega queda `review_pending`. El SHA del PR, el resultado de Actions y la revisión humana proporcionan la evidencia de aceptación. Las claves de OpenAI, GitHub y Hostinger quedan fuera del entorno del agente. La publicación en Hostinger mantiene su propio control en el [procedimiento de JARVIS](../docs/jarvis-hostinger.md).

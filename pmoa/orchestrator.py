@@ -1,4 +1,4 @@
-"""Classify natural requests and run a fixed set of read-only diagnostics."""
+"""Route natural requests to diagnostics or a scoped execution handoff."""
 
 import ast
 import base64
@@ -34,6 +34,21 @@ CHANGE = (
     r"delete\w*|remov\w*|write|update\w*|rename\w*|apply|replace\w*|restart\w*|"
     r"remove|chmod|sudo|ssh|curl|token\w*|secrets?|credencial\w*|constru\w*|implement\w*|program\w*|corrig\w*|correg\w*|build|fix)\b"
 )
+INTENT_ACTIONS = {
+    "research": r"investig\w*|indag\w*|estudi\w*|research\w*|explor\w*|revis\w*|list\w*|analiz\w*|audita\w*|inspect\w*",
+    "design": r"disen\w*|design\w*|planific\w*|planea\w*",
+    "build": r"constru\w*|implement\w*|programa[rm]\w*|program(?:ming)?|desarroll\w*|crea\w*|build\w*|scaffold\w*",
+    "fix": r"corrig\w*|correg\w*|repar\w*|solucion\w*|fix\w*|repair\w*|actualiz\w*|modific\w*|edit\w*|update\w*",
+    "test": r"prueba(?:la|lo|las|los|n)?|proba\w*|test(?:ing|ear|ea)?|ensay\w*|try|ejecut\w*\s+(?:las?\s+)?pruebas|verific\w*|valid\w*",
+    "publish": r"publica\w*|publicar\w*|desplieg\w*|despleg\w*|deploy\w*|publish\w*|release\w*|push|merge",
+    "monitor": r"monitore\w*|monitoriz\w*|monitor\w*|vigila\w*|supervis\w*|track\w*",
+}
+ACTION_PATTERN = re.compile(r"\b(?:" + "|".join(
+    f"(?P<{intent}>{pattern})" for intent, pattern in INTENT_ACTIONS.items()
+) + r")\b")
+NEGATION = re.compile(r"\b(?:no(?!\s+(?:solo|solamente|only)\b)|sin|evita(?:r)?|without|never|do not|don't)\b")
+BOUNDARY = re.compile(r"[.;:!?\n]|\b(?:pero|sino|aunque|instead|but)\b")
+EXECUTION_COMMAND = "/pmoa ejecutar"
 LIMIT = 4000
 INTERVIEW_MARKER = "<!-- pmoa-refinement-v1:"
 READY_LABEL = "pmoa:ready"
@@ -86,6 +101,7 @@ class Plan:
     tools: tuple
     source: str
     questions: tuple = ()
+    intents: tuple = ()
 
 
 def normalize(value):
@@ -93,6 +109,11 @@ def normalize(value):
         c for c in unicodedata.normalize("NFKD", value.casefold())
         if not unicodedata.combining(c)
     )
+
+
+def affirmative_scope(text):
+    clauses = BOUNDARY.split(text)
+    return " ".join(NEGATION.split(clause, maxsplit=1)[0] for clause in clauses)
 
 
 def llm_classify(text, env):
@@ -134,18 +155,26 @@ def llm_classify(text, env):
 
 def classify(text, env):
     normalized = normalize(text)
-    matched = tuple(name for name, pattern in TOOLS.items() if re.search(pattern, normalized))
+    scope = affirmative_scope(normalized)
+    matched = tuple(name for name, pattern in TOOLS.items() if re.search(pattern, scope))
+    matches = tuple(ACTION_PATTERN.finditer(scope))
+    actionable = any(not re.fullmatch(READ, match.group()) for match in matches)
+    intents = tuple(dict.fromkeys(match.lastgroup for match in matches))
+    if not actionable and intents:
+        intents = ("research",)
     source = "deterministic"
     questions = []
     if not normalized.strip() or len(text.encode()) > LIMIT:
         questions.append("¿Puedes indicar un objetivo y un alcance concreto en un encargo breve?")
-    elif re.search(CHANGE, normalized):
-        return Plan("execution_required", matched, source, ("Se requiere un ejecutor de cambios autorizado; el diagnóstico no satisface este encargo.",))
-    elif not re.search(READ, normalized):
+    elif not intents and re.search(READ, scope):
+        intents = ("research",)
+    if not questions and (actionable or re.search(CHANGE, scope)):
+        return Plan("execution_required", matched, source, intents=intents)
+    if not questions and not intents:
         questions.append("¿Qué comprobación de solo lectura necesitas y qué resultado esperas?")
     if questions:
         options = "sitios de Hostinger, estructura del repositorio actual o auditoría local de PMOA"
-        return Plan("consult_first", matched, source, (*questions, f"¿Qué objetivo debo revisar: {options}?"))
+        return Plan("consult_first", matched, source, (*questions, f"¿Qué objetivo debo revisar: {options}?"), intents)
 
     tools = matched
     if env.get("GEMINI_API_KEY") or env.get("OPENAI_API_KEY"):
@@ -163,8 +192,8 @@ def classify(text, env):
     if missing:
         questions.append(f"¿Puedes habilitar el acceso requerido ({', '.join(missing)}) o limitar el alcance?")
     if questions:
-        return Plan("consult_first", tools, source, tuple(questions))
-    return Plan("execute_readonly", tools, source)
+        return Plan("consult_first", tools, source, tuple(questions), intents)
+    return Plan("execute_readonly", tools, source, intents=intents)
 
 
 def read_hostinger(env):
@@ -235,7 +264,12 @@ def publish(summary, env, issue_number):
 def orchestrate(text, env, root, issue_number=None, *, plan=None):
     plan = plan or classify(text, env)
     if plan.phase == "execution_required":
-        return publish("### PMOA · Ejecución requerida\n\nBloqueado: este router solo dispone de ejecutores de lectura. Se requiere un ejecutor autorizado de cambios. No se ha realizado ni completado el encargo.", env, issue_number)
+        return publish("\n".join([
+            "### PMOA · Ejecución requerida", "",
+            "Bloqueado: falta una autorización de ejecución vinculada al issue.",
+            f"¿Confirmas el alcance de código del issue? El titular puede responder `{EXECUTION_COMMAND}`.",
+            "No se ha realizado el encargo. Permanece en espera de respuesta.",
+        ]), env, issue_number)
     if plan.phase == "consult_first":
         return publish(consult_message(plan), env, issue_number)
     commit = env["GITHUB_SHA"]
@@ -259,7 +293,8 @@ def orchestrate(text, env, root, issue_number=None, *, plan=None):
     evidence = {
         "status": "completed" if complete else "incomplete",
         "issue": issue_number, "commit": commit, "run_id": run_id,
-        "classification": plan.source, "capabilities": inventory(env), "diagnostics": results,
+        "classification": plan.source, "intents": list(plan.intents),
+        "capabilities": inventory(env), "diagnostics": results,
     }
     folder = f"issue-{issue_number}" if issue_number else f"dispatch-{run_id}"
     path = root / "pmoa/evidence" / folder / f"natural-{run_id}.json"
@@ -315,6 +350,63 @@ def clean_scope(text, env):
         if value := env.get(key):
             text = text.replace(value, "[redactado]")
     return re.sub(r"(?i)\b(?:github_pat_|gh[pousr]_|sk-)[A-Za-z0-9_-]{12,}", "[redactado]", text)
+
+
+def issue_objective(issue):
+    return (issue["title"] + "\n" + (issue.get("body") or "")).strip()
+
+
+def issue_scope_digest(issue):
+    return hashlib.sha256(issue_objective(issue).encode()).hexdigest()
+
+
+def owner(sender):
+    return (sender.get("login", "").casefold(), sender.get("id")) == CARLOS
+
+
+def execution_intake(issue, env, sender, *, confirmation_id=None, explicit=False):
+    number = issue["number"]
+    scope = clean_scope(issue_objective(issue), env)
+    plan = classify(scope, {})
+    if plan.phase != "execution_required":
+        return False
+    comment_id, state = load_interview(number, env)
+    state = state or {}
+    digest = issue_scope_digest(issue)
+    previous = state.get("execution_authorization", {})
+    if previous.get("issue_sha256") == digest:
+        return True
+    if confirmation_id is not None and confirmation_id <= state.get("last_reply", 0):
+        return True
+    if explicit and owner(sender):
+        state.update(phase="execution_authorized", execution_authorization={
+            "actor_id": sender["id"], "actor": sender["login"], "issue": number,
+            "scope": scope, "intents": list(plan.intents), "issue_sha256": digest,
+            "confirmation_id": confirmation_id, "run_id": env.get("GITHUB_RUN_ID"),
+            "permitted_operations": ["repository_worktree", "tests", "review_handoff"],
+        })
+        if confirmation_id is not None:
+            state["last_reply"] = confirmation_id
+        heading = "Alcance de código autorizado"
+        message = (
+            f"Autorización registrada para el issue #{number} · SHA-256 `{digest}`. "
+            "Pendiente de un ejecutor compatible. El alcance cubre cambios de código y pruebas "
+            "en entorno controlado y entrega para revisión. Los controles de producción siguen vigentes."
+        )
+    else:
+        if state.get("phase") == "execution_pending" and state.get("issue_sha256") == digest:
+            return True
+        state.update(phase="execution_pending", issue_sha256=digest)
+        state.pop("execution_authorization", None)
+        heading = "Ejecución requerida"
+        intents = ", ".join(plan.intents) or "cambios fuera de lectura"
+        message = (
+            f"Acciones detectadas: {intents}. "
+            f"El titular puede responder `{EXECUTION_COMMAND}` para autorizar código y pruebas "
+            "dentro del alcance de este issue. Pendiente de autorización."
+        )
+    save_interview(number, env, comment_id, state, heading, message)
+    return True
 
 
 def draft_prompt(scope, plan, *, objective=None):
@@ -402,14 +494,18 @@ def set_ready(number, env, issue_labels):
 
 def advance_interview(issue, comment, sender, env, root):
     number = issue["number"]
-    comment_id, state = load_interview(number, env)
-    if state is None or state["phase"] == "ready" or comment["id"] <= state.get("last_reply", 0):
-        return
     text = clean_scope(comment["body"], env).strip()
+    if normalize(text) == EXECUTION_COMMAND:
+        if owner(sender):
+            execution_intake(issue, env, sender, confirmation_id=comment["id"], explicit=True)
+        return
+    comment_id, state = load_interview(number, env)
+    if (state is None or state["phase"] in {"ready", "execution_pending", "execution_authorized"}
+            or comment["id"] <= state.get("last_reply", 0)):
+        return
     confirmation = normalize(text).strip(" .!") in CONFIRMATIONS
     if confirmation and classify(state.get("objective", ""), {}).phase == "execution_required":
-        state.update(phase="execution_blocked", last_reply=comment["id"])
-        save_interview(number, env, comment_id, state, "Ejecución requerida", "El objetivo original requiere cambios. Falta un ejecutor autorizado; no se ejecutará un diagnóstico como sustituto.")
+        execution_intake(issue, env, sender)
         return
     if confirmation:
         if (sender["login"].casefold(), sender["id"]) != CARLOS or state["phase"] != "awaiting_confirmation":
@@ -483,10 +579,13 @@ def handle_issue(event, env, root, *, is_comment=False):
         advance_interview(issue, event["comment"], sender, env, root)
         return
     number = issue["number"]
-    text = clean_scope((issue["title"] + "\n" + (issue.get("body") or "")).strip(), env)
+    text = clean_scope(issue_objective(issue), env)
     plan = classify(text, env)
     if plan.phase == "execution_required":
-        orchestrate(text, env, root, number, plan=plan)
+        first_line = (issue.get("body") or "").strip().split("\n", 1)[0].strip()
+        explicit = (event["action"] == "opened" and owner(issue.get("user", {}))
+                    and normalize(first_line) == EXECUTION_COMMAND)
+        execution_intake(issue, env, sender, explicit=explicit)
         return
     labels = {item["name"] for item in issue.get("labels", [])}
     if REFINE_LABEL in labels or label == REFINE_LABEL or plan.phase == "consult_first" or len(plan.tools) > 1:
@@ -513,6 +612,13 @@ def main():
             if issue.get("pull_request") is not None or issue["state"] != "open":
                 raise ValueError("Expected an open issue")
         text = inputs["natural_request"]
+        if normalize(text.strip()) == EXECUTION_COMMAND:
+            sender = event.get("sender", {})
+            if number is None or not owner(sender):
+                raise ValueError("Execution authorization requires the owner and an open issue")
+            if not execution_intake(issue, env, sender, explicit=True):
+                raise ValueError("Issue does not require execution")
+            return
         orchestrate(clean_scope(text, env), env, Path.cwd(), number)
     else:
         handle_issue(event, env, Path.cwd(), is_comment=env.get("GITHUB_EVENT_NAME") == "issue_comment")

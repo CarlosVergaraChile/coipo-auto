@@ -4,9 +4,9 @@ on:
     branches: [fix/pmoa-v1.2-routing]
   pull_request:
     paths:
-      - 'pmoa/orchestrator.py'
-      - 'pmoa/tests/test_change_routing_v12.py'
-      - '.github/workflows/pmoa-routing-v12-tests.yml'
+      - 'pmoa/**'
+      - 'jarvis/**'
+      - '.github/workflows/pmoa-*.yml'
 permissions:
   contents: read
 jobs:
@@ -15,4 +15,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s pmoa/tests -p test_change_routing_v12.py -v
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s pmoa/tests -v
+      - run: node --check jarvis/app.js
+      - run: bash -n pmoa/scripts/hostinger_transaction.sh

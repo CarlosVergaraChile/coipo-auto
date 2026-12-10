@@ -52,6 +52,12 @@ trap 'exit 1' HUP INT TERM
 
 case "$route" in
     noviseye|idiem|healtheye-preview|salmon|finanzas|cartera) ;;
+    jarvis)
+        [[ "$origin" == https://carlosvergaradelrio.online ]]
+        [[ "$web" == "$HOME/domains/carlosvergaradelrio.online/public_html" ]]
+        [[ "$backups" == "$HOME/.pmoa-backups/jarvis" ]]
+        [[ $# == 3 && "$1" == index.html && "$2" == styles.css && "$3" == app.js ]]
+        ;;
     *) exit 2 ;;
 esac
 [[ "$run" =~ ^[0-9]+-[0-9]+$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
@@ -89,7 +95,7 @@ backed_up=true
 phase=stage
 cat > "$archive"
 printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --status
-if [[ -d "$record/before" ]]; then
+if [[ -d "$record/before" && "$route" != jarvis ]]; then
     cp -a -- "$record/before" "$stage"
 else
     mkdir -m 755 -- "$stage"
@@ -103,7 +109,8 @@ chmod --reference="$record/before" "$stage" 2>/dev/null || {
 }
 declare -A expected
 for probe in "$@"; do
-    [[ "$probe" =~ ^([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.html$ && -s "$stage/$probe" ]]
+    [[ "$route" == jarvis || "$probe" =~ ^([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.html$ ]]
+    [[ -s "$stage/$probe" ]]
     expected[$probe]=$(sha256sum < "$stage/$probe")
 done
 
@@ -118,9 +125,13 @@ phase=http
 for probe in "$@"; do
     http_probe=$probe
     http_status=null
+    url_path=$probe
+    if [[ "$route" == jarvis && "$probe" == index.html ]]; then
+        url_path=""
+    fi
     status=$(curl --silent --show-error --proto '=https' --max-time 12 \
         --retry 2 --retry-max-time 35 --max-filesize 10000000 --output "$record/http-body" \
-        --write-out '%{http_code}' -- "$origin/$route/$probe?pmoa=$run")
+        --write-out '%{http_code}' -- "$origin/$route/$url_path?pmoa=$run")
     if [[ "$status" =~ ^[1-5][0-9]{2}$ ]]; then
         http_status=$status
     fi

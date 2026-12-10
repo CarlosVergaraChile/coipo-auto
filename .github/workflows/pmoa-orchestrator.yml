@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  diagnose:
+  route:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.action == 'opened' && !contains(github.event.issue.body || '', '```pmoa')) ||
@@ -39,11 +39,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Clasificar y generar diagnóstico de solo lectura
+      - name: Clasificar, registrar el encargo o ejecutar un diagnóstico
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ vars.PMOA_NATURAL_LLM_ENABLED == 'true' && secrets.GEMINI_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ vars.PMOA_NATURAL_LLM_ENABLED == 'true' && secrets.OPENAI_API_KEY || '' }}
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
         run: python3 pmoa/orchestrator.py
       - uses: actions/upload-artifact@v4
