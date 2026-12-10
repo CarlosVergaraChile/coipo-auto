@@ -374,7 +374,7 @@ def execution_intake(issue, env, sender, *, confirmation_id=None, explicit=False
     state = state or {}
     digest = issue_scope_digest(issue)
     previous = state.get("execution_authorization", {})
-    if previous.get("issue_sha256") == digest:
+    if previous.get("issue_sha256") == digest and state.get("phase") == "execution_authorized":
         return True
     if confirmation_id is not None and confirmation_id <= state.get("last_reply", 0):
         return True
