@@ -140,7 +140,7 @@ def classify(text, env):
     if not normalized.strip() or len(text.encode()) > LIMIT:
         questions.append("¿Puedes indicar un objetivo y un alcance concreto en un encargo breve?")
     elif re.search(CHANGE, normalized):
-        questions.append("¿Confirmas que el alcance inmediato se limita a un diagnóstico sin cambios?")
+        return Plan("execution_required", matched, source, ("Se requiere un ejecutor de cambios autorizado; el diagnóstico no satisface este encargo.",))
     elif not re.search(READ, normalized):
         questions.append("¿Qué comprobación de solo lectura necesitas y qué resultado esperas?")
     if questions:
@@ -234,6 +234,8 @@ def publish(summary, env, issue_number):
 
 def orchestrate(text, env, root, issue_number=None, *, plan=None):
     plan = plan or classify(text, env)
+    if plan.phase == "execution_required":
+        return publish("### PMOA · Ejecución requerida\n\nBloqueado: este router solo dispone de ejecutores de lectura. Se requiere un ejecutor autorizado de cambios. No se ha realizado ni completado el encargo.", env, issue_number)
     if plan.phase == "consult_first":
         return publish(consult_message(plan), env, issue_number)
     commit = env["GITHUB_SHA"]
@@ -443,6 +445,10 @@ def advance_interview(issue, comment, sender, env, root):
             raise
         return
     plan = classify(text, env)
+    if plan.phase == "execution_required":
+        state.update(phase="execution_blocked", last_reply=comment["id"])
+        save_interview(number, env, comment_id, state, "Ejecución requerida", "Bloqueado: falta ejecutor autorizado de cambios. No se sustituirá por un diagnóstico.")
+        return
     state.update(last_reply=comment["id"],
                  draft=draft_prompt(text[:LIMIT], plan, objective=state.get("objective")),
                  tools=list(plan.tools), source=plan.source)
@@ -475,6 +481,9 @@ def handle_issue(event, env, root, *, is_comment=False):
     number = issue["number"]
     text = clean_scope((issue["title"] + "\n" + (issue.get("body") or "")).strip(), env)
     plan = classify(text, env)
+    if plan.phase == "execution_required":
+        orchestrate(text, env, root, number, plan=plan)
+        return
     labels = {item["name"] for item in issue.get("labels", [])}
     if REFINE_LABEL in labels or label == REFINE_LABEL or plan.phase == "consult_first" or len(plan.tools) > 1:
         comment_id, state = load_interview(number, env)
