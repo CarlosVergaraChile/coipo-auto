@@ -10,16 +10,29 @@ DEFAULT_SYSTEM_INSTRUCTION = (
     "Distingue siempre entre hechos verificados, propuestas/inferencias y acciones pendientes. "
     "No afirmes haber ejecutado acciones externas ni inventes datos o resultados."
 )
-MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+
+
+def _extract_http_error(exc):
+    try:
+        raw = exc.read(4096).decode("utf-8", "replace")
+        detail = json.loads(raw).get("error", {}).get("message", "")
+        if detail:
+            return f"Gemini HTTP {exc.code}: {detail}"
+    except Exception:
+        pass
+    return f"Gemini HTTP {exc.code}"
 
 
 def ask(prompt, env=None, transport=urlopen, *, system_instruction=None, max_output_tokens=1024):
     env = os.environ if env is None else env
-    key = env.get("GEMINI_API_KEY") or env.get("GEMINI_KEY")
+    key = (env.get("GEMINI_API_KEY") or env.get("GEMINI_KEY") or "").strip()
     if not key:
         raise RuntimeError("Gemini credential unavailable")
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt.encode("utf-8")) > 32000:
         raise ValueError("Invalid prompt")
+    model = (env.get("GEMINI_MODEL") or DEFAULT_MODEL).strip()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     instruction = system_instruction.strip() if isinstance(system_instruction, str) and system_instruction.strip() else DEFAULT_SYSTEM_INSTRUCTION
     payload = {
         "systemInstruction": {"parts": [{"text": instruction}]},
@@ -27,7 +40,7 @@ def ask(prompt, env=None, transport=urlopen, *, system_instruction=None, max_out
         "generationConfig": {"maxOutputTokens": max_output_tokens},
     }
     req = Request(
-        MODEL_URL,
+        url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
     )
@@ -35,7 +48,7 @@ def ask(prompt, env=None, transport=urlopen, *, system_instruction=None, max_out
         with transport(req, timeout=30) as response:
             raw = response.read(1048577)
     except HTTPError as exc:
-        raise RuntimeError("Gemini HTTP " + str(exc.code)) from None
+        raise RuntimeError(_extract_http_error(exc)) from None
     except URLError as exc:
         raise RuntimeError("Gemini network error: " + str(exc.reason)) from None
     if len(raw) > 1048576:
