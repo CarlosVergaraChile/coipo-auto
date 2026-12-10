@@ -27,7 +27,7 @@ concurrency:
 jobs:
   route:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && inputs.natural_request != '/pmoa gemini') ||
       (github.event.action == 'opened' && !contains(github.event.issue.body || '', '```pmoa')) ||
       (github.event_name == 'issues' && github.event.action == 'labeled' &&
       (github.event.label.name == 'pmoa:natural' || github.event.label.name == 'pmoa:refine')) ||
@@ -55,3 +55,41 @@ jobs:
             pmoa/evidence/issue-*/prompt_final.md
           if-no-files-found: ignore
           retention-days: 14
+
+  gemini-jarvis:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.natural_request == '/pmoa gemini' &&
+      inputs.issue_number == 53 &&
+      github.actor_id == '145161488' &&
+      github.triggering_actor == 'CarlosVergaraChile'
+    permissions:
+      contents: read
+      issues: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Generate an isolated JARVIS proposal
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PMOA_GEMINI_FREE_TIER_KEY: ${{ secrets.PMOA_GEMINI_FREE_TIER_KEY }}
+          PMOA_GEMINI_BILLING_DISABLED: ${{ secrets.PMOA_GEMINI_FREE_TIER_KEY != '' && 'true' || 'false' }}
+        run: |
+          state="$RUNNER_TEMP/pmoa-jarvis-state"
+          base=fd5175fb1cd8d77da2ad58fe508c9f31c9b77c02
+          python3 -m pmoa.scripts.codex_executor 53 --provider gemini --public-jarvis-brief             --base "$base" --state-dir "$state" --allow jarvis/index.html             --allow jarvis/styles.css --allow jarvis/app.js
+      - name: Export proposal for review
+        run: |
+          state="$RUNNER_TEMP/pmoa-jarvis-state/state.json"
+          delivery=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["workspace"])' "$state")
+          git -C "$delivery" format-patch -1 --stdout HEAD > "$RUNNER_TEMP/jarvis-proposal.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-gemini-proposal
+          path: ${{ runner.temp }}/jarvis-proposal.patch
+          if-no-files-found: error
+          retention-days: 7
