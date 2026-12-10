@@ -32,7 +32,7 @@ CHANGE = (
     r"actualiz\w*|modific\w*|edit\w*|crea\w*|instal\w*|camb\w*|escrib\w*|"
     r"restaur\w*|rollback|public\w*|renombr\w*|migr\w*|fusion\w*|purg\w*|push|merge|"
     r"delete\w*|remov\w*|write|update\w*|rename\w*|apply|replace\w*|restart\w*|"
-    r"remove|chmod|sudo|ssh|curl|token\w*|secrets?|credencial\w*)\b"
+    r"remove|chmod|sudo|ssh|curl|token\w*|secrets?|credencial\w*|constru\w*|implement\w*|program\w*|corrig\w*|correg\w*|build|fix)\b"
 )
 LIMIT = 4000
 INTERVIEW_MARKER = "<!-- pmoa-refinement-v1:"
@@ -407,6 +407,10 @@ def advance_interview(issue, comment, sender, env, root):
         return
     text = clean_scope(comment["body"], env).strip()
     confirmation = normalize(text).strip(" .!") in CONFIRMATIONS
+    if confirmation and classify(state.get("objective", ""), {}).phase == "execution_required":
+        state.update(phase="execution_blocked", last_reply=comment["id"])
+        save_interview(number, env, comment_id, state, "Ejecución requerida", "El objetivo original requiere cambios. Falta un ejecutor autorizado; no se ejecutará un diagnóstico como sustituto.")
+        return
     if confirmation:
         if (sender["login"].casefold(), sender["id"]) != CARLOS or state["phase"] != "awaiting_confirmation":
             return
