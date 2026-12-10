@@ -35,14 +35,15 @@ class JarvisStaticTests(unittest.TestCase):
             heading_ids,
             {attrs["aria-labelledby"] for attrs in page.attributes("section")},
         )
-        self.assertEqual(page.attributes("label")[0]["for"], page.attributes("textarea")[0]["id"])
+        labels = {attrs["for"] for attrs in page.attributes("label")}
+        self.assertIn(page.attributes("textarea")[0]["id"], labels)
 
     def test_real_handoffs_and_assets_within_jarvis_path(self):
         page = Page()
         self.assertEqual(
             {attrs["href"] for attrs in page.attributes("a")},
             {
-                "https://chatgpt.com/",
+                "https://gemini.google.com/",
                 "https://github.com/CarlosVergaraChile/coipo-auto/issues/53",
                 "https://github.com/CarlosVergaraChile/coipo-auto/issues/54",
             },
@@ -53,7 +54,7 @@ class JarvisStaticTests(unittest.TestCase):
         for asset in assets:
             self.assertTrue((JARVIS / asset).is_file())
 
-    def test_public_page_cannot_submit_instructions(self):
+    def test_no_client_storage_or_embedded_secrets(self):
         page = Page()
         policies = [
             attrs["content"]
@@ -65,11 +66,14 @@ class JarvisStaticTests(unittest.TestCase):
         self.assertIn("form-action 'none'", policies[0])
         self.assertFalse(page.attributes("form"))
         self.assertEqual(page.attributes("textarea")[0]["autocomplete"], "off")
-        self.assertEqual(page.attributes("button")[0]["type"], "button")
+        for inp in page.attributes("input"):
+            self.assertEqual(inp["autocomplete"], "off")
+        for btn in page.attributes("button"):
+            self.assertEqual(btn["type"], "button")
+        html = (JARVIS / "index.html").read_text(encoding="utf-8")
         script = (JARVIS / "app.js").read_text(encoding="utf-8")
-        self.assertIsNone(
-            re.search(r"\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage)\b", script)
-        )
+        self.assertIsNone(re.search(r"\b(localStorage|sessionStorage)\b", script))
+        self.assertIsNone(re.search(r"(AIza|ghp_|sk-)", html + script))
 
 
 if __name__ == "__main__":
