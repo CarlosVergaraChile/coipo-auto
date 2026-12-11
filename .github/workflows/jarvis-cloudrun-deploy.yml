@@ -18,12 +18,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: jarvis-cloudrun-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      CLOUDSDK_CORE_PROJECT: lithe-catbird-498815-t0
+      REGION: ${{ inputs.region || 'us-central1' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -33,35 +42,40 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Deploy JARVIS backend to Cloud Run
+      - name: Deploy and verify the JARVIS revision
         env:
-          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_JEY }}
           ACCESS_TOKEN: ${{ secrets.JARVIS_ACCESS_TOKEN }}
-          GH_PAT: ${{ secrets.JARVIS_GITHUB_TOKEN }}
-          ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.ANTHROPIC_APY_KEY }}
-          OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
-          DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          PERPLEXITY_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
-          GDRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
-          GDRIVE_CID: ${{ secrets.GOOGLE_DRIVE_CLIENT_ID }}
-          GDRIVE_CSEC: ${{ secrets.GOOGLE_DRIVE_CLIENT_SECRET }}
-          GDRIVE_RTOK: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
-          ONEDRIVE_TOKEN: ${{ secrets.ONEDRIVE_ACCESS_TOKEN }}
-          DROPBOX_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
-          REGION: ${{ inputs.region || 'us-central1' }}
+          TAG: candidate-${{ github.run_id }}
         run: |
-          test -n "$GEMINI_KEY" || { echo "Missing GEMINI_API_KEY"; exit 1; }
           test -n "$ACCESS_TOKEN" || { echo "Missing JARVIS_ACCESS_TOKEN"; exit 1; }
+          RUN_ARGS=(--region "$REGION")
+          PREVIOUS_TRAFFIC=$(
+            gcloud run services describe jarvis-backend "${RUN_ARGS[@]}" --format=json |
+            python3 -c 'import json, sys; routes = json.load(sys.stdin)["status"]["traffic"]; print(",".join("{}={}".format(t["revisionName"], t["percent"]) for t in routes if t.get("percent", 0)))'
+          )
+          test -n "$PREVIOUS_TRAFFIC"
           cp Dockerfile.jarvis Dockerfile
-          # Existing service: preserve all runtime environment values and Secret Manager references.
-          gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${REGION}" --format='value(metadata.name)' >/dev/null
-          gcloud run deploy jarvis-backend \
-            --project lithe-catbird-498815-t0 \
-            --region "${REGION}" \
+          gcloud run deploy jarvis-backend "${RUN_ARGS[@]}" \
             --source . \
             --memory 256Mi \
             --cpu 1 \
-            --max-instances 2
-          URL=$(gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${REGION}" --format='value(status.url)')
-          echo "JARVIS_BACKEND_URL=$URL"
-          curl -fsS "${URL}/health"
+            --max-instances 2 \
+            --update-env-vars JARVIS_COORDINATION_BRANCH=jarvis-coordination \
+            --no-traffic \
+            --tag "$TAG"
+          cleanup() {
+            gcloud run services update-traffic jarvis-backend "${RUN_ARGS[@]}" --remove-tags "$TAG" --quiet
+          }
+          trap cleanup EXIT
+          read -r REVISION CANDIDATE_URL < <(
+            gcloud run services describe jarvis-backend "${RUN_ARGS[@]}" --format=json |
+            python3 -c 'import json, os, sys; match = next(t for t in json.load(sys.stdin)["status"]["traffic"] if t.get("tag") == os.environ["TAG"]); print(match["revisionName"], match["url"])'
+          )
+          python3 -m pmoa.scripts.verify_jarvis_release "$CANDIDATE_URL"
+          gcloud run services update-traffic jarvis-backend "${RUN_ARGS[@]}" --to-revisions "$REVISION=100" --quiet
+          URL=$(gcloud run services describe jarvis-backend "${RUN_ARGS[@]}" --format='value(status.url)')
+          if ! python3 -m pmoa.scripts.verify_jarvis_release "$URL"; then
+            gcloud run services update-traffic jarvis-backend "${RUN_ARGS[@]}" --to-revisions "$PREVIOUS_TRAFFIC" --quiet
+            exit 1
+          fi
+          echo "Verified JARVIS revision $REVISION at $URL"
