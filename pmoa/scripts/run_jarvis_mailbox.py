@@ -66,10 +66,32 @@ def periodic_review(store, research=research_catalog, verify=verify_repository):
     return outcome if changed else {}
 
 
+def browser_needed(state, tasks):
+    if state["modes"].get("jarvis") == "OFF" or state["modes"].get("playwright") == "OFF":
+        return False
+    records = state.get("mailbox", {})
+    for number, task in tasks:
+        if task.get("operation") != "browser":
+            continue
+        record = records.get(jarvis_mailbox_worker.request_key(number, task))
+        if not record or (not record.get("result") and record["digest"] == jarvis_mailbox_worker.fingerprint(task)):
+            return True
+    return False
+
+
+def deterministic_review(token):
+    playwright = research_catalog(token)["microsoft/playwright"]
+    if playwright["archived"] or playwright["license"] != "Apache-2.0":
+        raise ValueError("playwright_review_required")
+    return {"executed_by": "github-actions", "channel": "github-rest",
+            "choice": "microsoft/playwright", "license": playwright["license"]}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--issue", type=int)
     parser.add_argument("--review", action="store_true")
+    parser.add_argument("--browser-needed", action="store_true")
     args = parser.parse_args()
     if os.environ.get("GITHUB_REPOSITORY") != REPO:
         raise RuntimeError("Mailbox only runs in its configured repository")
@@ -77,11 +99,16 @@ def main():
     if not store.configured:
         raise RuntimeError("Coordination is not configured")
     mailbox = agent_mailbox.Mailbox(store.repo, store.token)
+    tasks = mailbox.receive("jarvis", OWNER, args.issue)
+    if args.browser_needed:
+        state, _ = store.read()
+        print("yes" if browser_needed(state, tasks) else "no")
+        return
     worker = jarvis_mailbox_worker.Worker(store, mailbox, {
         "verify": verify_repository,
         "research": lambda: {"catalog": research_catalog(store.token)},
-    }, routes=jarvis_agent_routes.review_routes(os.environ))
-    for number, body in mailbox.receive("jarvis", OWNER, args.issue):
+    }, routes=jarvis_agent_routes.review_routes(os.environ, lambda: deterministic_review(store.token)))
+    for number, body in tasks:
         worker.process(number, body)
     if args.review:
         result = periodic_review(store)

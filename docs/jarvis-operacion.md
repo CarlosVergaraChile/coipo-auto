@@ -91,3 +91,10 @@ integración automática abre una rama y un PR, y solo puede publicar
 Puede revertirse desde GitHub con el flujo habitual de revisión. Los cambios
 de código, permisos, configuración y despliegue de otros repositorios
 requieren sus respectivos canales y controles.
+
+La operación `browser` reserva el agente Playwright y ejecuta la prueba
+de aceptación local en el runner, con escritorio y Android emulado. Chromium
+se prepara solo cuando existe un encargo elegible. En `review`, cuando
+Gemini carece de un canal gratuito habilitado, GitHub Actions puede verificar
+determinísticamente la licencia y el estado del repositorio público de
+Playwright, y devuelve la fuente utilizada.

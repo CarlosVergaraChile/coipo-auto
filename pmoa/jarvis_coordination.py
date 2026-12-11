@@ -11,7 +11,7 @@ from pmoa import jarvis_github
 
 AGENTS = (
     "JARVIS", "Dot", "ChatGPT", "Codex", "Gemini CLI", "Gemini", "Claude",
-    "Harvest", "DeepSeek", "Grok", "Manus", "Ollama", "OpenHands", "Playwright",
+    "Harvest", "DeepSeek", "Grok", "Manus", "Ollama", "OpenHands", "Playwright", "GitHub Actions",
 )
 AGENT_NAMES = {name.lower().replace(" ", "-"): name for name in AGENTS}
 MODES = {"OFF", "AUTO", "ON"}
