@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f4f2e9">
+  <title>JARVIS v0.2</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="identity"><h1>JARVIS</h1><span>v0.2</span></div>
+      <p>Asistente personal estratégico</p>
+      <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
+    </header>
+
+    <details id="auth-panel" class="auth-panel">
+      <summary>Conexión privada con Gemini</summary>
+      <div class="auth-fields">
+        <div>
+          <label for="backend-url">URL del servidor privado (HTTPS)</label>
+          <input id="backend-url" type="url" autocomplete="off" placeholder="https://tu-backend-privado.run.app">
+        </div>
+        <div>
+          <label for="access-passcode">Clave de acceso</label>
+          <input id="access-passcode" type="password" autocomplete="off" placeholder="Tu clave privada">
+        </div>
+        <div class="actions">
+          <button id="connect-btn" type="button">Conectar</button>
+          <button id="disconnect-btn" type="button" class="secondary" hidden>Desconectar</button>
+        </div>
+        <p id="auth-status" role="status"></p>
+      </div>
+    </details>
+
+    <details id="memory-panel" class="auth-panel" hidden>
+      <summary>Memoria activa y reglas permanentes (<span id="memory-count">0</span>)</summary>
+      <div class="auth-fields">
+        <div>
+          <label for="memory-input">Agregar hecho o regla permanente</label>
+          <input id="memory-input" type="text" autocomplete="off" placeholder="Ej.: Priorizar respuestas ejecutivas en español">
+        </div>
+        <div class="actions">
+          <button id="save-fact-btn" type="button" class="secondary">Guardar hecho</button>
+          <button id="save-rule-btn" type="button" class="secondary">Guardar regla</button>
+        </div>
+        <p id="memory-status" role="status"></p>
+        <div id="memory-list"></div>
+      </div>
+    </details>
+
+    <section class="instructions" aria-labelledby="instructions-title">
+      <h2 id="instructions-title">Instrucciones</h2>
+      <label for="instruction">¿Qué quieres investigar, diseñar, construir o decidir?</label>
+      <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
+      <p id="instruction-help">Conecta el servidor privado para consultar a Gemini o lanzar una automejora verificada en GitHub.</p>
+      <div class="actions">
+        <button id="send-instruction" type="button" disabled>Enviar a JARVIS</button>
+        <button id="improve-btn" type="button" class="secondary" disabled>Automejorar en GitHub</button>
+        <button id="copy-instruction" type="button" class="secondary" disabled>Copiar instrucción</button>
+        <a class="action-link" href="https://gemini.google.com/">Abrir Gemini</a>
+      </div>
+      <p id="instruction-status" role="status"></p>
+      <noscript><p>Activa JavaScript para enviar instrucciones desde esta interfaz.</p></noscript>
+    </section>
+
+    <div class="overview">
+      <section aria-labelledby="decisions-title">
+        <h2 id="decisions-title">Decisiones</h2>
+        <div id="decisions-list">
+          <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Resultados</h2>
+        <div id="results-list">
+          <p>Aún no hay respuestas de Gemini en esta sesión.</p>
+        </div>
+        <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/53">Ver avances de JARVIS en GitHub</a>
+      </section>
+
+      <section aria-labelledby="work-title">
+        <h2 id="work-title">Trabajos y bloqueos</h2>
+        <div id="work-list">
+          <p>Sin conexión activa con PMOA. Puedes revisar el estado de los encargos en GitHub.</p>
+        </div>
+        <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar PMOA en GitHub</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

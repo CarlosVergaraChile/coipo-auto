@@ -1,0 +1,22 @@
+name: PMOA routing v1.2 tests
+on:
+  push:
+    branches: [fix/pmoa-v1.2-routing]
+  pull_request:
+    paths:
+      - 'pmoa/**'
+      - 'jarvis/**'
+      - '.github/workflows/pmoa-*.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s pmoa/tests -v
+      - run: node --check jarvis/app.js
+      - run: bash -n pmoa/scripts/hostinger_transaction.sh

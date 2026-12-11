@@ -1,0 +1,108 @@
+name: JARVIS self-improve (Gemini)
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Número de issue con etiqueta jarvis:improve
+        required: false
+        type: string
+      improvement_request:
+        description: Solicitud directa de mejora (si no hay issue)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  self-improve:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == 'CarlosVergaraChile') ||
+      (github.event_name == 'issues' && github.event.label.name == 'jarvis:improve' &&
+       github.event.issue.user.login == 'CarlosVergaraChile')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Resolver solicitud de mejora
+        id: spec
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUM: ${{ github.event.issue.number || inputs.issue_number }}
+          DIRECT_REQ: ${{ inputs.improvement_request }}
+        run: |
+          if [ -n "$ISSUE_NUM" ]; then
+            TITLE=$(gh issue view "$ISSUE_NUM" --repo "${{ github.repository }}" --json title --jq '.title')
+            BODY=$(gh issue view "$ISSUE_NUM" --repo "${{ github.repository }}" --json body --jq '.body')
+            REQ="${TITLE}\n\n${BODY}"
+            BRANCH="jarvis/improve-issue-${ISSUE_NUM}-${{ github.run_number }}"
+          elif [ -n "$DIRECT_REQ" ]; then
+            REQ="$DIRECT_REQ"
+            BRANCH="jarvis/improve-manual-${{ github.run_number }}"
+          else
+            echo "Falta issue_number o improvement_request"
+            exit 1
+          fi
+          python3 - <<'PY' "$REQ" "$BRANCH" >> "$GITHUB_OUTPUT"
+          import os, sys
+          req, branch = sys.argv[1], sys.argv[2]
+          print(f"branch={branch}")
+          print("request<<EOF_REQ")
+          print(req)
+          print("EOF_REQ")
+          PY
+
+      - name: Ejecutar mejora autónoma con Gemini y verificar pruebas
+        id: apply
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_JEY }}
+          ISSUE_NUM: ${{ github.event.issue.number || inputs.issue_number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "Falta GEMINI_API_KEY"; exit 1; }
+          git config user.name "jarvis-gemini[bot]"
+          git config user.email "jarvis-gemini@users.noreply.github.com"
+          git checkout -b "${{ steps.spec.outputs.branch }}"
+          OUTCOME=$(python3 -m pmoa.scripts.jarvis_self_improve --request "${{ steps.spec.outputs.request }}")
+          echo "outcome=$OUTCOME" >> "$GITHUB_OUTPUT"
+          SUMMARY=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["summary"])' "$OUTCOME")
+          echo "summary=$SUMMARY" >> "$GITHUB_OUTPUT"
+
+      - name: Crear Pull Request para aprobación
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUM: ${{ github.event.issue.number || inputs.issue_number }}
+        run: |
+          git add jarvis pmoa
+          if git diff --cached --quiet; then
+            echo "No hubo cambios que commitear."
+            exit 0
+          fi
+          git commit -m "feat(jarvis): ${{ steps.apply.outputs.summary }}"
+          git push -u origin "${{ steps.spec.outputs.branch }}"
+          BODY="Automejora generada por **Gemini** (sin Codex) y verificada con \`node --check\` + \`unittest\`.\n\nResumen: ${{ steps.apply.outputs.summary }}"
+          if [ -n "$ISSUE_NUM" ]; then
+            BODY="${BODY}\n\nCloses #${ISSUE_NUM}"
+          fi
+          PR_URL=$(gh pr create --repo "${{ github.repository }}" --base main --head "${{ steps.spec.outputs.branch }}" --title "JARVIS automejora: ${{ steps.apply.outputs.summary }}" --body "$(printf '%b' "$BODY")")
+          echo "PR creada: $PR_URL"
+          if [ -n "$ISSUE_NUM" ]; then
+            gh issue comment "$ISSUE_NUM" --repo "${{ github.repository }}" --body "Propuesta lista y verificada con pruebas en verde: $PR_URL"
+          fi

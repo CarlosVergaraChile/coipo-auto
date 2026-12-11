@@ -20,7 +20,9 @@ ROUTES = {
     "salmon": ("salmon", ("index.html",)),
     "finanzas": ("finanzas", ("novis/novis_v16.html", "equifax/index.html")),
     "cartera": ("index.html", ("index.html",)),
+    "jarvis": ("jarvis", ("index.html", "styles.css", "app.js")),
 }
+JARVIS_ORIGIN = "https://carlosvergaradelrio.online"
 EVIDENCE = Path("pmoa/state/hostinger_deploy_evidence.json")
 
 
@@ -45,6 +47,8 @@ def package(source, route, target):
     entries = [(content, "index.html")] if content.is_file() else [
         (entry, entry.relative_to(content).as_posix()) for entry in sorted(content.rglob("*"))
     ]
+    if route == "jarvis" and {name for _, name in entries} != set(probes):
+        raise Blocked("unexpected_jarvis_payload")
     files = set()
     with tarfile.open(target, "w", dereference=True) as archive:
         for path, name in entries:
@@ -107,6 +111,12 @@ def deploy(source, route, env, evidence):
     run = f"{env.get('GITHUB_RUN_ID', '')}-{env.get('GITHUB_RUN_ATTEMPT', '')}"
     sha = env.get("HOSTINGER_SOURCE_SHA", "")
     web, backups, origin = (env.get(f"HOSTINGER_{name}", "") for name in ("WEBROOT", "BACKUP_ROOT", "ORIGIN"))
+    if route == "jarvis" and (
+        origin != JARVIS_ORIGIN or not web.endswith("/domains/carlosvergaradelrio.online/public_html")
+        or env.get("GITHUB_REPOSITORY") != "CarlosVergaraChile/coipo-auto"
+        or env.get("GITHUB_REF") != "refs/heads/main" or sha != env.get("GITHUB_SHA")
+    ):
+        raise Blocked("jarvis_target_or_revision_not_verified")
     if (not re.fullmatch(r"[0-9]+-[0-9]+", run)
             or not re.fullmatch(r"[a-f0-9]{40}", sha)
             or not web.startswith("/") or not backups.startswith("/")
@@ -154,6 +164,8 @@ def deploy(source, route, env, evidence):
                     http_status=status, http_probe=probe or None, failure_phase=failure_phase or None)
     if outcome == "success":
         evidence["verified_probes"] = ROUTES[route][1]
+        if route == "jarvis":
+            evidence["verified_urls"] = [f"{origin}/jarvis/{path}" for path in ("", "styles.css", "app.js")]
 
 
 def main():
