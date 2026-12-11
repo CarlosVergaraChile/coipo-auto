@@ -18,6 +18,7 @@ class JarvisServerTest(unittest.TestCase):
         self.prompts = []
         self.created_issues = []
         self.dispatched = []
+        self.gist_memory_store = {}
 
         def fake_ask(prompt, env=None, system_instruction=None):
             self.prompts.append((prompt, system_instruction))
@@ -69,6 +70,13 @@ class JarvisServerTest(unittest.TestCase):
             self.dispatched.append((workflow_file, inputs, ref))
             return True
 
+        def fake_load_gist(env=None):
+            return self.gist_memory_store.get("data")
+
+        def fake_save_gist(memory_data, env=None):
+            self.gist_memory_store["data"] = memory_data
+            return True
+
         self.app = jarvis_server.JarvisApp(
             env={
                 "JARVIS_ACCESS_TOKEN": "clave-prueba-segura",
@@ -82,6 +90,8 @@ class JarvisServerTest(unittest.TestCase):
             github_overview_fn=fake_overview,
             github_create_issue_fn=fake_create_issue,
             github_dispatch_fn=fake_dispatch,
+            load_gist_fn=fake_load_gist,
+            save_gist_fn=fake_save_gist,
         )
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), jarvis_server.make_handler(self.app))
         self.addCleanup(self.server.shutdown)
@@ -138,6 +148,7 @@ class JarvisServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         fact_id = mem["entry"]["id"]
+        self.assertIn("data", self.gist_memory_store)
 
         status, _, res = self.request_json(
             "POST",
@@ -161,7 +172,11 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(len(deleted["facts"]), 1)
 
-        status, _, state = self.request_json("GET", "/api/state", token=token)
+        status, _, state = self.request_json(
+            "GET",
+            "/api/state",
+            token=token,
+        )
         self.assertEqual(status, 200)
         self.assertEqual(state["decisions"][0]["id"], "PR-56")
         self.assertEqual(state["work_items"][0]["id"], "ISSUE-53")

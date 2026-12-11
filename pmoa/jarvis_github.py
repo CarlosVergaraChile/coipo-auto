@@ -7,6 +7,8 @@ from urllib.request import Request, urlopen
 
 DEFAULT_REPO = "CarlosVergaraChile/coipo-auto"
 API_BASE = "https://api.github.com"
+DEFAULT_GIST_DESCRIPTION = "JARVIS v0.2 Private Memory Backup"
+DEFAULT_GIST_FILENAME = "jarvis_memory.json"
 
 
 def github_token(env=None):
@@ -17,6 +19,11 @@ def github_token(env=None):
 def github_repo(env=None):
     env = os.environ if env is None else env
     return (env.get("JARVIS_GITHUB_REPO") or DEFAULT_REPO).strip()
+
+
+def gist_id(env=None):
+    env = os.environ if env is None else env
+    return (env.get("JARVIS_GIST_ID") or "").strip()
 
 
 def _request(method, path, token, body=None, transport=urlopen):
@@ -112,3 +119,49 @@ def dispatch_workflow(workflow_file, inputs=None, ref="main", env=None, transpor
         transport=transport,
     )
     return status in (200, 201, 204)
+
+
+def load_memory_from_gist(env=None, transport=urlopen):
+    token = github_token(env)
+    g_id = gist_id(env)
+    if not token or not g_id:
+        return None
+    try:
+        _, data = _request("GET", f"/gists/{g_id}", token, transport=transport)
+        files = data.get("files", {})
+        if DEFAULT_GIST_FILENAME in files:
+            content = files[DEFAULT_GIST_FILENAME].get("content")
+            if content:
+                return json.loads(content)
+    except Exception:
+        pass
+    return None
+
+
+def save_memory_to_gist(memory_data, env=None, transport=urlopen):
+    token = github_token(env)
+    g_id = gist_id(env)
+    if not token:
+        return False
+    content = json.dumps(memory_data, indent=2, ensure_ascii=False)
+    payload = {
+        "description": DEFAULT_GIST_DESCRIPTION,
+        "files": {
+            DEFAULT_GIST_FILENAME: {
+                "content": content
+            }
+        }
+    }
+    try:
+        if g_id:
+            status, _ = _request("PATCH", f"/gists/{g_id}", token, body=payload, transport=transport)
+            return status in (200, 201)
+        else:
+            payload["public"] = False
+            status, data = _request("POST", "/gists", token, body=payload, transport=transport)
+            new_id = data.get("id")
+            if new_id and isinstance(env, dict):
+                env["JARVIS_GIST_ID"] = new_id
+            return status in (200, 201)
+    except Exception:
+        return False
