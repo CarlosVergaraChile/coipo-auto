@@ -88,8 +88,42 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
     container.appendChild(p);
     return;
   }
+  if (container !== decisionsList && container !== workList) {
+    for (const item of items) container.appendChild(renderItem(item));
+    return;
+  }
+  const themes = [
+    ["Salud y HealthEye", /healtheye|health.?ai|hospital|quirúrg|pabellón|clínic|imagenolog/i],
+    ["Consultoría y clientes", /estadio|dominga|higuera|ruta de la fruta|avo.?1|ciee|nuvian|kdm|consultor/i],
+    ["Carrera y actividad académica", /curr[ií]cul|\bcv\b|postulaci|acad[eé]mic|docencia/i],
+    ["Asistente personal JARVIS", /jarvis|pmoa|coipo|orquest|agente|automejor/i],
+    ["Herramientas e infraestructura", /cloud|deploy|github|api|token|hostinger|workflow|seguridad|infraestructura/i]
+  ];
+  const groups = new Map();
   for (const item of items) {
-    container.appendChild(renderItem(item));
+    const label = themes.find(([name,pattern]) => pattern.test(item.title || ""))?.[0] || "Otros asuntos por clasificar";
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(item);
+  }
+  const overview = document.createElement("p");
+  overview.textContent = groups.size + " áreas · " + items.length + " asuntos registrados. Abre solo el área que te interesa.";
+  container.appendChild(overview);
+  for (const [name, entries] of groups) {
+    const group = document.createElement("details"); group.className = "project-group";
+    const heading = document.createElement("summary"); heading.textContent = name + " (" + entries.length + ")";
+    group.appendChild(heading);
+    const content = document.createElement("div"); group.appendChild(content);
+    let shown = 0;
+    const more = document.createElement("button"); more.type="button"; more.className="secondary";
+    const next = () => {
+      for (const item of entries.slice(shown, shown+5)) content.appendChild(renderItem(item));
+      shown = Math.min(shown+5,entries.length);
+      more.hidden = shown >= entries.length;
+      more.textContent = "Ver más (" + (entries.length-shown) + ")";
+    };
+    more.addEventListener("click",next); group.appendChild(more);
+    group.addEventListener("toggle",()=>{if(group.open && !shown) next();});
+    container.appendChild(group);
   }
 }
 
