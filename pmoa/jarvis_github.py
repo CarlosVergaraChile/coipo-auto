@@ -103,6 +103,50 @@ def create_issue(title, body, labels=None, env=None, transport=urlopen):
     }
 
 
+def perform_github_action(action, item_id, comment="", env=None, transport=urlopen):
+    token = github_token(env)
+    if not token:
+        raise RuntimeError("github_token_not_configured")
+    repo = github_repo(env)
+    action = action.lower().strip()
+
+    if item_id.startswith("PR-"):
+        pr_number = item_id.removeprefix("PR-")
+        if action == "approve":
+            status, _ = _request("POST", f"/repos/{repo}/pulls/{pr_number}/reviews", token, body={"event": "APPROVE"}, transport=transport)
+            return {"ok": status in (200, 201), "action": action, "item_id": item_id}
+        if action == "merge":
+            status, _ = _request("PUT", f"/repos/{repo}/pulls/{pr_number}/merge", token, body={"commit_title": f"Merged PR #{pr_number} via JARVIS"}, transport=transport)
+            return {"ok": status in (200, 204), "action": action, "item_id": item_id}
+
+    if item_id.startswith("ISSUE-"):
+        issue_number = item_id.removeprefix("ISSUE-")
+        if action == "comment" and comment:
+            status, _ = _request("POST", f"/repos/{repo}/issues/{issue_number}/comments", token, body={"body": comment}, transport=transport)
+            return {"ok": status in (200, 201), "action": action, "item_id": item_id}
+        if action == "close_issue":
+            status, _ = _request("PATCH", f"/repos/{repo}/issues/{issue_number}", token, body={"state": "closed"}, transport=transport)
+            return {"ok": status in (200, 204), "action": action, "item_id": item_id}
+
+    if action == "reject":
+        # Close PR or Issue depending on prefix
+        if item_id.startswith("PR-"):
+            pr_number = item_id.removeprefix("PR-")
+            status, _ = _request("PATCH", f"/repos/{repo}/pulls/{pr_number}", token, body={"state": "closed"}, transport=transport)
+            return {"ok": status in (200, 204), "action": action, "item_id": item_id}
+        elif item_id.startswith("ISSUE-"):
+            iss_num = item_id.removeprefix("ISSUE-")
+            status, _ = _request("PATCH", f"/repos/{repo}/issues/{iss_num}", token, body={"state": "closed"}, transport=transport)
+            return {"ok": status in (200, 204), "action": action, "item_id": item_id}
+
+    if action == "cancel_run" and item_id.startswith("RUN-"):
+        run_id = item_id.removeprefix("RUN-")
+        status, _ = _request("POST", f"/repos/{repo}/actions/runs/{run_id}/cancel", token, transport=transport)
+        return {"ok": status in (200, 202), "action": action, "item_id": item_id}
+
+    raise RuntimeError(f"Acción {action} no soportada para {item_id}")
+
+
 def dispatch_workflow(workflow_file, inputs=None, ref="main", env=None, transport=urlopen):
     token = github_token(env)
     if not token:
@@ -159,7 +203,9 @@ def save_memory_to_gist(memory_data, env=None, transport=urlopen):
         else:
             payload["public"] = False
             status, data = _request("POST", "/gists", token, body=payload, transport=transport)
-            new_id = data.get("id")
+            new_id = data.get(
+                "id"
+            )
             if new_id and isinstance(env, dict):
                 env["JARVIS_GIST_ID"] = new_id
             return status in (200, 201)

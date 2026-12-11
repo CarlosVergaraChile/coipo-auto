@@ -121,37 +121,105 @@ async function triggerGithubAction(action, itemId, comment = "") {
 function renderDecision(item) {
   const card = document.createElement("article");
   card.className = "item-card";
-  const meta = document.createElement("div");
+  const meta = document.createElement(
+    "div"
+  );
   meta.className = "item-meta";
   meta.textContent = `${item.id || "DEC"} · ${item.status || "pending"}`;
+
   const title = document.createElement("p");
   title.textContent = item.title || "";
+
   card.append(meta, title);
+
+  // Explicación sencilla en español
+  const explanation = document.createElement("p");
+  explanation.className = "item-explanation";
+  const itemType = (item.id || "").toUpperCase();
+  if (itemType.startsWith("PR-")) {
+    explanation.textContent = "Qué se pide: Revisar y fusionar cambios de código propuestos. Pendiente: Aprobación de revisión o validación de pruebas. Siguiente paso: Aprobar cambios o fusionar la propuesta.";
+  } else if (itemType.startsWith("RUN-")) {
+    explanation.textContent = "Qué se pide: Ejecución de flujo automatizado. Pendiente: Proceso en curso o esperando revisión. Siguiente paso: Monitorear o cancelar la ejecución si procede.";
+  } else {
+    explanation.textContent = "Qué se pide: Propuesta PMOA para evaluar y decidir. Pendiente: Decisión del revisor. Siguiente paso: Aprobar o rechazar la propuesta formalmente.";
+  }
+  card.appendChild(explanation);
+
   if (item.url && item.url.startsWith("https://")) {
     const link = document.createElement("a");
     link.href = item.url;
     link.textContent = "Revisar en GitHub";
     card.appendChild(link);
   }
+
   if (session.token && session.githubConnected && item.id) {
     const actions = document.createElement("div");
     actions.className = "card-actions";
 
-    const approveBtn = document.createElement("button");
-    approveBtn.type = "button";
-    approveBtn.className = "secondary compact";
-    approveBtn.textContent = "Aprobar";
-    approveBtn.addEventListener("click", () => triggerGithubAction("approve", item.id));
+    if (itemType.startsWith("PR-")) {
+      const approveBtn = document.createElement("button");
+      approveBtn.type = "button";
+      approveBtn.className = "secondary compact";
+      approveBtn.textContent = "Aprobar propuesta";
+      approveBtn.addEventListener("click", () => {
+        if (confirm("¿Estás seguro de aprobar esta propuesta PMOA / revisión de PR?")) {
+          triggerGithubAction("approve", item.id);
+        }
+      });
 
-    const mergeBtn = document.createElement("button");
-    mergeBtn.type = "button";
-    mergeBtn.className = "secondary compact";
-    mergeBtn.textContent = "Fusionar";
-    mergeBtn.addEventListener("click", () => triggerGithubAction("merge", item.id));
+      const mergeBtn = document.createElement(
+        "button"
+      );
+      mergeBtn.type = "button";
+      mergeBtn.className = "secondary compact";
+      mergeBtn.textContent = "Fusionar PR";
+      mergeBtn.addEventListener("click", () => {
+        if (confirm("¿Estás seguro de fusionar este Pull Request en el repositorio?")) {
+          triggerGithubAction("merge", item.id);
+        }
+      });
+      actions.append(approveBtn, mergeBtn);
+    } else if (itemType.startsWith("RUN-")) {
+      const cancelRunBtn = document.createElement("button");
+      cancelRunBtn.type = "button";
+      cancelRunBtn.className = "secondary compact";
+      cancelRunBtn.textContent = "Cancelar ejecución";
+      cancelRunBtn.addEventListener("click", () => {
+        if (confirm("¿Estás seguro de cancelar esta ejecución?")) {
+          triggerGithubAction("cancel_run", item.id);
+        }
+      });
+      actions.appendChild(cancelRunBtn);
+    } else {
+      const approveBtn = document.createElement("button");
+      approveBtn.type = "button";
+      approveBtn.className = "secondary compact";
+      approveBtn.textContent = "Aprobar propuesta";
+      approveBtn.addEventListener("click", () => {
+        if (confirm("¿Estás seguro de aprobar esta propuesta?")) {
+          triggerGithubAction("approve", item.id);
+        }
+      });
+      const rejectBtn = document.createElement("button");
+      rejectBtn.type = "button";
+      rejectBtn.className = "secondary compact";
+      rejectBtn.textContent = "Rechazar propuesta";
+      rejectBtn.addEventListener("click", () => {
+        if (confirm("¿Estás seguro de rechazar esta propuesta?")) {
+          triggerGithubAction("reject", item.id);
+        }
+      });
+      actions.append(approveBtn, rejectBtn);
+    }
 
-    actions.append(approveBtn, mergeBtn);
     card.appendChild(actions);
+  } else if (item.id) {
+    const note = document.createElement("p");
+    note.className = "item-meta";
+    note.textContent = "Acción no disponible: Conecta GitHub y autentícate para operar.";
+    card.appendChild(note);
   }
+
   return card;
 }
 
@@ -214,15 +282,30 @@ function renderWork(item) {
   const meta = document.createElement("div");
   meta.className = "item-meta";
   meta.textContent = `${item.id || "PMOA"} · ${item.status || ""}`;
+
   const title = document.createElement("p");
   title.textContent = item.title || "";
+
   card.append(meta, title);
+
+  // Explicación sencilla en español
+  const explanation = document.createElement("p");
+  explanation.className = "item-explanation";
+  const issueId = (item.id || "").toUpperCase();
+  if (issueId.startsWith("ISSUE-")) {
+    explanation.textContent = "Qué se pide: Resolver tarea o incidencia reportada en el repositorio. Pendiente: Análisis o desarrollo en curso. Siguiente paso: Comentar avances o cerrar el Issue si ya se completó.";
+  } else {
+    explanation.textContent = "Qué se pide: Trabajo activo de PMOA en desarrollo. Pendiente: Ejecución de tareas técnicas. Siguiente paso: Revisar detalles o aportar comentarios.";
+  }
+  card.appendChild(explanation);
+
   if (item.url && item.url.startsWith("https://")) {
     const link = document.createElement("a");
     link.href = item.url;
     link.textContent = "Ver en GitHub";
     card.appendChild(link);
   }
+
   if (session.token && session.githubConnected && item.id) {
     const actions = document.createElement("div");
     actions.className = "card-actions";
@@ -238,9 +321,25 @@ function renderWork(item) {
       }
     });
 
-    actions.appendChild(commentBtn);
+    const closeIssueBtn = document.createElement("button");
+    closeIssueBtn.type = "button";
+    closeIssueBtn.className = "secondary compact";
+    closeIssueBtn.textContent = "Cerrar Issue";
+    closeIssueBtn.addEventListener("click", () => {
+      if (confirm("¿Estás seguro de cerrar este Issue permanentemente?")) {
+        triggerGithubAction("close_issue", item.id);
+      }
+    });
+
+    actions.append(commentBtn, closeIssueBtn);
     card.appendChild(actions);
+  } else if (item.id) {
+    const note = document.createElement("p");
+    note.className = "item-meta";
+    note.textContent = "Acción no disponible: Conecta GitHub y autentícate para comentar o cerrar.";
+    card.appendChild(note);
   }
+
   return card;
 }
 
