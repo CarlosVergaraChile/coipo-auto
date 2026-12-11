@@ -163,11 +163,13 @@ def apply_improvement(
 
 
 def run_verification(workspace: Path) -> None:
-    subprocess.run(["node", "--check", "jarvis/app.js"], cwd=workspace, check=True)
+    subprocess.run(["node", "--check", "jarvis/app.js"], cwd=workspace, check=True, capture_output=True, text=True)
     subprocess.run(
         [sys.executable, "-m", "unittest", "discover", "-s", "pmoa/tests", "-v"],
         cwd=workspace,
         check=True,
+        capture_output=True,
+        text=True,
     )
 
 
@@ -184,7 +186,21 @@ def main(argv=None):
     workspace = Path(args.workspace).resolve()
     outcome = apply_improvement(workspace, request_text)
     if not args.skip_verify:
-        run_verification(workspace)
+        try:
+            run_verification(workspace)
+        except subprocess.CalledProcessError as exc:
+            err_tail = ((exc.stdout or "") + "\n" + (exc.stderr or ""))[-3000:]
+            retry_req = (
+                request_text
+                + "\n\nLa verificación anterior falló con este error; corrige los archivos modificados:\n"
+                + err_tail
+            )
+            outcome = apply_improvement(
+                workspace,
+                retry_req,
+                target_files=outcome["changed_files"] or None,
+            )
+            run_verification(workspace)
     payload = json.dumps(outcome, ensure_ascii=False)
     if args.output_file:
         Path(args.output_file).write_text(payload, encoding="utf-8")
