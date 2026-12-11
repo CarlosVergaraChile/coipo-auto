@@ -149,6 +149,9 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(res["result"]["answer"], "Entendido, lo tendré presente.")
         self.assertEqual(len(res["learned_memory"]), 1)
         self.assertIn("Priorizar JARVIS v0.2 en Hostinger", self.prompts[0][1])
+        self.assertIn("America/Santiago", self.prompts[0][1])
+        self.assertIn("ISSUE-53", self.prompts[0][1])
+        self.assertIn("PR-56", self.prompts[0][1])
 
         status, _, mem_list = self.request_json("GET", "/api/memory", token=token)
         self.assertEqual(status, 200)
