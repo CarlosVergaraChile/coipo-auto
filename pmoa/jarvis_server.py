@@ -1,6 +1,6 @@
 """Private HTTP backend for JARVIS v0.2 with token auth, active memory, GitHub sync, and Gemini integration."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +38,11 @@ MEMORY_TAG_RE = re.compile(r"^\[\[MEMORIA:\s*([^|\]]+?)\s*\|\s*(.+?)\s*\]\]$", r
 
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def santiago_now():
+    santiago_tz = timezone(timedelta(hours=-3))
+    return datetime.now(santiago_tz).strftime("%Y-%m-%d %H:%M:%S (America/Santiago, UTC-3)")
 
 
 def default_memory():
@@ -119,17 +124,33 @@ def extract_memory_tags(answer):
     return clean_answer, learned
 
 
-def build_system_instruction(memory):
+def build_system_instruction(memory, state=None):
     rules = "\n".join(f"- {r}" for r in memory.get("permanent_rules", []))
     facts = "\n".join(
         f"- [{f.get('category', 'hecho')}] {f.get('text', '')}"
         for f in memory.get("facts", [])[-15:]
     )
-    now_utc = utc_now()
+    now_santiago = santiago_now()
+    
+    github_summary_lines = []
+    if state:
+        decisions = state.get("decisions", [])
+        work_items = state.get("work_items", [])
+        if decisions:
+            github_summary_lines.append("Pull Requests / Decisiones pendientes o abiertas:")
+            for d in decisions:
+                github_summary_lines.append(f"- [{d.get('id', 'DEC')}] {d.get('title', '')} ({d.get('status', 'open')}) - {d.get('url', '')}")
+        if work_items:
+            github_summary_lines.append("Issues / Trabajos abiertos:")
+            for w in work_items:
+                github_summary_lines.append(f"- [{w.get('id', 'ISSUE')}] {w.get('title', '')} ({w.get('status', 'open')}) - {w.get('url', '')}")
+    github_summary = "\n".join(github_summary_lines)
+
     return (
         "Eres JARVIS, asistente personal estratégico de Carlos Vergara del Río.\n"
-        f"Fecha y hora actual verificada (UTC): {now_utc}.\n"
-        "Reglas permanentes:\n"
+        f"Hora local actual: {now_santiago}.\n"
+        + (f"Estado actual de GitHub (Issues y Pull Requests abiertos):\n{github_summary}\n\n" if github_summary else "")
+        +"Reglas permanentes:\n"
         f"{rules}\n"
         + (f"Hechos verificados recientes:\n{facts}\n" if facts else "")
         + "Responde en español, de forma directa y concreta. "
@@ -336,7 +357,9 @@ class JarvisApp:
             return 400, {"ok": False, "error": "empty_prompt"}
         memory = load_json(self.memory_file, default_memory)
         state = load_json(self.state_file, default_state)
-        system_instruction = build_system_instruction(memory)
+        decisions, work_items, _ = self._live_github_state(state)
+        live_state = {"decisions": decisions, "work_items": work_items}
+        system_instruction = build_system_instruction(memory, state=live_state)
         try:
             raw_answer = self.ask_fn(prompt, env=self.env, system_instruction=system_instruction)
         except Exception as exc:
@@ -369,7 +392,6 @@ class JarvisApp:
         state.setdefault("results", []).append(record)
         state["results"] = state["results"][-50:]
         save_json(self.state_file, state)
-        decisions, work_items, _ = self._live_github_state(state)
         return 200, {
             "ok": True,
             "result": record,
