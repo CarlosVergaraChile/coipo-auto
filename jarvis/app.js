@@ -230,7 +230,8 @@ function renderResult(item) {
   meta.className = "item-meta";
   meta.textContent = item.created_at || "Ahora";
   const promptEl = document.createElement("strong");
-  promptEl.textContent = item.prompt || "";
+  promptEl.textContent = "Respuesta de JARVIS";
+  promptEl.title = item.prompt || "";
   const answerEl = document.createElement("p");
   answerEl.className = "item-answer";
   answerEl.textContent = item.answer || "";
@@ -271,8 +272,37 @@ function renderResult(item) {
     }
   });
 
+  const reply = document.createElement("textarea");
+  reply.rows = 3;
+  reply.placeholder = "Responde a JARVIS o pide un cambio…";
+  reply.setAttribute("aria-label", "Tu respuesta a JARVIS");
+  const respond = (value) => {
+    if (!value.trim() || session.busy || !session.token) {
+      setInstructionMessage("Conecta JARVIS o espera la respuesta anterior.", true);
+      return;
+    }
+    instruction.value = "Contexto de la conversación: " + (item.prompt || "") + "\nRespuesta anterior: " + (item.answer || "") + "\nMi respuesta: " + value;
+    updateButtons();
+    sendBtn.click();
+  };
+  const choices = document.createElement("div");
+  choices.className = "card-actions";
+  for (const value of ["Sí", "No", "Modificar"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = value;
+    button.className = "secondary";
+    button.addEventListener("click", () => value === "Modificar" ? reply.focus() : respond(value));
+    choices.append(button);
+  }
+  const replyBtn = document.createElement("button");
+  replyBtn.type = "button";
+  replyBtn.textContent = "Enviar respuesta";
+  replyBtn.addEventListener("click", () => respond(reply.value));
+  if ((item.answer || "").includes("?")) card.append(meta, promptEl, answerEl, choices, reply, replyBtn);
+  else card.append(meta, promptEl, answerEl, reply, replyBtn);
   actions.append(copyAnsBtn, rememberBtn);
-  card.append(meta, promptEl, answerEl, actions);
+  card.append(actions);
   return card;
 }
 
@@ -529,12 +559,12 @@ sendBtn.addEventListener("click", async () => {
 
   session.busy = true;
   updateButtons();
-  setInstructionMessage("Enviando instrucción a Gemini...", false);
+  setInstructionMessage("JARVIS está trabajando…", false);
 
   try {
     const data = await apiRequest("/api/ask", {
       method: "POST",
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt: "Responde en español claro, sin repetir mi pregunta ni mostrar jerga técnica innecesaria. Si necesitas una decisión, formula una pregunta concreta. Entrega resultados verificables.\n\n" + prompt }),
     });
     const current = Array.from(resultsList.querySelectorAll("article"));
     if (current.length === 0) resultsList.replaceChildren();
@@ -553,7 +583,7 @@ sendBtn.addEventListener("click", async () => {
     const learnedMsg = Array.isArray(data.learned_memory) && data.learned_memory.length > 0
       ? ` · Aprendido en memoria (${data.learned_memory.length}).`
       : "";
-    setInstructionMessage(`Respuesta recibida de Gemini.${learnedMsg}`, false);
+    setInstructionMessage(`Respuesta lista.${learnedMsg}`, false);
   } catch (err) {
     if (err.status === 401) {
       session.token = "";
