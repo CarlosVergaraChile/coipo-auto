@@ -263,3 +263,9 @@ a {
 a:hover {
   text-decoration: underline;
 }
+
+/* Android conversation controls */
+.item-answer { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.item-card textarea { width: 100%; box-sizing: border-box; font-size: 16px; margin: 12px 0; }
+.item-card button { min-height: 44px; }
+@media(max-width:600px){ .card-actions { flex-wrap: wrap; } textarea,input { font-size:16px; } }
