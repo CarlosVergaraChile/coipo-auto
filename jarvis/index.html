@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#f4f2e9">
-  <title>JARVIS v0.3</title>
+  <meta name="theme-color" content="#f5f6f8">
+  <title>JARVIS v0.4</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <div class="identity"><h1>JARVIS</h1><span>v0.3</span></div>
+      <div class="identity"><h1>JARVIS</h1><span>v0.4</span></div>
       <p>Asistente personal estratégico</p>
       <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
     </header>
@@ -71,10 +71,10 @@
 
     <div class="overview">
       <section aria-labelledby="decisions-title">
-        <h2 id="decisions-title">Decisiones</h2>
-        <div id="decisions-list">
+        <h2 id="decisions-title">Decisiones que requieren tu atención</h2>
+        <details><summary>Ver propuestas internas (opcional)</summary><div id="decisions-list">
           <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
-        </div>
+        </div></details>
       </section>
 
       <section aria-labelledby="results-title">
@@ -86,11 +86,11 @@
       </section>
 
       <section aria-labelledby="work-title">
-        <h2 id="work-title">Trabajos y bloqueos</h2>
-        <div id="work-list">
+        <h2 id="work-title">Seguimiento técnico</h2>
+        <details><summary>Ver trabajos internos (opcional)</summary><div id="work-list">
           <p>Sin conexión activa con PMOA. Puedes revisar el estado de los encargos en GitHub.</p>
         </div>
-        <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar PMOA en GitHub</a>
+        <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar registro técnico</a></details>
       </section>
     </div>
   </main>
