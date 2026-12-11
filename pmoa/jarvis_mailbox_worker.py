@@ -41,8 +41,14 @@ class Worker:
                 return False
             if state["modes"].get("jarvis") == "OFF":
                 return False
-            active = state.get("mailbox_reservation")
+            legacy = state.get("mailbox_reservation")
+            if legacy and legacy["until"] > now:
+                return False
+            reservations = state.setdefault("mailbox_reservations", {})
+            active = reservations.get(key)
             if active and active["until"] > now:
+                return False
+            if sum(v["until"] > now for v in reservations.values()) >= 4:
                 return False
             if len(records) >= MAX_RECORDS and not record:
                 return False
@@ -61,9 +67,9 @@ class Worker:
                     records[key]["agent"] = route.agent
             if attempt > MAX_ATTEMPTS:
                 records[key]["result"] = {"status": "blocked", "evidence": {"reason": "reservation_expired"}}
-                state.pop("mailbox_reservation", None)
+                reservations.pop(key, None)
             else:
-                state["mailbox_reservation"] = {"fence": fence, "until": now + LEASE_SECONDS}
+                reservations[key] = {"fence": fence, "until": now + LEASE_SECONDS}
             return True
 
         state, _ = self.store.mutate(reserve)
@@ -71,11 +77,12 @@ class Worker:
 
     def _complete(self, key, fence, result):
         def finish(state):
-            active = state.get("mailbox_reservation")
+            reservations = state.setdefault("mailbox_reservations", {})
+            active = reservations.get(key)
             if not active or active["fence"] != fence or active["until"] <= self.clock():
                 return False
             state["mailbox"][key]["result"] = result
-            del state["mailbox_reservation"]
+            del reservations[key]
             return True
 
         _, changed = self.store.mutate(finish)
