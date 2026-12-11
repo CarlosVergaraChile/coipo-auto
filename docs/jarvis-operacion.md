@@ -9,11 +9,41 @@
 - `JARVIS_ACCESS_TOKEN`: Clave privada del titular para iniciar sesión desde `/jarvis/`.
 - `JARVIS_SIGNING_SECRET` (opcional): Secreto HMAC para firmar tokens de sesión de 12 h.
 
+## Coordinación y control económico
+
+La orquesta usa una rama de datos del repositorio privado de JARVIS. Para
+habilitarla, inicializa `orchestra.json` en una rama dedicada
+`jarvis-coordination` con `{"modes":{},"queue":[]}`. Configura
+`JARVIS_COORDINATION_BRANCH` con el nombre de esa rama y reutiliza el token
+existente solo si ya permite leer asuntos y escribir en esa rama. Conserva el
+historial de la rama de datos al desplegar o revertir el contenedor.
+
+La API autenticada `GET /api/orchestra` muestra modos y encargos en cola.
+`POST /api/orchestra` acepta `update_agent` con `agent_id` y `mode`, o
+`enqueue` con el `issue_number` de un asunto abierto. La cola conserva solo
+el número del asunto. Los conflictos de escritura se vuelven a intentar hasta
+tres veces. Un almacén inaccesible devuelve HTTP 503.
+
+La cuota y el costo de cada agente aparecen como desconocidos hasta contar
+con evidencia verificable. Esta versión permite registrar modos y asuntos.
+El despacho, la reserva de recursos y la verificación de entregas siguen
+pendientes de un canal de ejecución con cuota y costo comprobados.
+
+Las consultas privadas a Gemini respetan la lista explícita existente
+`JARVIS_RESEARCH_VERIFIED_NO_COST`. Para habilitar el chat, confirma que el
+proyecto y modelo permiten consumo sin cargos y agrega `gemini` a la lista.
+Retira la habilitación si cambia la condición comprobada. La lista funciona
+como autorización operativa y no consulta ni reserva cuota del proveedor.
+
 ## Pruebas locales
 ```bash
 node --check jarvis/app.js
 python3 -m unittest discover -s pmoa/tests -v
 ```
+
+Con Playwright y Chromium ya disponibles, el flujo local de navegador se
+comprueba con `python3 -m pmoa.tests.browser.jarvis_smoke --chromium-path /usr/bin/chromium`.
+Usa un servidor local, un proveedor simulado y vistas de escritorio y Android.
 
 ## Costos efectivos y potenciales
 - **Hostinger:** Ya contratado (\$0 adicional).

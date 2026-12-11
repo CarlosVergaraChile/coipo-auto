@@ -124,6 +124,15 @@ def _call_perplexity(prompt, system_instruction, env, transport=urlopen):
     return {"provider": f"Perplexity ({model})", "text": text.strip(), "sources": citations}
 
 
+def verified_no_cost_providers(env):
+    # An API key is not evidence of a verified, zero-additional-cost quota.
+    return {
+        item.strip().lower()
+        for item in env.get("JARVIS_RESEARCH_VERIFIED_NO_COST", "").split(",")
+        if item.strip()
+    }
+
+
 def run_research(
     prompt,
     system_instruction,
@@ -172,12 +181,7 @@ def run_research(
             ),
         }
 
-    # An API key is not evidence of a verified, zero-additional-cost quota.
-    enabled = {
-        item.strip().lower()
-        for item in env.get("JARVIS_RESEARCH_VERIFIED_NO_COST", "").split(",")
-        if item.strip()
-    }
+    enabled = verified_no_cost_providers(env)
     if not enabled.intersection({"gemini", "gemini-search", "claude", "openai", "deepseek", "perplexity", "cloud-sources"}):
         raise RuntimeError("research_no_verified_no_cost_provider")
 

@@ -12,6 +12,7 @@ import re
 import secrets
 from urllib.parse import urlparse
 
+from pmoa import jarvis_coordination
 from pmoa import jarvis_gemini
 from pmoa import jarvis_github
 from pmoa import jarvis_orchestrator
@@ -214,6 +215,7 @@ class JarvisApp:
         save_gist_fn=None,
         github_action_fn=None,
         research_fn=None,
+        coordination_store=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -227,6 +229,7 @@ class JarvisApp:
         self.save_gist_fn = save_gist_fn or jarvis_github.save_memory_to_gist
         self.github_action_fn = github_action_fn or getattr(jarvis_github, "perform_github_action", None)
         self.research_fn = research_fn or jarvis_orchestrator.run_research
+        self.coordination_store = coordination_store or jarvis_coordination.CoordinationStore(self.env)
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
@@ -318,6 +321,25 @@ class JarvisApp:
         if github_error:
             payload["github_error"] = github_error
         return 200, payload
+
+    def handle_orchestra(self, body=None):
+        store = self.coordination_store
+        if not store.configured:
+            return 503, {"ok": False, "error": "coordination_not_configured"}
+        try:
+            if body is None:
+                state, _ = store.read()
+                return 200, {"ok": True, "orchestra": jarvis_coordination.snapshot(state)}
+            state, changed = store.mutate(jarvis_coordination.operation_for(body, store.check_issue))
+            return 200, {
+                "ok": True, "changed": changed, "orchestra": jarvis_coordination.snapshot(state),
+            }
+        except jarvis_coordination.InvalidAction as exc:
+            return 400, {"ok": False, "error": str(exc)}
+        except jarvis_coordination.Conflict:
+            return 409, {"ok": False, "error": "coordination_conflict"}
+        except (RuntimeError, TimeoutError, ValueError):
+            return 503, {"ok": False, "error": "coordination_unavailable"}
 
     def handle_memory_list(self):
         memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
@@ -448,6 +470,8 @@ class JarvisApp:
         prompt = str(body.get("prompt") or "").strip()
         if not prompt:
             return 400, {"ok": False, "error": "empty_prompt"}
+        if "gemini" not in jarvis_orchestrator.verified_no_cost_providers(self.env):
+            return 503, {"ok": False, "error": "ask_no_verified_no_cost_provider"}
         memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         state = load_json(self.state_file, default_state)
         decisions, work_items, _ = self._live_github_state(state)
@@ -652,6 +676,11 @@ def make_handler(app):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
                 status, payload = app.handle_state()
                 return self._send_json(status, payload)
+            if path == "/api/orchestra":
+                if not app.verify_bearer(self.headers.get("Authorization")):
+                    return self._send_json(401, {"ok": False, "error": "unauthorized"})
+                status, payload = app.handle_orchestra()
+                return self._send_json(status, payload)
             if path == "/api/memory":
                 if not app.verify_bearer(self.headers.get("Authorization")):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
@@ -693,6 +722,9 @@ def make_handler(app):
                 return self._send_json(status, payload)
             if path == "/api/github/action":
                 status, payload = app.handle_github_action(body)
+                return self._send_json(status, payload)
+            if path == "/api/orchestra":
+                status, payload = app.handle_orchestra(body)
                 return self._send_json(status, payload)
             if path == "/api/memory":
                 status, payload = app.handle_memory_add(body)

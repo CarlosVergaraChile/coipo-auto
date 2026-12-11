@@ -101,6 +101,7 @@ class JarvisServerTest(unittest.TestCase):
             env={
                 "JARVIS_ACCESS_TOKEN": "clave-prueba-segura",
                 "GEMINI_API_KEY": "fake-key",
+                "JARVIS_RESEARCH_VERIFIED_NO_COST": "gemini",
                 "JARVIS_GITHUB_TOKEN": "ghp-fake-token",
             },
             state_file=self.tmp_path / "state.json",
@@ -145,6 +146,16 @@ class JarvisServerTest(unittest.TestCase):
         status, _, data = self.request_json("POST", "/api/ask", {"prompt": "Hola"})
         self.assertEqual(status, 401)
         self.assertEqual(data["error"], "unauthorized")
+
+    def test_ask_does_not_call_gemini_with_only_a_key(self):
+        def unexpected_call(*args, **kwargs):
+            self.fail("model called without verified no-cost eligibility")
+
+        app = jarvis_server.JarvisApp(env={"GEMINI_API_KEY": "fake-key"}, ask_fn=unexpected_call)
+        self.assertEqual(
+            app.handle_ask({"prompt": "Hola"}),
+            (503, {"ok": False, "error": "ask_no_verified_no_cost_provider"}),
+        )
 
     def test_login_ask_auto_memory_crud_and_cors(self):
         status, _, bad = self.request_json("POST", "/api/login", {"passcode": "incorrecta"})
