@@ -1,7 +1,10 @@
 """Selection for locally configured agents and narrowly scoped provider routes."""
 
 from dataclasses import dataclass
+import importlib.util
 import json
+import shutil
+import subprocess
 from typing import Callable
 
 from pmoa.orchestrator import api_json
@@ -68,7 +71,20 @@ def gemini_review(env, request=api_json):
     return {"executed_by": "gemini", "channel": "google-ai-studio-free-tier", "choice": choice}
 
 
-def review_routes(env):
+def browser_verify():
+    command = ["python3", "-m", "pmoa.tests.browser.jarvis_smoke"]
+    chromium = shutil.which("chromium")
+    if chromium:
+        command += ["--chromium-path", chromium]
+    subprocess.run(command, check=True, timeout=150)
+    return {"executed_by": "playwright", "channel": "github-actions", "viewports": ["desktop", "Android emulado"]}
+
+
+def review_routes(env, local_review):
     available = bool(env.get("PMOA_GEMINI_FREE_TIER_KEY")
                      and env.get("PMOA_GEMINI_BILLING_DISABLED") == "true")
-    return (Route("gemini", "review", lambda: gemini_review(env), available, 0),)
+    return (
+        Route("gemini", "review", lambda: gemini_review(env), available, 0),
+        Route("github-actions", "review", local_review, True, 0),
+        Route("playwright", "browser", browser_verify, importlib.util.find_spec("playwright") is not None, 0),
+    )

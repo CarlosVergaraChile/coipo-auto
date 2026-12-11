@@ -48,4 +48,11 @@ jobs:
           args=()
           if [[ -n "$ISSUE_NUMBER" ]]; then args+=(--issue "$ISSUE_NUMBER"); fi
           if [[ "$REVIEW" == true ]]; then args+=(--review); fi
+          needs_browser=$(python3 -m pmoa.scripts.run_jarvis_mailbox "${args[@]}" --browser-needed)
+          if [[ "$needs_browser" == yes ]]; then
+            python3 -m venv "$RUNNER_TEMP/jarvis-browser"
+            source "$RUNNER_TEMP/jarvis-browser/bin/activate"
+            python3 -m pip install --disable-pip-version-check playwright==1.52.0
+            python3 -m playwright install chromium
+          fi
           python3 -m pmoa.scripts.run_jarvis_mailbox "${args[@]}"

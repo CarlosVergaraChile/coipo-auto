@@ -148,6 +148,16 @@ class MailboxE2E(unittest.TestCase):
         self.assertEqual([r["status"] for r in self.reports(task[0])], ["accepted", "completed"])
         self.assertEqual(self.calls, 1)
 
+    def test_browser_dependencies_only_for_eligible_outstanding_work(self):
+        task = (88, {"operation": "browser", "task": "Verify browser", "sender": "owner"})
+        state = {"modes": {}}
+        self.assertTrue(run_jarvis_mailbox.browser_needed(state, [task]))
+        state["modes"]["playwright"] = "OFF"
+        self.assertFalse(run_jarvis_mailbox.browser_needed(state, [task]))
+        state["modes"]["playwright"] = "ON"
+        state["mailbox"] = {"issue:88": {"result": {"status": "completed"}}}
+        self.assertFalse(run_jarvis_mailbox.browser_needed(state, [task]))
+
     def test_periodic_review_uses_same_store_and_deduplicates_evidence(self):
         catalog = {"example/repo": {"license": None, "archived": False, "pushed_at": "today"}}
         review = run_jarvis_mailbox.periodic_review(self.store, lambda _token: catalog, self.verify)

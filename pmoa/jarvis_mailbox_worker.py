@@ -3,6 +3,7 @@
 import hashlib
 import json
 import secrets
+import subprocess
 import time
 
 from pmoa.jarvis_agent_routes import select_route
@@ -120,7 +121,7 @@ class Worker:
             try:
                 evidence = handler()
                 result = {"status": "completed", "evidence": evidence}
-            except (RuntimeError, OSError, ValueError):
+            except (RuntimeError, OSError, ValueError, subprocess.SubprocessError):
                 result = {"status": "blocked", "evidence": {"reason": "verification_failed"}}
 
         if self._complete(key, fence, result):
