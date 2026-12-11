@@ -35,7 +35,7 @@ function isValidBackendUrl(raw) {
 }
 
 function defaultBaseUrl() {
-  if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+  if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" || window.location.hostname.endsWith(".run.app")) {
     return window.location.origin;
   }
   return "";

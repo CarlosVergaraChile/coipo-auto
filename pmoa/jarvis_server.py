@@ -95,8 +95,10 @@ def build_system_instruction(memory):
         f"- [{f.get('category', 'hecho')}] {f.get('text', '')}"
         for f in memory.get("facts", [])[-15:]
     )
+    now_utc = utc_now()
     return (
         "Eres JARVIS, asistente personal estratégico de Carlos Vergara del Río.\n"
+        f"Fecha y hora actual verificada (UTC): {now_utc}.\n"
         "Reglas permanentes:\n"
         f"{rules}\n"
         + (f"Hechos verificados recientes:\n{facts}\n" if facts else "")
