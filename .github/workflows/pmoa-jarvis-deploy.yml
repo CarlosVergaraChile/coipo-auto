@@ -1,6 +1,9 @@
 name: PMOA JARVIS deploy
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pmoa-jarvis-deploy.yml']
   workflow_dispatch:
     inputs:
       confirm_production:
@@ -18,7 +21,7 @@ concurrency:
 
 env:
   TARGET_ROUTE: jarvis/
-  CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+  CONFIRM_PRODUCTION: ${{ github.event_name == 'push' || inputs.confirm_production }}
 
 jobs:
   gate:
