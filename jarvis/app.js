@@ -92,8 +92,10 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
     for (const item of items) container.appendChild(renderItem(item));
     return;
   }
+  const superseded = new Set(["ISSUE-53","ISSUE-52","ISSUE-51"]);
+  items = items.filter(item => !superseded.has(item.id));
   const themes = [
-    ["Salud y HealthEye", /healtheye|health.?ai|hospital|quirúrg|pabellón|clínic|imagenolog/i],
+    ["Salud y HealthEye", /healtheye|health.?ai|hospital|quirúrg|pabellón|clínic|imagenolog|efra[ií]n|colchagua|IMG-|DEIS|prestaciones de salud/i],
     ["Consultoría y clientes", /estadio|dominga|higuera|ruta de la fruta|avo.?1|ciee|nuvian|kdm|consultor/i],
     ["Carrera y actividad académica", /curr[ií]cul|\bcv\b|postulaci|acad[eé]mic|docencia/i],
     ["Asistente personal JARVIS", /jarvis|pmoa|coipo|orquest|agente|automejor/i],
