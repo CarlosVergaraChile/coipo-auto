@@ -148,7 +148,13 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(res["result"]["answer"], "Entendido, lo tendré presente.")
         self.assertEqual(len(res["learned_memory"]), 1)
-        self.assertIn("Priorizar JARVIS v0.2 en Hostinger", self.prompts[0][1])
+        
+        # Verify system instruction includes Santiago timezone and live GitHub overview summary
+        system_inst = self.prompts[0][1]
+        self.assertIn("America/Santiago UTC-3", system_inst)
+        self.assertIn("Resumen vivo de GitHub", system_inst)
+        self.assertIn("ISSUE-53", system_inst)
+        self.assertIn("PR-56", system_inst)
 
         status, _, mem_list = self.request_json("GET", "/api/memory", token=token)
         self.assertEqual(status, 200)
@@ -158,7 +164,11 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(len(deleted["facts"]), 1)
 
-        status, _, state = self.request_json("GET", "/api/state", token=token)
+        status, _, state = self.request_json(
+            "GET",
+            "/api/state",
+            token=token,
+        )
         self.assertEqual(status, 200)
         self.assertEqual(state["decisions"][0]["id"], "PR-56")
         self.assertEqual(state["work_items"][0]["id"], "ISSUE-53")

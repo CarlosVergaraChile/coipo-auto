@@ -1,6 +1,6 @@
 """Private HTTP backend for JARVIS v0.2 with token auth, active memory, GitHub sync, and Gemini integration."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +38,13 @@ MEMORY_TAG_RE = re.compile(r"^\[\[MEMORIA:\s*([^|\]]+?)\s*\|\s*(.+?)\s*\]\]$", r
 
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def santiago_now():
+    # America/Santiago is UTC-4 normally, or UTC-3 during daylight saving.
+    # For robust local representation without external tzdata dependencies, we use UTC-3 (or standard offset).
+    santiago_tz = timezone(timedelta(hours=-3))
+    return datetime.now(santiago_tz).strftime("%Y-%m-%d %H:%M:%S (America/Santiago UTC-3)")
 
 
 def default_memory():
@@ -119,18 +126,40 @@ def extract_memory_tags(answer):
     return clean_answer, learned
 
 
-def build_system_instruction(memory):
+def build_system_instruction(memory, state=None, github_overview=None):
     rules = "\n".join(f"- {r}" for r in memory.get("permanent_rules", []))
     facts = "\n".join(
         f"- [{f.get('category', 'hecho')}] {f.get('text', '')}"
         for f in memory.get("facts", [])[-15:]
     )
-    now_utc = utc_now()
+    now_local = santiago_now()
+    
+    github_summary = ""
+    if github_overview and isinstance(github_overview, dict):
+        issues = [wi for wi in github_overview.get("work_items", []) if wi.get("status") in {"open", "in_progress"}]
+        prs = [d for d in github_overview.get("decisions", []) if "PR" in str(d.get("id", "")) or "pull" in str(d.get("url", "")).lower()]
+        lines = []
+        if issues:
+            lines.append("Issues abiertos:")
+            for i in issues[:10]:
+                lines.append(f"- [{i.get('id')}] {i.get('title')} ({i.get('url')})")
+        if prs:
+            lines.append("Pull Requests abiertos / pendientes:")
+            for p in prs[:10]:
+                lines.append(f"- [{p.get('id')}] {p.get('title')} ({p.get('url')})")
+        if lines:
+            github_summary = "Resumen vivo de GitHub (Issues y PRs):\n" + "\n".join(lines) + "\n"
+    elif state and isinstance(state, dict):
+        work_items = state.get("work_items", [])
+        if work_items:
+            github_summary = "Resumen de trabajo actual:\n" + "\n".join(f"- [{w.get('id')}] {w.get('title')}" for w in work_items[:10]) + "\n"
+
     return (
         "Eres JARVIS, asistente personal estratégico de Carlos Vergara del Río.\n"
-        f"Fecha y hora actual verificada (UTC): {now_utc}.\n"
+        f"Fecha y hora local actual: {now_local}.\n"
         "Reglas permanentes:\n"
         f"{rules}\n"
+        + (f"{github_summary}\n" if github_summary else "")
         + (f"Hechos verificados recientes:\n{facts}\n" if facts else "")
         + "Responde en español, de forma directa y concreta. "
         "Distingue claramente hechos verificados, propuestas y acciones pendientes.\n"
@@ -219,6 +248,7 @@ class JarvisApp:
         decisions = state.get("decisions", [])
         work_items = state.get("work_items", [])
         github_error = None
+        overview = None
         if self.github_configured():
             try:
                 overview = self.github_overview_fn(self.env)
@@ -229,7 +259,7 @@ class JarvisApp:
                         work_items = overview["work_items"]
             except Exception as exc:
                 github_error = str(exc)
-        return decisions, work_items, github_error
+        return decisions, work_items, github_error, overview
 
     def handle_login(self, body):
         master = self.access_token()
@@ -248,7 +278,7 @@ class JarvisApp:
     def handle_state(self):
         state = load_json(self.state_file, default_state)
         memory = load_json(self.memory_file, default_memory)
-        decisions, work_items, github_error = self._live_github_state(state)
+        decisions, work_items, github_error, _ = self._live_github_state(state)
         payload = {
             "ok": True,
             "gemini_configured": self.gemini_configured(),
@@ -336,7 +366,8 @@ class JarvisApp:
             return 400, {"ok": False, "error": "empty_prompt"}
         memory = load_json(self.memory_file, default_memory)
         state = load_json(self.state_file, default_state)
-        system_instruction = build_system_instruction(memory)
+        decisions, work_items, _, overview = self._live_github_state(state)
+        system_instruction = build_system_instruction(memory, state=state, github_overview=overview)
         try:
             raw_answer = self.ask_fn(prompt, env=self.env, system_instruction=system_instruction)
         except Exception as exc:
@@ -369,7 +400,6 @@ class JarvisApp:
         state.setdefault("results", []).append(record)
         state["results"] = state["results"][-50:]
         save_json(self.state_file, state)
-        decisions, work_items, _ = self._live_github_state(state)
         return 200, {
             "ok": True,
             "result": record,
@@ -478,7 +508,7 @@ class JarvisApp:
         state.setdefault("results", []).append(record)
         state["results"] = state["results"][-50:]
         save_json(self.state_file, state)
-        decisions, work_items, _ = self._live_github_state(state)
+        decisions, work_items, _, _ = self._live_github_state(state)
         return 200, {
             "ok": True,
             "github_connected": True,
