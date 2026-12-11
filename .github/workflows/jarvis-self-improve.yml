@@ -82,10 +82,13 @@ jobs:
           git config user.name "jarvis-gemini[bot]"
           git config user.email "jarvis-gemini@users.noreply.github.com"
           git checkout -b "${{ steps.spec.outputs.branch }}"
-          OUTCOME=$(python3 -m pmoa.scripts.jarvis_self_improve --request-env IMPROVE_REQUEST)
-          echo "outcome=$OUTCOME" >> "$GITHUB_OUTPUT"
-          SUMMARY=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["summary"])' "$OUTCOME")
-          echo "summary=$SUMMARY" >> "$GITHUB_OUTPUT"
+          python3 -m pmoa.scripts.jarvis_self_improve --request-env IMPROVE_REQUEST --output-file "$RUNNER_TEMP/outcome.json"
+          SUMMARY=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "$RUNNER_TEMP/outcome.json")
+          {
+            echo "summary<<EOF_SUM"
+            echo "$SUMMARY"
+            echo "EOF_SUM"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Crear Pull Request para aprobación
         id: pr

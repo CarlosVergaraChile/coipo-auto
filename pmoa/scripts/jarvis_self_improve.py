@@ -177,6 +177,7 @@ def main(argv=None):
     parser.add_argument("--request-env", default="IMPROVE_REQUEST", help="Env var holding request text")
     parser.add_argument("--workspace", default=".", help="Repository root")
     parser.add_argument("--skip-verify", action="store_true", help="Skip unit/syntax checks")
+    parser.add_argument("--output-file", help="Optional path to write JSON outcome")
     args = parser.parse_args(argv)
 
     request_text = args.request or os.environ.get(args.request_env, "")
@@ -184,7 +185,10 @@ def main(argv=None):
     outcome = apply_improvement(workspace, request_text)
     if not args.skip_verify:
         run_verification(workspace)
-    print(json.dumps(outcome, ensure_ascii=False))
+    payload = json.dumps(outcome, ensure_ascii=False)
+    if args.output_file:
+        Path(args.output_file).write_text(payload, encoding="utf-8")
+    print(payload)
 
 
 if __name__ == "__main__":
