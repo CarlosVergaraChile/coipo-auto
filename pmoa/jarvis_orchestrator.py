@@ -11,6 +11,7 @@ from pmoa import jarvis_sources
 DEFAULT_CLAUDE_MODEL = "claude-sonnet-4-20250514"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 DEFAULT_DEEPSEEK_MODEL = "deepseek-chat"
+DEFAULT_PERPLEXITY_MODEL = "sonar"
 
 
 def _call_claude(prompt, system_instruction, env, transport=urlopen):
@@ -92,6 +93,37 @@ def _call_deepseek(prompt, system_instruction, env, transport=urlopen):
     return {"provider": f"DeepSeek ({model})", "text": text.strip()}
 
 
+def _call_perplexity(prompt, system_instruction, env, transport=urlopen):
+    key = (env.get("PERPLEXITY_API_KEY") or "").strip()
+    if not key:
+        return None
+    model = (env.get("PERPLEXITY_MODEL") or DEFAULT_PERPLEXITY_MODEL).strip()
+    payload = {
+        "model": model,
+        "max_tokens": 2048,
+        "messages": [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    req = Request(
+        "https://api.perplexity.ai/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        method="POST",
+    )
+    with transport(req, timeout=45) as resp:
+        data = json.loads(resp.read(1048576).decode("utf-8"))
+    choices = data.get("choices") or []
+    text = choices[0].get("message", {}).get("content", "") if choices else ""
+    citations = [
+        {"title": c, "url": c}
+        for c in (data.get("citations") or [])
+        if isinstance(c, str) and c.startswith("http")
+    ]
+    return {"provider": f"Perplexity ({model})", "text": text.strip(), "sources": citations}
+
+
 def run_research(
     prompt,
     system_instruction,
@@ -140,7 +172,7 @@ def run_research(
             ),
         }
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=7) as pool:
         fut_web = pool.submit(_run_gemini_web)
         fut_critic = pool.submit(_run_gemini_critic)
         fut_cloud = pool.submit(gather_sources_fn, prompt, env, transport)
@@ -159,6 +191,11 @@ def run_research(
             if (env.get("DEEPSEEK_API_KEY") or "").strip()
             else None
         )
+        fut_perplexity = (
+            pool.submit(_call_perplexity, prompt, system_instruction, env, transport)
+            if (env.get("PERPLEXITY_API_KEY") or "").strip()
+            else None
+        )
 
         try:
             web_res = fut_web.result()
@@ -175,7 +212,12 @@ def run_research(
         except Exception as exc:
             model_errors.append(f"Gemini Crítico: {exc}")
 
-        for label, fut in [("Claude", fut_claude), ("OpenAI", fut_openai), ("DeepSeek", fut_deepseek)]:
+        for label, fut in [
+            ("Claude", fut_claude),
+            ("OpenAI", fut_openai),
+            ("DeepSeek", fut_deepseek),
+            ("Perplexity", fut_perplexity),
+        ]:
             if fut is None:
                 continue
             try:
@@ -183,6 +225,9 @@ def run_research(
                 if res and res.get("text"):
                     active_models.append(res["provider"])
                     perspectives.append(res)
+                    for src in res.get("sources") or []:
+                        if src.get("url") and not any(w.get("url") == src["url"] for w in web_sources):
+                            web_sources.append(src)
             except Exception as exc:
                 model_errors.append(f"{label}: {exc}")
 

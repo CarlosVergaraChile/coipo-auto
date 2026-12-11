@@ -86,12 +86,17 @@ class JarvisOrchestratorTests(unittest.TestCase):
         def fake_transport(req, timeout=45):
             if "api.deepseek.com" in req.full_url:
                 return _FakeResp({"choices": [{"message": {"content": "Análisis técnico DeepSeek."}}]})
+            if "api.perplexity.ai" in req.full_url:
+                return _FakeResp({
+                    "choices": [{"message": {"content": "Investigación Perplexity."}}],
+                    "citations": ["https://example.com/pplx"],
+                })
             return _FakeResp({})
 
         out = jarvis_orchestrator.run_research(
             "Estudio de mercado",
             "Sistema",
-            env={"GEMINI_API_KEY": "fake", "DEEPSEEK_API_KEY": "ds-fake"},
+            env={"GEMINI_API_KEY": "fake", "DEEPSEEK_API_KEY": "ds-fake", "PERPLEXITY_API_KEY": "px-fake"},
             transport=fake_transport,
             gemini_sources_fn=fake_sources,
             gemini_ask_fn=fake_ask,
@@ -100,10 +105,14 @@ class JarvisOrchestratorTests(unittest.TestCase):
         self.assertIn("Informe ejecutivo final.", out["answer"])
         self.assertIn("Gemini + Google Search", out["answer"])
         self.assertIn("DeepSeek (deepseek-chat)", out["active_models"])
+        self.assertIn("Perplexity (sonar)", out["active_models"])
+        self.assertTrue(any(s.get("url") == "https://example.com/pplx" for s in out["web_sources"]))
         self.assertIn("Nubes consultadas: Google Drive.", out["answer"])
         self.assertIn("Nubes sin token en Cloud Run: OneDrive, Dropbox.", out["answer"])
         self.assertTrue(jarvis_sources.capabilities({"DEEPSEEK_API_KEY": "ds-fake"})["deepseek"])
         self.assertFalse(jarvis_sources.capabilities({})["deepseek"])
+        self.assertTrue(jarvis_sources.capabilities({"PERPLEXITY_API_KEY": "px-fake"})["perplexity"])
+        self.assertFalse(jarvis_sources.capabilities({})["perplexity"])
 
     def test_server_research_endpoint_returns_result(self):
         with TemporaryDirectory() as tmp:

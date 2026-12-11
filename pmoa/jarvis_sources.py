@@ -85,6 +85,7 @@ def capabilities(env=None):
         "claude": bool((env.get("ANTHROPIC_API_KEY") or env.get("ANTHROPIC_APY_KEY") or "").strip()),
         "openai": bool((env.get("OPENAI_API_KEY") or "").strip()),
         "deepseek": bool((env.get("DEEPSEEK_API_KEY") or "").strip()),
+        "perplexity": bool((env.get("PERPLEXITY_API_KEY") or "").strip()),
         "google_drive": bool((env.get("GOOGLE_DRIVE_TOKEN") or "").strip()),
         "onedrive": bool((env.get("ONEDRIVE_ACCESS_TOKEN") or "").strip()),
         "dropbox": bool((env.get("DROPBOX_ACCESS_TOKEN") or "").strip()),

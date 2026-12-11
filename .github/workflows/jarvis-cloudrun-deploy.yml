@@ -41,6 +41,7 @@ jobs:
           ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.ANTHROPIC_APY_KEY }}
           OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
           DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          PERPLEXITY_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
           GDRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
           ONEDRIVE_TOKEN: ${{ secrets.ONEDRIVE_ACCESS_TOKEN }}
           DROPBOX_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
@@ -57,6 +58,7 @@ jobs:
             if [ -n "$ANTHROPIC_KEY" ]; then echo "ANTHROPIC_API_KEY: \"${ANTHROPIC_KEY}\""; fi
             if [ -n "$OPENAI_KEY" ]; then echo "OPENAI_API_KEY: \"${OPENAI_KEY}\""; fi
             if [ -n "$DEEPSEEK_KEY" ]; then echo "DEEPSEEK_API_KEY: \"${DEEPSEEK_KEY}\""; fi
+            if [ -n "$PERPLEXITY_KEY" ]; then echo "PERPLEXITY_API_KEY: \"${PERPLEXITY_KEY}\""; fi
             if [ -n "$GDRIVE_TOKEN" ]; then echo "GOOGLE_DRIVE_TOKEN: \"${GDRIVE_TOKEN}\""; fi
             if [ -n "$ONEDRIVE_TOKEN" ]; then echo "ONEDRIVE_ACCESS_TOKEN: \"${ONEDRIVE_TOKEN}\""; fi
             if [ -n "$DROPBOX_TOKEN" ]; then echo "DROPBOX_ACCESS_TOKEN: \"${DROPBOX_TOKEN}\""; fi
