@@ -19,6 +19,7 @@ class JarvisServerTest(unittest.TestCase):
         self.created_issues = []
         self.dispatched = []
         self.gist_memory_store = {}
+        self.actions_performed = []
 
         def fake_ask(prompt, env=None, system_instruction=None):
             self.prompts.append((prompt, system_instruction))
@@ -57,6 +58,10 @@ class JarvisServerTest(unittest.TestCase):
                 ],
             }
 
+        def fake_github_action(action, item_id, comment="", env=None):
+            self.actions_performed.append((action, item_id, comment))
+            return {"ok": True, "action": action, "item_id": item_id}
+
         def fake_create_issue(title, body, labels=None, env=None):
             issue = {
                 "number": 99,
@@ -92,6 +97,7 @@ class JarvisServerTest(unittest.TestCase):
             github_dispatch_fn=fake_dispatch,
             load_gist_fn=fake_load_gist,
             save_gist_fn=fake_save_gist,
+            github_action_fn=fake_github_action,
         )
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), jarvis_server.make_handler(self.app))
         self.addCleanup(self.server.shutdown)
@@ -180,6 +186,20 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(state["decisions"][0]["id"], "PR-56")
         self.assertEqual(state["work_items"][0]["id"], "ISSUE-53")
+
+    def test_github_action_endpoint(self):
+        _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
+        token = login["token"]
+
+        status, _, res = self.request_json(
+            "POST",
+            "/api/github/action",
+            {"action": "merge", "item_id": "PR-56"},
+            token=token,
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(res["ok"])
+        self.assertEqual(self.actions_performed[0], ("merge", "PR-56", ""))
 
     def test_improve_filters_unsafe_files_and_dispatches_github(self):
         _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
