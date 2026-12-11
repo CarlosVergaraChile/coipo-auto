@@ -172,45 +172,58 @@ def run_research(
             ),
         }
 
+    # An API key is not evidence of a verified, zero-additional-cost quota.
+    enabled = {
+        item.strip().lower()
+        for item in env.get("JARVIS_RESEARCH_VERIFIED_NO_COST", "").split(",")
+        if item.strip()
+    }
+    if not enabled.intersection({"gemini", "gemini-search", "claude", "openai", "deepseek", "perplexity", "cloud-sources"}):
+        raise RuntimeError("research_no_verified_no_cost_provider")
+
     with ThreadPoolExecutor(max_workers=7) as pool:
-        fut_web = pool.submit(_run_gemini_web)
-        fut_critic = pool.submit(_run_gemini_critic)
-        fut_cloud = pool.submit(gather_sources_fn, prompt, env, transport)
+        fut_web = pool.submit(_run_gemini_web) if "gemini-search" in enabled else None
+        fut_critic = pool.submit(_run_gemini_critic) if "gemini" in enabled else None
+        fut_cloud = pool.submit(gather_sources_fn, prompt, env, transport) if "cloud-sources" in enabled else None
         fut_claude = (
             pool.submit(_call_claude, prompt, system_instruction, env, transport)
-            if (env.get("ANTHROPIC_API_KEY") or env.get("ANTHROPIC_APY_KEY") or "").strip()
+            if "claude" in enabled and (env.get("ANTHROPIC_API_KEY") or env.get("ANTHROPIC_APY_KEY") or "").strip()
             else None
         )
         fut_openai = (
             pool.submit(_call_openai, prompt, system_instruction, env, transport)
-            if (env.get("OPENAI_API_KEY") or "").strip()
+            if "openai" in enabled and (env.get("OPENAI_API_KEY") or "").strip()
             else None
         )
         fut_deepseek = (
             pool.submit(_call_deepseek, prompt, system_instruction, env, transport)
-            if (env.get("DEEPSEEK_API_KEY") or "").strip()
+            if "deepseek" in enabled and (env.get("DEEPSEEK_API_KEY") or "").strip()
             else None
         )
         fut_perplexity = (
             pool.submit(_call_perplexity, prompt, system_instruction, env, transport)
-            if (env.get("PERPLEXITY_API_KEY") or "").strip()
+            if "perplexity" in enabled and (env.get("PERPLEXITY_API_KEY") or "").strip()
             else None
         )
 
-        try:
-            web_res = fut_web.result()
-            active_models.append("Gemini + Google Search")
-            perspectives.append({"provider": "Gemini + Google Search", "text": web_res.get("text", "")})
-            web_sources = web_res.get("sources", [])
-        except Exception as exc:
-            model_errors.append(f"Gemini Web: {exc}")
+        if fut_web is not None:
+            try:
+                web_res = fut_web.result()
+                web_sources = web_res.get("sources") or []
+                if (web_res.get("text") or "").strip():
+                    active_models.append("Gemini + Google Search")
+                    perspectives.append({"provider": "Gemini + Google Search", "text": web_res["text"]})
+            except Exception as exc:
+                model_errors.append(f"Gemini Web: {type(exc).__name__}")
 
-        try:
-            crit_res = fut_critic.result()
-            active_models.append(crit_res["provider"])
-            perspectives.append(crit_res)
-        except Exception as exc:
-            model_errors.append(f"Gemini Crítico: {exc}")
+        if fut_critic is not None:
+            try:
+                crit_res = fut_critic.result()
+                if (crit_res.get("text") or "").strip():
+                    active_models.append(crit_res["provider"])
+                    perspectives.append(crit_res)
+            except Exception as exc:
+                model_errors.append(f"Gemini Crítico: {type(exc).__name__}")
 
         for label, fut in [
             ("Claude", fut_claude),
@@ -229,15 +242,16 @@ def run_research(
                         if src.get("url") and not any(w.get("url") == src["url"] for w in web_sources):
                             web_sources.append(src)
             except Exception as exc:
-                model_errors.append(f"{label}: {exc}")
+                model_errors.append(f"{label}: {type(exc).__name__}")
 
-        try:
-            cloud_result = fut_cloud.result()
-        except Exception as exc:
-            cloud_result["errors"].append(str(exc))
+        if fut_cloud is not None:
+            try:
+                cloud_result = fut_cloud.result()
+            except Exception as exc:
+                cloud_result["errors"].append(type(exc).__name__)
 
-    if not perspectives:
-        raise RuntimeError("; ".join(model_errors) or "no_research_providers_succeeded")
+    if not perspectives and not web_sources and not cloud_result.get("items"):
+        raise RuntimeError("; ".join(model_errors) or "no_research_sources_available")
 
     cloud_lines = "\n".join(
         f"- [{item.get('source')}] {item.get('title')} ({item.get('url')})"
@@ -254,16 +268,24 @@ def run_research(
         + "Sintetiza un informe estructurado, claro y accionable en español, comparando hallazgos, "
         "riesgos, recomendaciones y próximos pasos. No inventes datos ni fuentes."
     )
-    final_text = gemini_ask_fn(
-        synth_prompt,
-        env=env,
-        transport=transport,
-        system_instruction=system_instruction,
-        max_output_tokens=8192,
-        web_search=False,
-    )
+    final_text = ""
+    if "gemini" in enabled and perspectives:
+        try:
+            final_text = gemini_ask_fn(
+                synth_prompt, env=env, transport=transport,
+                system_instruction=system_instruction,
+                max_output_tokens=8192, web_search=False,
+            )
+        except Exception as exc:
+            model_errors.append(f"Síntesis Gemini: {type(exc).__name__}")
+    if not (final_text or "").strip():
+        final_text = "Resultados parciales, sin síntesis automática.\n\n" + (
+            persp_blocks or cloud_lines or web_lines
+        )
 
-    footer_parts = [f"Motores activos: {', '.join(active_models)}."]
+    footer_parts = []
+    if active_models:
+        footer_parts.append(f"Motores activos: {', '.join(active_models)}.")
     if cloud_result.get("active_sources"):
         footer_parts.append(f"Nubes consultadas: {', '.join(cloud_result['active_sources'])}.")
     if cloud_result.get("unconfigured_sources"):

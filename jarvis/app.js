@@ -92,8 +92,6 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
     for (const item of items) container.appendChild(renderItem(item));
     return;
   }
-  const superseded = new Set(["ISSUE-53","ISSUE-52","ISSUE-51"]);
-  items = items.filter(item => !superseded.has(item.id));
   const themes = [
     ["Salud y HealthEye", /healtheye|health.?ai|hospital|quirúrg|pabellón|clínic|imagenolog|efra[ií]n|colchagua|IMG-|DEIS|prestaciones de salud/i],
     ["Consultoría y clientes", /estadio|dominga|higuera|ruta de la fruta|avo.?1|ciee|nuvian|kdm|consultor/i],
@@ -103,28 +101,39 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
   ];
   const groups = new Map();
   for (const item of items) {
-    const label = themes.find(([name,pattern]) => pattern.test(item.title || ""))?.[0] || "Otros asuntos por clasificar";
+    const project = typeof item.project === "string" && item.project.trim();
+    const objective = typeof item.objective === "string" && item.objective.trim();
+    const theme = themes.find(([, pattern]) => pattern.test(item.title || ""))?.[0];
+    const label = [project || theme || "Otros asuntos", objective].filter(Boolean).join(" · ");
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push(item);
   }
   const overview = document.createElement("p");
-  overview.textContent = groups.size + " áreas · " + items.length + " asuntos registrados. Abre solo el área que te interesa.";
+  overview.textContent = groups.size + " áreas · " + items.length + " asuntos registrados. Máximo cinco asuntos visibles por grupo.";
   container.appendChild(overview);
   for (const [name, entries] of groups) {
     const group = document.createElement("details"); group.className = "project-group";
     const heading = document.createElement("summary"); heading.textContent = name + " (" + entries.length + ")";
     group.appendChild(heading);
     const content = document.createElement("div"); group.appendChild(content);
-    let shown = 0;
-    const more = document.createElement("button"); more.type="button"; more.className="secondary";
-    const next = () => {
-      for (const item of entries.slice(shown, shown+5)) content.appendChild(renderItem(item));
-      shown = Math.min(shown+5,entries.length);
-      more.hidden = shown >= entries.length;
-      more.textContent = "Ver más (" + (entries.length-shown) + ")";
+    let page = 0;
+    const pager = document.createElement("div"); pager.className = "card-actions";
+    const prev = document.createElement("button"); prev.type = "button"; prev.className = "secondary"; prev.textContent = "Anteriores";
+    const next = document.createElement("button"); next.type = "button"; next.className = "secondary"; next.textContent = "Siguientes";
+    const status = document.createElement("span"); status.setAttribute("role", "status");
+    const showPage = () => {
+      const from = page * 5, to = Math.min(from + 5, entries.length);
+      content.replaceChildren(...entries.slice(from, to).map(renderItem));
+      prev.disabled = from === 0;
+      next.disabled = to === entries.length;
+      status.textContent = (from + 1) + "–" + to + " de " + entries.length;
     };
-    more.addEventListener("click",next); group.appendChild(more);
-    group.addEventListener("toggle",()=>{if(group.open && !shown) next();});
+    prev.addEventListener("click", () => { if (page > 0) { page--; showPage(); } });
+    next.addEventListener("click", () => { if ((page + 1) * 5 < entries.length) { page++; showPage(); } });
+    pager.append(prev, status, next);
+    group.appendChild(pager);
+    pager.hidden = entries.length <= 5;
+    group.addEventListener("toggle", () => { if (group.open && !content.firstChild) showPage(); });
     container.appendChild(group);
   }
 }
@@ -148,54 +157,50 @@ async function triggerGithubAction(action, itemId, comment = "") {
       "No hay trabajos activos registrados.",
       renderWork
     );
-    setInstructionMessage(`Acción de GitHub (${action}) ejecutada con éxito.`, false);
+    setInstructionMessage(`Acción de GitHub ejecutada con éxito.`, false);
   } catch (err) {
-    setInstructionMessage(`Error en GitHub: ${err.message}`, true);
+    setInstructionMessage(`Error: ${err.message}`, true);
   }
 }
 
 function renderDecision(item) {
   const card = document.createElement("article");
   card.className = "item-card";
-  const meta = document.createElement(
-    "div"
-  );
+  const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `${item.id || "DEC"} · ${item.status || "pending"}`;
+  meta.textContent = `${item.id || "DEC"}`;
 
   const title = document.createElement("p");
   title.textContent = item.title || "";
 
   card.append(meta, title);
 
-  // Explicación sencilla en español
   const explanation = document.createElement("p");
   explanation.className = "item-explanation";
-  const itemType = (item.id || "").toUpperCase();
   const explainBtn = document.createElement("button");
   explainBtn.type = "button";
   explainBtn.className = "secondary";
-  explainBtn.textContent = "Explícame y recomiéndame qué hacer";
+  explainBtn.textContent = "Explicar y recomendar";
   explainBtn.addEventListener("click", () => {
     let feedback = card.querySelector(".context-feedback");
     if (!feedback) { feedback = document.createElement("p"); feedback.className = "context-feedback"; feedback.setAttribute("role","status"); card.appendChild(feedback); }
     if (!session.token) { feedback.textContent = "Conéctate a JARVIS para obtener una recomendación."; authPanel.open = true; return; }
-    if (session.busy) { feedback.textContent = "JARVIS está atendiendo otra solicitud. Intenta cuando termine."; return; }
+    if (session.busy) { feedback.textContent = "JARVIS está ocupado. Intenta de nuevo en un momento."; return; }
     session.busy = true; updateButtons(); explainBtn.disabled = true;
-    feedback.textContent = "JARVIS está analizando este asunto…";
-    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español sencillo el contexto, propósito y recomendación para este asunto. Resuelve las decisiones técnicas rutinarias sin consultarme. No inventes datos. Registro: "+JSON.stringify(item)})})
-      .then(data => { if (!data.result || !data.result.answer) throw new Error("No se recibió una explicación"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
-      .catch(err => { feedback.textContent = "No pude obtener la recomendación: "+err.message; })
+    feedback.textContent = "Analizando asunto…";
+    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español claro el propósito y recomienda la mejor decisión ejecutiva para este registro: "+JSON.stringify(item)})})
+      .then(data => { if (!data.result || !data.result.answer) throw new Error("Sin respuesta del servidor"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
+      .catch(err => { feedback.textContent = "No se pudo obtener la explicación: "+err.message; })
       .finally(() => { session.busy = false; explainBtn.disabled = false; updateButtons(); });
   });
   card.appendChild(explainBtn);
-  explanation.textContent = "Registro técnico interno. No necesitas aprobarlo sin una explicación y recomendación de JARVIS.";
+  explanation.textContent = "Haz clic en explicar para ver la recomendación y detalles de JARVIS.";
   card.appendChild(explanation);
 
   if (item.url && item.url.startsWith("https://")) {
     const link = document.createElement("a");
     link.href = item.url;
-    link.textContent = "Revisar en GitHub";
+    link.textContent = "Ver en enlace externo";
     card.appendChild(link);
   }
 
@@ -358,78 +363,41 @@ function renderWork(item) {
   card.className = "item-card";
   const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `${item.id || "PMOA"} · ${item.status || ""}`;
+  meta.textContent = `${item.id || "PMOA"}`;
 
   const title = document.createElement("p");
   title.textContent = item.title || "";
 
   card.append(meta, title);
 
-  // Explicación sencilla en español
   const explanation = document.createElement("p");
   explanation.className = "item-explanation";
-  const issueId = (item.id || "").toUpperCase();
   const explainBtn = document.createElement("button");
   explainBtn.type = "button";
   explainBtn.className = "secondary";
-  explainBtn.textContent = "Explícame y recomiéndame qué hacer";
+  explainBtn.textContent = "Explicar y recomendar";
   explainBtn.addEventListener("click", () => {
     let feedback = card.querySelector(".context-feedback");
     if (!feedback) { feedback = document.createElement("p"); feedback.className = "context-feedback"; feedback.setAttribute("role","status"); card.appendChild(feedback); }
     if (!session.token) { feedback.textContent = "Conéctate a JARVIS para obtener una recomendación."; authPanel.open = true; return; }
-    if (session.busy) { feedback.textContent = "JARVIS está atendiendo otra solicitud. Intenta cuando termine."; return; }
+    if (session.busy) { feedback.textContent = "JARVIS está ocupado. Intenta más tarde."; return; }
     session.busy = true; updateButtons(); explainBtn.disabled = true;
-    feedback.textContent = "JARVIS está analizando este asunto…";
-    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español sencillo el contexto, propósito y recomendación para este asunto. Resuelve las decisiones técnicas rutinarias sin consultarme. No inventes datos. Registro: "+JSON.stringify(item)})})
-      .then(data => { if (!data.result || !data.result.answer) throw new Error("No se recibió una explicación"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
-      .catch(err => { feedback.textContent = "No pude obtener la recomendación: "+err.message; })
+    feedback.textContent = "Analizando objetivo…";
+    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español claro el objetivo y recomienda los pasos clave para este asunto: "+JSON.stringify(item)})})
+      .then(data => { if (!data.result || !data.result.answer) throw new Error("Sin respuesta"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
+      .catch(err => { feedback.textContent = "Error: "+err.message; })
       .finally(() => { session.busy = false; explainBtn.disabled = false; updateButtons(); });
   });
   card.appendChild(explainBtn);
-  explanation.textContent = "Trabajo interno. No requiere que redactes comentarios técnicos.";
+  explanation.textContent = "Haz clic para consultar la recomendación estratégica de este asunto.";
   card.appendChild(explanation);
 
   if (item.url && item.url.startsWith("https://")) {
     const link = document.createElement("a");
     link.href = item.url;
-    link.textContent = "Ver en GitHub";
+    link.textContent = "Ver detalles";
     card.appendChild(link);
   }
-
-  if (session.token && session.githubConnected && item.id) {
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
-
-    const commentBtn = document.createElement("button");
-    commentBtn.type = "button";
-    commentBtn.className = "secondary compact";
-    commentBtn.textContent = "Comentar";
-    commentBtn.addEventListener("click", () => {
-      const comment = prompt("Escribe el comentario para el Issue:");
-      if (comment && comment.trim()) {
-        triggerGithubAction("comment", item.id, comment.trim());
-      }
-    });
-
-    const closeIssueBtn = document.createElement("button");
-    closeIssueBtn.type = "button";
-    closeIssueBtn.className = "secondary compact";
-    closeIssueBtn.textContent = "Cerrar Issue";
-    closeIssueBtn.addEventListener("click", () => {
-      if (confirm("¿Estás seguro de cerrar este Issue permanentemente?")) {
-        triggerGithubAction("close_issue", item.id);
-      }
-    });
-
-    actions.append(commentBtn, closeIssueBtn);
-    card.appendChild(actions);
-  } else if (item.id) {
-    const note = document.createElement("p");
-    note.className = "item-meta";
-    note.textContent = "Acción no disponible: Conecta GitHub y autentícate para comentar o cerrar.";
-    card.appendChild(note);
-  }
-
   return card;
 }
 
@@ -477,7 +445,7 @@ async function deleteMemory(selector) {
     renderMemoryPanel(res.permanent_rules || [], res.facts || []);
     setMemoryMessage("Memoria actualizada.", false);
   } catch (err) {
-    setMemoryMessage(`Error al borrar memoria: ${err.message}`, true);
+    setMemoryMessage(`Error: ${err.message}`, true);
   }
 }
 
@@ -493,7 +461,7 @@ function applyServerState(data) {
   clearAndAppendText(
     resultsList,
     results,
-    "Aún no hay respuestas de Gemini en esta sesión.",
+    "Aún no hay respuestas en esta sesión.",
     renderResult
   );
   clearAndAppendText(
@@ -534,7 +502,7 @@ connectBtn.addEventListener("click", async () => {
   }
 
   connectBtn.disabled = true;
-  setAuthMessage("Verificando conexión...", false);
+  setAuthMessage("Conectando...", false);
   session.baseUrl = baseUrl;
   session.token = "";
 
@@ -549,22 +517,12 @@ connectBtn.addEventListener("click", async () => {
     const state = await apiRequest("/api/state", { method: "GET" });
     applyServerState(state);
 
-    const caps = state.capabilities || {};
-    const extras = ["Web"];
-    if (caps.claude) extras.push("Claude");
-    if (caps.openai) extras.push("OpenAI");
-    if (caps.google_drive) extras.push("Drive");
-    if (caps.onedrive) extras.push("OneDrive");
-    if (caps.dropbox) extras.push("Dropbox");
-    const ghNote = state.github_connected ? " · GitHub" : "";
-    connectionStatus.textContent = login.gemini_configured
-      ? `Conectado · Gemini + ${extras.join(" + ")}${ghNote}.`
-      : "Conectado al servidor privado · Falta GEMINI_API_KEY en el servidor.";
+    connectionStatus.textContent = "Conectado al servidor privado.";
     connectionStatus.className = "availability connected";
     disconnectBtn.hidden = false;
     memoryPanel.hidden = false;
     authPanel.open = false;
-    setAuthMessage("Sesión privada activa en memoria.", false);
+    setAuthMessage("Sesión activa.", false);
   } catch (err) {
     session.token = "";
     connectionStatus.textContent = "Sin conexión al servidor privado.";
@@ -583,7 +541,7 @@ disconnectBtn.addEventListener("click", () => {
   passcodeInput.value = "";
   disconnectBtn.hidden = true;
   memoryPanel.hidden = true;
-  connectionStatus.textContent = "Sesión cerrada. Sin conexión al servidor privado.";
+  connectionStatus.textContent = "Sesión cerrada.";
   connectionStatus.className = "availability";
   setAuthMessage("Desconectado.", false);
   updateButtons();
@@ -599,9 +557,9 @@ async function saveManualMemory(kind) {
     });
     memoryInput.value = "";
     renderMemoryPanel(res.permanent_rules || [], res.facts || []);
-    setMemoryMessage(kind === "rule" ? "Regla permanente guardada." : "Hecho guardado en memoria.", false);
+    setMemoryMessage("Guardado en memoria.", false);
   } catch (err) {
-    setMemoryMessage(`Error al guardar memoria: ${err.message}`, true);
+    setMemoryMessage(`Error: ${err.message}`, true);
   }
 }
 
@@ -619,7 +577,7 @@ sendBtn.addEventListener("click", async () => {
 
   session.busy = true;
   updateButtons();
-  setInstructionMessage("JARVIS está trabajando…", false);
+  setInstructionMessage("JARVIS está procesando tu solicitud…", false);
 
   try {
     const data = await apiRequest("/api/ask", {
@@ -635,15 +593,8 @@ sendBtn.addEventListener("click", async () => {
     if (Array.isArray(data.work_items)) {
       clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
     }
-    if (Array.isArray(data.learned_memory) && data.learned_memory.length > 0) {
-      const mem = await apiRequest("/api/memory", { method: "GET" });
-      renderMemoryPanel(mem.permanent_rules || [], mem.facts || []);
-    }
     instruction.value = "";
-    const learnedMsg = Array.isArray(data.learned_memory) && data.learned_memory.length > 0
-      ? ` · Aprendido en memoria (${data.learned_memory.length}).`
-      : "";
-    setInstructionMessage(`Respuesta lista.${learnedMsg}`, false);
+    setInstructionMessage("Respuesta lista.", false);
   } catch (err) {
     if (err.status === 401) {
       session.token = "";
@@ -652,7 +603,7 @@ sendBtn.addEventListener("click", async () => {
       connectionStatus.textContent = "Sesión expirada. Vuelve a conectar.";
       connectionStatus.className = "availability";
     }
-    setInstructionMessage(`Error al consultar Gemini: ${err.message}`, true);
+    setInstructionMessage(`Error: ${err.message}`, true);
   } finally {
     session.busy = false;
     updateButtons();
@@ -663,26 +614,19 @@ if (researchBtn) {
   researchBtn.addEventListener("click", async () => {
     const prompt = instruction.value.trim();
     if (!prompt || !session.token) return;
-
     session.busy = true;
     updateButtons();
-    setInstructionMessage("Investigando en paralelo (Web, IAs y nubes conectadas)...", false);
-
+    setInstructionMessage("Investigando a fondo…", false);
     try {
       const data = await apiRequest("/api/research", {
         method: "POST",
         body: JSON.stringify({ prompt }),
       });
-      const current = Array.from(resultsList.querySelectorAll("article"));
-      if (current.length === 0) resultsList.replaceChildren();
       resultsList.prepend(renderResult(data.result));
       instruction.value = "";
-      const models = Array.isArray(data.active_models) && data.active_models.length
-        ? data.active_models.join(", ")
-        : "Gemini";
-      setInstructionMessage(`Investigación completada (${models}).`, false);
+      setInstructionMessage("Investigación completada.", false);
     } catch (err) {
-      setInstructionMessage(`Error en investigación: ${err.message}`, true);
+      setInstructionMessage(`Error: ${err.message}`, true);
     } finally {
       session.busy = false;
       updateButtons();
@@ -693,18 +637,14 @@ if (researchBtn) {
 improveBtn.addEventListener("click", async () => {
   const prompt = instruction.value.trim();
   if (!prompt || !session.token) return;
-
   session.busy = true;
   updateButtons();
-  setInstructionMessage("Generando especificación y enviando mejora a GitHub...", false);
-
+  setInstructionMessage("Mejorando JARVIS…", false);
   try {
     const data = await apiRequest("/api/improve", {
       method: "POST",
       body: JSON.stringify({ prompt }),
     });
-    const current = Array.from(resultsList.querySelectorAll("article"));
-    if (current.length === 0) resultsList.replaceChildren();
     resultsList.prepend(renderResult(data.result));
     if (Array.isArray(data.decisions)) {
       clearAndAppendText(decisionsList, data.decisions, "No hay decisiones pendientes.", renderDecision);
@@ -713,13 +653,13 @@ improveBtn.addEventListener("click", async () => {
       clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
     }
     instruction.value = "";
-    if (data.github_connected && data.issue && data.issue.number) {
-      setInstructionMessage(`Automejora creada en GitHub: Issue #${data.issue.number}.`, false);
+    if (data.github_connected && Number.isInteger(data.issue?.number)) {
+      setInstructionMessage(`Mejora registrada en GitHub: #${data.issue.number}.`, false);
     } else {
-      setInstructionMessage("Plan de mejora generado. Configura JARVIS_GITHUB_TOKEN en Cloud Run para automatizar el PR.", false);
+      setInstructionMessage("Plan generado, pero no se creó un asunto en GitHub.", true);
     }
   } catch (err) {
-    setInstructionMessage(`Error en automejora: ${err.message}`, true);
+    setInstructionMessage(`Error: ${err.message}`, true);
   } finally {
     session.busy = false;
     updateButtons();
@@ -731,9 +671,9 @@ copyBtn.addEventListener("click", async () => {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    setInstructionMessage("Instrucción copiada al portapapeles.", false);
+    setInstructionMessage("Copiado al portapapeles.", false);
   } catch {
-    setInstructionMessage("No se pudo copiar automáticamente. Usa copiar manualmente.", true);
+    setInstructionMessage("No se pudo copiar.", true);
   }
 });
 

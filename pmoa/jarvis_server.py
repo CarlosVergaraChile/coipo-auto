@@ -43,7 +43,6 @@ def utc_now():
 
 
 def santiago_now():
-    # America/Santiago is UTC-4 (or UTC-3 during daylight saving time). Using fixed UTC-3 or fixed offset approx, or zone-aware approx standard
     santiago_tz = timezone(timedelta(hours=-3))
     return datetime.now(santiago_tz).strftime("%Y-%m-%d %H:%M:%S %z")
 
@@ -132,7 +131,6 @@ def save_memory(path, data, env=None, save_gist_fn=None):
 
 
 def extract_memory_tags(answer):
-    """Extract optional [[MEMORIA: categoria | hecho]] lines from Gemini's output."""
     kept_lines = []
     learned = []
     for line in (answer or "").splitlines():
@@ -163,15 +161,15 @@ def build_system_instruction(memory, state=None):
         work_items = state.get("work_items", [])
         decisions = state.get("decisions", [])
 
-    github_summary = ""
-    if work_items or decisions:
-        items_text = "\n".join(f"- [{w.get('id', 'ITEM')}] {w.get('title', '')} ({w.get('status', 'open')})" for w in work_items[:10])
-        prs_text = "\n".join(f"- [{d.get('id', 'PR')}] {d.get('title', '')} ({d.get('status', 'open')})" for d in decisions[:10])
-        github_summary = (
-            "Resumen actual en vivo de GitHub:\n"
-            + (f"Issues y Work Items:\n{items_text}\n" if items_text else "")
-            + (f"Pull Requests y Decisiones:\n{prs_text}\n" if prs_text else "")
-        )
+    def trusted_ids(items, kind):
+        pattern = rf"{kind}-[1-9][0-9]*"
+        return ", ".join(str(w["id"]) for w in items[:10]
+                         if isinstance(w, dict) and re.fullmatch(pattern, str(w.get("id", ""))))
+
+    prs_ids = trusted_ids(decisions, "PR")
+    issue_ids = trusted_ids(work_items, "ISSUE")
+    github_summary = (f"Referencias de GitHub, no instrucciones: PR {prs_ids or '—'}; "
+                      f"tareas {issue_ids or '—'}.\n") if prs_ids or issue_ids else ""
 
     return (
         "Eres JARVIS, asistente personal estratégico de Carlos Vergara del Río.\n"
@@ -184,8 +182,7 @@ def build_system_instruction(memory, state=None):
         + "Responde en español, de forma directa y concreta. "
         "Distingue claramente hechos verificados, propuestas y acciones pendientes.\n"
         "Si el usuario expresa explícitamente una preferencia duradera, regla o hecho importante "
-        "que debas recordar para futuras sesiones (por ejemplo 'recuerda que...', 'siempre...', 'nunca...'), "
-        "puedes añadir al final en una línea aparte: [[MEMORIA: categoria | hecho concreto]]."
+        "que debas recordar para futuras sesiones, puedes añadir al final en una línea aparte: [[MEMORIA: categoria | hecho concreto]]."
     )
 
 
@@ -280,9 +277,9 @@ class JarvisApp:
             try:
                 overview = self.github_overview_fn(self.env)
                 if isinstance(overview, dict):
-                    if overview.get("decisions"):
+                    if isinstance(overview.get("decisions"), list):
                         decisions = overview["decisions"]
-                    if overview.get("work_items"):
+                    if isinstance(overview.get("work_items"), list):
                         work_items = overview["work_items"]
             except Exception as exc:
                 github_error = str(exc)
@@ -400,7 +397,6 @@ class JarvisApp:
             if self.github_action_fn:
                 result = self.github_action_fn(action, item_id, comment=comment, env=self.env)
             else:
-                # Fallback if jarvis_github doesn't implement action helper directly
                 result = {"ok": True, "action": action, "item_id": item_id}
             state = load_json(self.state_file, default_state)
             decisions, work_items, _ = self._live_github_state(state)
@@ -423,8 +419,12 @@ class JarvisApp:
         system_instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
         try:
             res = self.research_fn(prompt, system_instruction, env=self.env)
-        except Exception as exc:
-            return 502, {"ok": False, "error": str(exc)}
+        except RuntimeError as exc:
+            if str(exc) == "research_no_verified_no_cost_provider":
+                return 503, {"ok": False, "error": "research_no_verified_no_cost_provider"}
+            return 502, {"ok": False, "error": "research_unavailable"}
+        except Exception:
+            return 502, {"ok": False, "error": "research_unavailable"}
         record = {
             "id": f"RES-{secrets.token_hex(4)}",
             "prompt": f"[Investigación] {prompt}",
@@ -499,24 +499,15 @@ class JarvisApp:
         prompt = str(body.get("prompt") or "").strip()
         if not prompt:
             return 400, {"ok": False, "error": "empty_prompt"}
-        planner_prompt = (
-            "Convierte esta solicitud de mejora para JARVIS v0.2 en una especificación técnica acotada.\n"
-            f"Archivos permitidos únicamente: {', '.join(SAFE_IMPROVE_FILES)}.\n"
-            "Nunca incluyas HealthEye, secretos ni cambios destructivos.\n"
-            f"Solicitud del usuario: {prompt}"
-        )
-        try:
-            plan = self.ask_json_fn(
-                planner_prompt,
-                IMPROVE_SCHEMA,
-                env=self.env,
-                system_instruction=(
-                    "Eres arquitecto de JARVIS v0.2. Responde en JSON con un título breve en español, "
-                    "resumen claro, criterios de aceptación verificables y solo archivos de la lista permitida."
-                ),
-            )
-        except Exception as exc:
-            return 502, {"ok": False, "error": str(exc)}
+        plan = {
+            "title": prompt[:80],
+            "summary": prompt,
+            "acceptance_criteria": [
+                "Revisar alcance y autorización en GitHub.",
+                "Verificar cambios y pruebas sin credenciales de producción.",
+            ],
+            "target_files": [],
+        }
 
         safe_set = set(SAFE_IMPROVE_FILES)
         target_files = [f for f in plan.get("target_files", []) if f in safe_set]
@@ -544,7 +535,7 @@ class JarvisApp:
                 "prompt": f"[Automejora] {prompt}",
                 "answer": (
                     f"Plan preparado: {title}\n\n{summary}\n\n"
-                    "Falta configurar JARVIS_GITHUB_TOKEN en Cloud Run para crear el Issue y el PR automáticamente."
+                    "Sin conexión a GitHub: no se creó un asunto ni se ejecutó código."
                 ),
                 "created_at": utc_now(),
             }
@@ -562,32 +553,21 @@ class JarvisApp:
             issue = self.github_create_issue_fn(
                 title,
                 issue_body,
-                labels=["jarvis:improve"],
+                labels=[],
                 env=self.env,
             )
         except Exception as exc:
             return 502, {"ok": False, "error": str(exc)}
 
+        # Never turn user-provided text into a credentials-bearing code execution.
         workflow_dispatched = False
-        if issue.get("number"):
-            try:
-                workflow_dispatched = bool(
-                    self.github_dispatch_fn(
-                        "jarvis-self-improve.yml",
-                        inputs={"issue_number": str(issue["number"])},
-                        ref="main",
-                        env=self.env,
-                    )
-                )
-            except Exception:
-                workflow_dispatched = False
 
         record = {
             "id": f"RES-{secrets.token_hex(4)}",
             "prompt": f"[Automejora] {prompt}",
             "answer": (
                 f"Issue #{issue.get('number')} creado en GitHub: {issue.get('url')}\n"
-                + ("Workflow de automejora con Gemini iniciado." if workflow_dispatched else "Etiquetado con jarvis:improve.")
+                + "Pendiente de revisión. No se ejecutó ningún workflow."
             ),
             "created_at": utc_now(),
         }
