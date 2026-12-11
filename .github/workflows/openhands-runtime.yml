@@ -1,0 +1,23 @@
+name: OpenHands runtime
+on:
+  push:
+    branches: [coipo/openhands-evaluation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - run: |
+          docker volume create canvas-state
+          docker run -d --name canvas -p 127.0.0.1:8000:8000 -v canvas-state:/home/openhands/.openhands ghcr.io/openhands/agent-canvas:1.53.0
+          for i in $(seq 1 60); do
+            if curl -fsSL http://127.0.0.1:8000/canvas -o /tmp/canvas.html; then test -s /tmp/canvas.html; exit 0; fi
+            sleep 5
+          done
+          docker logs canvas
+          exit 1
+      - if: always()
+        run: docker rm -f canvas || true
