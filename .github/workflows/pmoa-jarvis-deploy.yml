@@ -3,7 +3,7 @@ name: PMOA JARVIS deploy
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/pmoa-jarvis-deploy.yml']
+    paths: ['.github/workflows/pmoa-jarvis-deploy.yml', 'jarvis/**']
   workflow_dispatch:
     inputs:
       confirm_production:
