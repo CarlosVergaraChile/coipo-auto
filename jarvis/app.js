@@ -523,6 +523,16 @@ instruction.addEventListener("input", () => {
   updateButtons();
 });
 
+// Keyboard shortcut: Ctrl+Enter to send instruction
+instruction.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    if (!sendBtn.disabled) {
+      e.preventDefault();
+      sendBtn.click();
+    }
+  }
+});
+
 sendBtn.addEventListener("click", async () => {
   const prompt = instruction.value.trim();
   if (!prompt || !session.token) return;
