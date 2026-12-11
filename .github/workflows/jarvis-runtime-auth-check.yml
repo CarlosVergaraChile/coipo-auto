@@ -1,0 +1,40 @@
+name: JARVIS runtime authentication check
+on:
+  push:
+    branches: [fix/jarvis-github-auth-check]
+    paths: ['.github/workflows/jarvis-runtime-auth-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate deployed runtime
+        env:
+          ACCESS: ${{ secrets.JARVIS_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          base='https://jarvis-backend-3x2dlbf2pa-uc.a.run.app'
+          def req(path,data=None,token=None):
+              h={'Content-Type':'application/json'}
+              if token: h['Authorization']='Bearer '+token
+              q=urllib.request.Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers=h)
+              try:
+                  with urllib.request.urlopen(q,timeout=25) as r: return r.status,json.load(r)
+              except urllib.error.HTTPError as e: return e.code,{}
+          s,b=req('/health')
+          print('health HTTP',s,'github configured:',b.get('github_connected'))
+          s,_=req('/api/state')
+          print('unauthenticated state HTTP',s)
+          s,b=req('/api/login',{'passcode':os.environ['ACCESS']})
+          print('login HTTP',s)
+          if s!=200 or not b.get('token'): raise SystemExit(1)
+          s,b=req('/api/state',token=b['token'])
+          error=str(b.get('github_error') or '')
+          print('authenticated state HTTP',s,'github configured:',b.get('github_connected'),'github error present:',bool(error))
+          print('github error category:',next((x for x in ['401','403','404','unauthorized'] if x in error.lower()),'other' if error else 'none'))
+          raise SystemExit(int(s!=200 or bool(error) or not b.get('github_connected')))
+          PY
