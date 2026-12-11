@@ -415,20 +415,30 @@ function applyServerState(data) {
   renderMemoryPanel(data.memory_rules || [], data.memory_facts || []);
 }
 
-async function apiRequest(path, options = {}) {
+async function apiRequest(path, options = {}, retries = 2) {
   const url = session.baseUrl.replace(/\/+$/, "") + path;
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (session.token) {
     headers.Authorization = `Bearer ${session.token}`;
   }
-  const response = await fetch(url, { ...options, headers });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(data.error || `HTTP ${response.status}`);
-    err.status = response.status;
-    throw err;
+  
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, { ...options, headers });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const err = new Error(data.error || `HTTP ${response.status}`);
+        err.status = response.status;
+        throw err;
+      }
+      return data;
+    } catch (err) {
+      if (attempt === retries || (err.status && err.status < 500 && err.status !== 429)) {
+        throw err;
+      }
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 500));
+    }
   }
-  return data;
 }
 
 connectBtn.addEventListener("click", async () => {

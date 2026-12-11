@@ -129,7 +129,6 @@ def perform_github_action(action, item_id, comment="", env=None, transport=urlop
             return {"ok": status in (200, 204), "action": action, "item_id": item_id}
 
     if action == "reject":
-        # Close PR or Issue depending on prefix
         if item_id.startswith("PR-"):
             pr_number = item_id.removeprefix("PR-")
             status, _ = _request("PATCH", f"/repos/{repo}/pulls/{pr_number}", token, body={"state": "closed"}, transport=transport)
@@ -203,9 +202,7 @@ def save_memory_to_gist(memory_data, env=None, transport=urlopen):
         else:
             payload["public"] = False
             status, data = _request("POST", "/gists", token, body=payload, transport=transport)
-            new_id = data.get(
-                "id"
-            )
+            new_id = data.get("id")
             if new_id and isinstance(env, dict):
                 env["JARVIS_GIST_ID"] = new_id
             return status in (200, 201)
