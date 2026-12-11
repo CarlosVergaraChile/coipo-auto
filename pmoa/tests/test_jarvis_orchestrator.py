@@ -63,6 +63,26 @@ class JarvisOrchestratorTests(unittest.TestCase):
         self.assertEqual(res2["active_sources"], ["Google Drive"])
         self.assertEqual(res2["items"][0]["title"], "Plan.docx")
 
+    def test_google_drive_oauth_refresh_token(self):
+        oauth_env = {
+            "GOOGLE_DRIVE_CLIENT_ID": "cid",
+            "GOOGLE_DRIVE_CLIENT_SECRET": "csec",
+            "GOOGLE_DRIVE_REFRESH_TOKEN": "rtok",
+        }
+        self.assertTrue(jarvis_sources.capabilities(oauth_env)["google_drive"])
+
+        def fake_transport(req, timeout=12):
+            if "oauth2.googleapis.com/token" in req.full_url:
+                return _FakeResp({"access_token": "fresh-ya29"})
+            if "googleapis.com/drive" in req.full_url:
+                self.assertEqual(req.headers.get("Authorization"), "Bearer fresh-ya29")
+                return _FakeResp({"files": [{"name": "Estrategia.pdf", "webViewLink": "https://drive.google.com/file/d/2"}]})
+            return _FakeResp({})
+
+        res = jarvis_sources.gather_sources("Estrategia", env=oauth_env, transport=fake_transport)
+        self.assertEqual(res["active_sources"], ["Google Drive"])
+        self.assertEqual(res["items"][0]["title"], "Estrategia.pdf")
+
     def test_orchestrator_runs_parallel_research_and_reports_honest_sources(self):
         def fake_sources(prompt, env=None, transport=None, system_instruction=None, max_output_tokens=4096, web_search=True):
             return {

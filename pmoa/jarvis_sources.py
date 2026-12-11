@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 
@@ -24,9 +24,38 @@ def _post_json(url, headers, body, transport=urlopen):
         return json.loads(resp.read(524288).decode("utf-8"))
 
 
+def _google_drive_access_token(env, transport=urlopen):
+    cid = (env.get("GOOGLE_DRIVE_CLIENT_ID") or "").strip()
+    csec = (env.get("GOOGLE_DRIVE_CLIENT_SECRET") or "").strip()
+    rtok = (env.get("GOOGLE_DRIVE_REFRESH_TOKEN") or "").strip()
+    if cid and csec and rtok:
+        body = urlencode({
+            "client_id": cid,
+            "client_secret": csec,
+            "refresh_token": rtok,
+            "grant_type": "refresh_token",
+        }).encode("utf-8")
+        req = Request(
+            "https://oauth2.googleapis.com/token",
+            data=body,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        with transport(req, timeout=12) as resp:
+            data = json.loads(resp.read(65536).decode("utf-8"))
+        return (data.get("access_token") or "").strip()
+    return (env.get("GOOGLE_DRIVE_TOKEN") or "").strip()
+
+
 def search_google_drive(query, env=None, transport=urlopen):
     env = os.environ if env is None else env
-    token = (env.get("GOOGLE_DRIVE_TOKEN") or "").strip()
+    has_oauth = all(
+        (env.get(k) or "").strip()
+        for k in ("GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN")
+    )
+    if not has_oauth and not (env.get("GOOGLE_DRIVE_TOKEN") or "").strip():
+        return {"source": "Google Drive", "configured": False, "items": []}
+    token = _google_drive_access_token(env, transport=transport)
     if not token:
         return {"source": "Google Drive", "configured": False, "items": []}
     safe_q = query.replace("'", " ")[:80]
@@ -80,13 +109,17 @@ def search_dropbox(query, env=None, transport=urlopen):
 
 def capabilities(env=None):
     env = os.environ if env is None else env
+    has_gdrive_oauth = all(
+        (env.get(k) or "").strip()
+        for k in ("GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN")
+    )
     return {
         "web_search": True,
         "claude": bool((env.get("ANTHROPIC_API_KEY") or env.get("ANTHROPIC_APY_KEY") or "").strip()),
         "openai": bool((env.get("OPENAI_API_KEY") or "").strip()),
         "deepseek": bool((env.get("DEEPSEEK_API_KEY") or "").strip()),
         "perplexity": bool((env.get("PERPLEXITY_API_KEY") or "").strip()),
-        "google_drive": bool((env.get("GOOGLE_DRIVE_TOKEN") or "").strip()),
+        "google_drive": bool((env.get("GOOGLE_DRIVE_TOKEN") or "").strip() or has_gdrive_oauth),
         "onedrive": bool((env.get("ONEDRIVE_ACCESS_TOKEN") or "").strip()),
         "dropbox": bool((env.get("DROPBOX_ACCESS_TOKEN") or "").strip()),
     }

@@ -43,6 +43,9 @@ jobs:
           DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           PERPLEXITY_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
           GDRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
+          GDRIVE_CID: ${{ secrets.GOOGLE_DRIVE_CLIENT_ID }}
+          GDRIVE_CSEC: ${{ secrets.GOOGLE_DRIVE_CLIENT_SECRET }}
+          GDRIVE_RTOK: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
           ONEDRIVE_TOKEN: ${{ secrets.ONEDRIVE_ACCESS_TOKEN }}
           DROPBOX_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
           REGION: ${{ inputs.region || 'us-central1' }}
@@ -60,6 +63,9 @@ jobs:
             if [ -n "$DEEPSEEK_KEY" ]; then echo "DEEPSEEK_API_KEY: \"${DEEPSEEK_KEY}\""; fi
             if [ -n "$PERPLEXITY_KEY" ]; then echo "PERPLEXITY_API_KEY: \"${PERPLEXITY_KEY}\""; fi
             if [ -n "$GDRIVE_TOKEN" ]; then echo "GOOGLE_DRIVE_TOKEN: \"${GDRIVE_TOKEN}\""; fi
+            if [ -n "$GDRIVE_CID" ]; then echo "GOOGLE_DRIVE_CLIENT_ID: \"${GDRIVE_CID}\""; fi
+            if [ -n "$GDRIVE_CSEC" ]; then echo "GOOGLE_DRIVE_CLIENT_SECRET: \"${GDRIVE_CSEC}\""; fi
+            if [ -n "$GDRIVE_RTOK" ]; then echo "GOOGLE_DRIVE_REFRESH_TOKEN: \"${GDRIVE_RTOK}\""; fi
             if [ -n "$ONEDRIVE_TOKEN" ]; then echo "ONEDRIVE_ACCESS_TOKEN: \"${ONEDRIVE_TOKEN}\""; fi
             if [ -n "$DROPBOX_TOKEN" ]; then echo "DROPBOX_ACCESS_TOKEN: \"${DROPBOX_TOKEN}\""; fi
           } > "$ENV_FILE"
