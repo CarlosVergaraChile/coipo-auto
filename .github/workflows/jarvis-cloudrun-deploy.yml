@@ -1,6 +1,12 @@
 name: JARVIS Cloud Run deploy
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'jarvis/**'
+      - 'pmoa/jarvis_*.py'
+      - 'Dockerfile.jarvis'
   workflow_dispatch:
     inputs:
       region:
@@ -31,19 +37,30 @@ jobs:
         env:
           GEMINI_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_JEY }}
           ACCESS_TOKEN: ${{ secrets.JARVIS_ACCESS_TOKEN }}
+          GH_PAT: ${{ secrets.JARVIS_GITHUB_TOKEN }}
+          REGION: ${{ inputs.region || 'us-central1' }}
         run: |
           test -n "$GEMINI_KEY" || { echo "Missing GEMINI_API_KEY"; exit 1; }
           test -n "$ACCESS_TOKEN" || { echo "Missing JARVIS_ACCESS_TOKEN"; exit 1; }
           cp Dockerfile.jarvis Dockerfile
+          ENV_FILE=$(mktemp)
+          {
+            echo "GEMINI_API_KEY: \"${GEMINI_KEY}\""
+            echo "JARVIS_ACCESS_TOKEN: \"${ACCESS_TOKEN}\""
+            if [ -n "$GH_PAT" ]; then
+              echo "JARVIS_GITHUB_TOKEN: \"${GH_PAT}\""
+            fi
+          } > "$ENV_FILE"
           gcloud run deploy jarvis-backend \
             --project lithe-catbird-498815-t0 \
-            --region "${{ inputs.region }}" \
+            --region "${REGION}" \
             --source . \
             --allow-unauthenticated \
             --memory 256Mi \
             --cpu 1 \
             --max-instances 2 \
-            --set-env-vars "GEMINI_API_KEY=${GEMINI_KEY},JARVIS_ACCESS_TOKEN=${ACCESS_TOKEN}"
-          URL=$(gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${{ inputs.region }}" --format='value(status.url)')
+            --env-vars-file "$ENV_FILE"
+          rm -f "$ENV_FILE"
+          URL=$(gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${REGION}" --format='value(status.url)')
           echo "JARVIS_BACKEND_URL=$URL"
           curl -fsS "${URL}/health"

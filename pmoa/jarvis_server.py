@@ -1,4 +1,4 @@
-"""Private HTTP backend for JARVIS v0.2 with token auth, persistent memory, and Gemini integration."""
+"""Private HTTP backend for JARVIS v0.2 with token auth, active memory, GitHub sync, and Gemini integration."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -8,10 +8,12 @@ import json
 import mimetypes
 import os
 from pathlib import Path
+import re
 import secrets
 from urllib.parse import urlparse
 
 from pmoa import jarvis_gemini
+from pmoa import jarvis_github
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 JARVIS_DIR = REPO_ROOT / "jarvis"
@@ -21,6 +23,17 @@ ALLOWED_ORIGINS = {
     "https://carlosvergaradelrio.online",
     "https://www.carlosvergaradelrio.online",
 }
+SAFE_IMPROVE_FILES = [
+    "jarvis/index.html",
+    "jarvis/styles.css",
+    "jarvis/app.js",
+    "pmoa/jarvis_server.py",
+    "pmoa/jarvis_gemini.py",
+    "pmoa/jarvis_github.py",
+    "pmoa/tests/test_jarvis_static.py",
+    "pmoa/tests/test_jarvis_server.py",
+]
+MEMORY_TAG_RE = re.compile(r"^\[\[MEMORIA:\s*([^|\]]+?)\s*\|\s*(.+?)\s*\]\]$", re.IGNORECASE)
 
 
 def utc_now():
@@ -89,6 +102,23 @@ def save_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def extract_memory_tags(answer):
+    """Extract optional [[MEMORIA: categoria | hecho]] lines from Gemini's output."""
+    kept_lines = []
+    learned = []
+    for line in (answer or "").splitlines():
+        match = MEMORY_TAG_RE.match(line.strip())
+        if match:
+            category = match.group(1).strip()[:40] or "hecho"
+            text = match.group(2).strip()[:500]
+            if text:
+                learned.append((category, text))
+        else:
+            kept_lines.append(line)
+    clean_answer = "\n".join(kept_lines).strip()
+    return clean_answer, learned
+
+
 def build_system_instruction(memory):
     rules = "\n".join(f"- {r}" for r in memory.get("permanent_rules", []))
     facts = "\n".join(
@@ -103,16 +133,46 @@ def build_system_instruction(memory):
         f"{rules}\n"
         + (f"Hechos verificados recientes:\n{facts}\n" if facts else "")
         + "Responde en español, de forma directa y concreta. "
-        "Distingue claramente hechos verificados, propuestas y acciones pendientes."
+        "Distingue claramente hechos verificados, propuestas y acciones pendientes.\n"
+        "Si el usuario expresa explícitamente una preferencia duradera, regla o hecho importante "
+        "que debas recordar para futuras sesiones (por ejemplo 'recuerda que...', 'siempre...', 'nunca...'), "
+        "puedes añadir al final en una línea aparte: [[MEMORIA: categoria | hecho concreto]]."
     )
 
 
+IMPROVE_SCHEMA = {
+    "type": "OBJECT",
+    "required": ["title", "summary", "acceptance_criteria", "target_files"],
+    "properties": {
+        "title": {"type": "STRING"},
+        "summary": {"type": "STRING"},
+        "acceptance_criteria": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "target_files": {"type": "ARRAY", "items": {"type": "STRING"}},
+    },
+}
+
+
 class JarvisApp:
-    def __init__(self, *, env=None, state_file=None, memory_file=None, ask_fn=None):
+    def __init__(
+        self,
+        *,
+        env=None,
+        state_file=None,
+        memory_file=None,
+        ask_fn=None,
+        ask_json_fn=None,
+        github_overview_fn=None,
+        github_create_issue_fn=None,
+        github_dispatch_fn=None,
+    ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
         self.memory_file = Path(memory_file) if memory_file else DEFAULT_MEMORY_FILE
         self.ask_fn = ask_fn or jarvis_gemini.ask
+        self.ask_json_fn = ask_json_fn or jarvis_gemini.ask_json
+        self.github_overview_fn = github_overview_fn or jarvis_github.fetch_repo_overview
+        self.github_create_issue_fn = github_create_issue_fn or jarvis_github.create_issue
+        self.github_dispatch_fn = github_dispatch_fn or jarvis_github.dispatch_workflow
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
@@ -122,6 +182,9 @@ class JarvisApp:
 
     def gemini_configured(self):
         return bool(self.env.get("GEMINI_API_KEY") or self.env.get("GEMINI_KEY"))
+
+    def github_configured(self):
+        return bool(jarvis_github.github_token(self.env))
 
     def issue_session_token(self):
         exp = int(datetime.now(timezone.utc).timestamp()) + 12 * 3600
@@ -152,6 +215,22 @@ class JarvisApp:
         expected = hmac.new(self.signing_secret, f"{exp_s}.{nonce}".encode("utf-8"), hashlib.sha256).hexdigest()
         return hmac.compare_digest(sig, expected)
 
+    def _live_github_state(self, state):
+        decisions = state.get("decisions", [])
+        work_items = state.get("work_items", [])
+        github_error = None
+        if self.github_configured():
+            try:
+                overview = self.github_overview_fn(self.env)
+                if isinstance(overview, dict):
+                    if overview.get("decisions"):
+                        decisions = overview["decisions"]
+                    if overview.get("work_items"):
+                        work_items = overview["work_items"]
+            except Exception as exc:
+                github_error = str(exc)
+        return decisions, work_items, github_error
+
     def handle_login(self, body):
         master = self.access_token()
         if not master:
@@ -163,30 +242,93 @@ class JarvisApp:
             "ok": True,
             "token": self.issue_session_token(),
             "gemini_configured": self.gemini_configured(),
+            "github_connected": self.github_configured(),
         }
 
     def handle_state(self):
         state = load_json(self.state_file, default_state)
         memory = load_json(self.memory_file, default_memory)
-        return 200, {
+        decisions, work_items, github_error = self._live_github_state(state)
+        payload = {
             "ok": True,
             "gemini_configured": self.gemini_configured(),
-            "decisions": state.get("decisions", []),
+            "github_connected": self.github_configured(),
+            "decisions": decisions,
             "results": state.get("results", [])[-10:],
-            "work_items": state.get("work_items", []),
+            "work_items": work_items,
             "memory_count": len(memory.get("facts", [])),
+            "memory_rules": memory.get("permanent_rules", []),
+            "memory_facts": memory.get("facts", [])[-30:],
+        }
+        if github_error:
+            payload["github_error"] = github_error
+        return 200, payload
+
+    def handle_memory_list(self):
+        memory = load_json(self.memory_file, default_memory)
+        return 200, {
+            "ok": True,
+            "permanent_rules": memory.get("permanent_rules", []),
+            "facts": memory.get("facts", []),
         }
 
     def handle_memory_add(self, body):
         text = str(body.get("text") or "").strip()
-        category = str(body.get("category") or "hecho").strip()[:40]
+        kind = str(body.get("kind") or "fact").strip().lower()
+        category = str(body.get("category") or "hecho").strip()[:40] or "hecho"
         if not text or len(text) > 1000:
             return 400, {"ok": False, "error": "invalid_memory_entry"}
         memory = load_json(self.memory_file, default_memory)
+        if kind == "rule":
+            rules = memory.setdefault("permanent_rules", [])
+            if text not in rules:
+                rules.append(text)
+            save_json(self.memory_file, memory)
+            return 200, {
+                "ok": True,
+                "kind": "rule",
+                "permanent_rules": rules,
+                "facts": memory.get("facts", []),
+            }
         entry = {"id": f"MEM-{secrets.token_hex(4)}", "category": category, "text": text, "created_at": utc_now()}
         memory.setdefault("facts", []).append(entry)
         save_json(self.memory_file, memory)
-        return 200, {"ok": True, "entry": entry}
+        return 200, {
+            "ok": True,
+            "kind": "fact",
+            "entry": entry,
+            "permanent_rules": memory.get("permanent_rules", []),
+            "facts": memory.get("facts", []),
+        }
+
+    def handle_memory_delete(self, body):
+        memory = load_json(self.memory_file, default_memory)
+        entry_id = str(body.get("id") or "").strip()
+        rule_index = body.get("rule_index")
+        if entry_id:
+            facts = memory.get("facts", [])
+            updated = [f for f in facts if f.get("id") != entry_id]
+            if len(updated) == len(facts):
+                return 404, {"ok": False, "error": "memory_not_found"}
+            memory["facts"] = updated
+            save_json(self.memory_file, memory)
+            return 200, {
+                "ok": True,
+                "permanent_rules": memory.get("permanent_rules", []),
+                "facts": updated,
+            }
+        if isinstance(rule_index, int):
+            rules = memory.get("permanent_rules", [])
+            if rule_index < 0 or rule_index >= len(rules):
+                return 404, {"ok": False, "error": "rule_not_found"}
+            rules.pop(rule_index)
+            save_json(self.memory_file, memory)
+            return 200, {
+                "ok": True,
+                "permanent_rules": rules,
+                "facts": memory.get("facts", []),
+            }
+        return 400, {"ok": False, "error": "missing_memory_selector"}
 
     def handle_ask(self, body):
         prompt = str(body.get("prompt") or "").strip()
@@ -196,23 +338,156 @@ class JarvisApp:
         state = load_json(self.state_file, default_state)
         system_instruction = build_system_instruction(memory)
         try:
-            answer = self.ask_fn(prompt, env=self.env, system_instruction=system_instruction)
+            raw_answer = self.ask_fn(prompt, env=self.env, system_instruction=system_instruction)
         except Exception as exc:
             return 502, {"ok": False, "error": str(exc)}
+
+        clean_answer, learned_pairs = extract_memory_tags(raw_answer)
+        learned_entries = []
+        if learned_pairs:
+            existing = {f.get("text", "").strip().lower() for f in memory.get("facts", [])}
+            for category, text in learned_pairs:
+                if text.lower() not in existing:
+                    entry = {
+                        "id": f"MEM-{secrets.token_hex(4)}",
+                        "category": category,
+                        "text": text,
+                        "created_at": utc_now(),
+                    }
+                    memory.setdefault("facts", []).append(entry)
+                    existing.add(text.lower())
+                    learned_entries.append(entry)
+            if learned_entries:
+                save_json(self.memory_file, memory)
+
         record = {
             "id": f"RES-{secrets.token_hex(4)}",
             "prompt": prompt,
-            "answer": answer,
+            "answer": clean_answer or raw_answer,
             "created_at": utc_now(),
         }
         state.setdefault("results", []).append(record)
         state["results"] = state["results"][-50:]
         save_json(self.state_file, state)
+        decisions, work_items, _ = self._live_github_state(state)
         return 200, {
             "ok": True,
             "result": record,
-            "decisions": state.get("decisions", []),
-            "work_items": state.get("work_items", []),
+            "learned_memory": learned_entries,
+            "memory_facts": memory.get("facts", [])[-30:],
+            "decisions": decisions,
+            "work_items": work_items,
+        }
+
+    def handle_improve(self, body):
+        prompt = str(body.get("prompt") or "").strip()
+        if not prompt:
+            return 400, {"ok": False, "error": "empty_prompt"}
+        planner_prompt = (
+            "Convierte esta solicitud de mejora para JARVIS v0.2 en una especificación técnica acotada.\n"
+            f"Archivos permitidos únicamente: {', '.join(SAFE_IMPROVE_FILES)}.\n"
+            "Nunca incluyas HealthEye, secretos ni cambios destructivos.\n"
+            f"Solicitud del usuario: {prompt}"
+        )
+        try:
+            plan = self.ask_json_fn(
+                planner_prompt,
+                IMPROVE_SCHEMA,
+                env=self.env,
+                system_instruction=(
+                    "Eres arquitecto de JARVIS v0.2. Responde en JSON con un título breve en español, "
+                    "resumen claro, criterios de aceptación verificables y solo archivos de la lista permitida."
+                ),
+            )
+        except Exception as exc:
+            return 502, {"ok": False, "error": str(exc)}
+
+        safe_set = set(SAFE_IMPROVE_FILES)
+        target_files = [f for f in plan.get("target_files", []) if f in safe_set]
+        if not target_files:
+            target_files = ["jarvis/app.js", "pmoa/jarvis_server.py"]
+        title = f"[JARVIS] {str(plan.get('title') or prompt)[:80]}".strip()
+        summary = str(plan.get("summary") or prompt).strip()
+        criteria = [str(c).strip() for c in plan.get("acceptance_criteria", []) if str(c).strip()]
+        criteria_md = "\n".join(f"- [ ] {c}" for c in criteria) or "- [ ] Pruebas unitarias en verde"
+        files_md = "\n".join(f"- `{f}`" for f in target_files)
+        issue_body = (
+            "## Solicitud de automejora desde JARVIS\n\n"
+            f"{summary}\n\n"
+            f"**Instrucción original:** {prompt}\n\n"
+            "### Criterios de aceptación\n"
+            f"{criteria_md}\n\n"
+            "### Archivos sugeridos\n"
+            f"{files_md}\n"
+        )
+
+        state = load_json(self.state_file, default_state)
+        if not self.github_configured():
+            record = {
+                "id": f"RES-{secrets.token_hex(4)}",
+                "prompt": f"[Automejora] {prompt}",
+                "answer": (
+                    f"Plan preparado: {title}\n\n{summary}\n\n"
+                    "Falta configurar JARVIS_GITHUB_TOKEN en Cloud Run para crear el Issue y el PR automáticamente."
+                ),
+                "created_at": utc_now(),
+            }
+            state.setdefault("results", []).append(record)
+            state["results"] = state["results"][-50:]
+            save_json(self.state_file, state)
+            return 200, {
+                "ok": True,
+                "github_connected": False,
+                "plan": {**plan, "title": title, "target_files": target_files},
+                "result": record,
+            }
+
+        try:
+            issue = self.github_create_issue_fn(
+                title,
+                issue_body,
+                labels=["jarvis:improve"],
+                env=self.env,
+            )
+        except Exception as exc:
+            return 502, {"ok": False, "error": str(exc)}
+
+        workflow_dispatched = False
+        if issue.get("number"):
+            try:
+                workflow_dispatched = bool(
+                    self.github_dispatch_fn(
+                        "jarvis-self-improve.yml",
+                        inputs={"issue_number": str(issue["number"])},
+                        ref="main",
+                        env=self.env,
+                    )
+                )
+            except Exception:
+                workflow_dispatched = False
+
+        record = {
+            "id": f"RES-{secrets.token_hex(4)}",
+            "prompt": f"[Automejora] {prompt}",
+            "answer": (
+                f"Issue #{issue.get('number')} creado en GitHub: {issue.get('url')}\n"
+                + ("Workflow de automejora con Gemini iniciado." if workflow_dispatched else "Etiquetado con jarvis:improve.")
+            ),
+            "created_at": utc_now(),
+        }
+        state.setdefault("results", []).append(record)
+        state["results"] = state["results"][-50:]
+        save_json(self.state_file, state)
+        decisions, work_items, _ = self._live_github_state(state)
+        return 200, {
+            "ok": True,
+            "github_connected": True,
+            "issue": issue,
+            "workflow_dispatched": workflow_dispatched,
+            "plan": {**plan, "title": title, "target_files": target_files},
+            "result": record,
+            "decisions": decisions,
+            "work_items": work_items,
         }
 
 
@@ -273,11 +548,17 @@ def make_handler(app):
                     "service": "jarvis-v0.2",
                     "gemini_configured": app.gemini_configured(),
                     "auth_configured": bool(app.access_token()),
+                    "github_connected": app.github_configured(),
                 })
             if path == "/api/state":
                 if not app.verify_bearer(self.headers.get("Authorization")):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
                 status, payload = app.handle_state()
+                return self._send_json(status, payload)
+            if path == "/api/memory":
+                if not app.verify_bearer(self.headers.get("Authorization")):
+                    return self._send_json(401, {"ok": False, "error": "unauthorized"})
+                status, payload = app.handle_memory_list()
                 return self._send_json(status, payload)
             if path in {"/", "/jarvis", "/jarvis/", "/jarvis/index.html", "/jarvis/styles.css", "/jarvis/app.js"}:
                 rel = "index.html" if path in {"/", "/jarvis", "/jarvis/"} else path.removeprefix("/jarvis/")
@@ -307,8 +588,14 @@ def make_handler(app):
             if path == "/api/ask":
                 status, payload = app.handle_ask(body)
                 return self._send_json(status, payload)
+            if path == "/api/improve":
+                status, payload = app.handle_improve(body)
+                return self._send_json(status, payload)
             if path == "/api/memory":
                 status, payload = app.handle_memory_add(body)
+                return self._send_json(status, payload)
+            if path == "/api/memory/delete":
+                status, payload = app.handle_memory_delete(body)
                 return self._send_json(status, payload)
             return self._send_json(404, {"ok": False, "error": "not_found"})
 

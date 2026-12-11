@@ -37,13 +37,30 @@
       </div>
     </details>
 
+    <details id="memory-panel" class="auth-panel" hidden>
+      <summary>Memoria activa y reglas permanentes (<span id="memory-count">0</span>)</summary>
+      <div class="auth-fields">
+        <div>
+          <label for="memory-input">Agregar hecho o regla permanente</label>
+          <input id="memory-input" type="text" autocomplete="off" placeholder="Ej.: Priorizar respuestas ejecutivas en español">
+        </div>
+        <div class="actions">
+          <button id="save-fact-btn" type="button" class="secondary">Guardar hecho</button>
+          <button id="save-rule-btn" type="button" class="secondary">Guardar regla</button>
+        </div>
+        <p id="memory-status" role="status"></p>
+        <div id="memory-list"></div>
+      </div>
+    </details>
+
     <section class="instructions" aria-labelledby="instructions-title">
       <h2 id="instructions-title">Instrucciones</h2>
       <label for="instruction">¿Qué quieres investigar, diseñar, construir o decidir?</label>
       <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
-      <p id="instruction-help">Conecta el servidor privado para enviar directamente a Gemini, o copia la instrucción localmente.</p>
+      <p id="instruction-help">Conecta el servidor privado para consultar a Gemini o lanzar una automejora verificada en GitHub.</p>
       <div class="actions">
         <button id="send-instruction" type="button" disabled>Enviar a JARVIS</button>
+        <button id="improve-btn" type="button" class="secondary" disabled>Automejorar en GitHub</button>
         <button id="copy-instruction" type="button" class="secondary" disabled>Copiar instrucción</button>
         <a class="action-link" href="https://gemini.google.com/">Abrir Gemini</a>
       </div>

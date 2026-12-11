@@ -8,8 +8,17 @@ const connectBtn = document.getElementById("connect-btn");
 const disconnectBtn = document.getElementById("disconnect-btn");
 const authStatus = document.getElementById("auth-status");
 
+const memoryPanel = document.getElementById("memory-panel");
+const memoryCountEl = document.getElementById("memory-count");
+const memoryInput = document.getElementById("memory-input");
+const saveFactBtn = document.getElementById("save-fact-btn");
+const saveRuleBtn = document.getElementById("save-rule-btn");
+const memoryStatus = document.getElementById("memory-status");
+const memoryList = document.getElementById("memory-list");
+
 const instruction = document.getElementById("instruction");
 const sendBtn = document.getElementById("send-instruction");
+const improveBtn = document.getElementById("improve-btn");
 const copyBtn = document.getElementById("copy-instruction");
 const instructionStatus = document.getElementById("instruction-status");
 
@@ -22,6 +31,7 @@ let session = {
   baseUrl: "",
   token: "",
   busy: false,
+  githubConnected: false,
 };
 
 function isValidBackendUrl(raw) {
@@ -47,6 +57,7 @@ function updateButtons() {
   const hasText = Boolean(instruction.value.trim());
   copyBtn.disabled = !hasText;
   sendBtn.disabled = !hasText || !session.token || session.busy;
+  improveBtn.disabled = !hasText || !session.token || session.busy;
 }
 
 function setAuthMessage(text, isError) {
@@ -57,6 +68,11 @@ function setAuthMessage(text, isError) {
 function setInstructionMessage(text, isError) {
   instructionStatus.textContent = text;
   instructionStatus.className = isError ? "status-error" : "";
+}
+
+function setMemoryMessage(text, isError) {
+  memoryStatus.textContent = text;
+  memoryStatus.className = isError ? "status-error" : "";
 }
 
 function clearAndAppendText(container, items, emptyText, renderItem) {
@@ -81,6 +97,12 @@ function renderDecision(item) {
   const title = document.createElement("p");
   title.textContent = item.title || "";
   card.append(meta, title);
+  if (item.url && item.url.startsWith("https://")) {
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.textContent = "Revisar en GitHub";
+    card.appendChild(link);
+  }
   return card;
 }
 
@@ -95,7 +117,45 @@ function renderResult(item) {
   const answerEl = document.createElement("p");
   answerEl.className = "item-answer";
   answerEl.textContent = item.answer || "";
-  card.append(meta, promptEl, answerEl);
+
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  const copyAnsBtn = document.createElement("button");
+  copyAnsBtn.type = "button";
+  copyAnsBtn.className = "secondary compact";
+  copyAnsBtn.textContent = "Copiar";
+  copyAnsBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(item.answer || "");
+      copyAnsBtn.textContent = "Copiado";
+      setTimeout(() => { copyAnsBtn.textContent = "Copiar"; }, 1500);
+    } catch {
+      setInstructionMessage("No se pudo copiar al portapapeles.", true);
+    }
+  });
+
+  const rememberBtn = document.createElement("button");
+  rememberBtn.type = "button";
+  rememberBtn.className = "secondary compact";
+  rememberBtn.textContent = "Recordar";
+  rememberBtn.addEventListener("click", async () => {
+    const summary = `${item.prompt || ""}: ${(item.answer || "").slice(0, 240)}`.trim();
+    if (!summary || !session.token) return;
+    try {
+      const memRes = await apiRequest("/api/memory", {
+        method: "POST",
+        body: JSON.stringify({ kind: "fact", category: "resultado", text: summary }),
+      });
+      renderMemoryPanel(memRes.permanent_rules || [], memRes.facts || []);
+      rememberBtn.textContent = "Guardado";
+      rememberBtn.disabled = true;
+    } catch (err) {
+      setMemoryMessage(`Error al guardar: ${err.message}`, true);
+    }
+  });
+
+  actions.append(copyAnsBtn, rememberBtn);
+  card.append(meta, promptEl, answerEl, actions);
   return card;
 }
 
@@ -117,7 +177,56 @@ function renderWork(item) {
   return card;
 }
 
+function renderMemoryPanel(rules, facts) {
+  const safeRules = Array.isArray(rules) ? rules : [];
+  const safeFacts = Array.isArray(facts) ? facts : [];
+  memoryCountEl.textContent = String(safeRules.length + safeFacts.length);
+  memoryList.replaceChildren();
+
+  safeRules.forEach((ruleText, index) => {
+    const row = document.createElement("div");
+    row.className = "memory-row";
+    const span = document.createElement("span");
+    span.textContent = `[Regla] ${ruleText}`;
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "secondary compact";
+    delBtn.textContent = "Quitar";
+    delBtn.addEventListener("click", () => deleteMemory({ rule_index: index }));
+    row.append(span, delBtn);
+    memoryList.appendChild(row);
+  });
+
+  [...safeFacts].reverse().forEach((fact) => {
+    const row = document.createElement("div");
+    row.className = "memory-row";
+    const span = document.createElement("span");
+    span.textContent = `[${fact.category || "hecho"}] ${fact.text || ""}`;
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "secondary compact";
+    delBtn.textContent = "Quitar";
+    delBtn.addEventListener("click", () => deleteMemory({ id: fact.id }));
+    row.append(span, delBtn);
+    memoryList.appendChild(row);
+  });
+}
+
+async function deleteMemory(selector) {
+  try {
+    const res = await apiRequest("/api/memory/delete", {
+      method: "POST",
+      body: JSON.stringify(selector),
+    });
+    renderMemoryPanel(res.permanent_rules || [], res.facts || []);
+    setMemoryMessage("Memoria actualizada.", false);
+  } catch (err) {
+    setMemoryMessage(`Error al borrar memoria: ${err.message}`, true);
+  }
+}
+
 function applyServerState(data) {
+  session.githubConnected = Boolean(data.github_connected);
   clearAndAppendText(
     decisionsList,
     data.decisions,
@@ -137,6 +246,7 @@ function applyServerState(data) {
     "No hay trabajos activos registrados.",
     renderWork
   );
+  renderMemoryPanel(data.memory_rules || [], data.memory_facts || []);
 }
 
 async function apiRequest(path, options = {}) {
@@ -179,20 +289,24 @@ connectBtn.addEventListener("click", async () => {
     });
     passcodeInput.value = "";
     session.token = login.token;
+    session.githubConnected = Boolean(login.github_connected);
     const state = await apiRequest("/api/state", { method: "GET" });
     applyServerState(state);
 
+    const ghNote = state.github_connected ? " · GitHub sincronizado." : "";
     connectionStatus.textContent = login.gemini_configured
-      ? "Conectado al servidor privado · Gemini listo."
+      ? `Conectado al servidor privado · Gemini listo${ghNote}`
       : "Conectado al servidor privado · Falta GEMINI_API_KEY en el servidor.";
     connectionStatus.className = "availability connected";
     disconnectBtn.hidden = false;
+    memoryPanel.hidden = false;
     authPanel.open = false;
     setAuthMessage("Sesión privada activa en memoria.", false);
   } catch (err) {
     session.token = "";
     connectionStatus.textContent = "Sin conexión al servidor privado.";
     connectionStatus.className = "availability";
+    memoryPanel.hidden = true;
     setAuthMessage(`Error de conexión: ${err.message}`, true);
   } finally {
     connectBtn.disabled = false;
@@ -202,13 +316,34 @@ connectBtn.addEventListener("click", async () => {
 
 disconnectBtn.addEventListener("click", () => {
   session.token = "";
+  session.githubConnected = false;
   passcodeInput.value = "";
   disconnectBtn.hidden = true;
+  memoryPanel.hidden = true;
   connectionStatus.textContent = "Sesión cerrada. Sin conexión al servidor privado.";
   connectionStatus.className = "availability";
   setAuthMessage("Desconectado.", false);
   updateButtons();
 });
+
+async function saveManualMemory(kind) {
+  const text = memoryInput.value.trim();
+  if (!text || !session.token) return;
+  try {
+    const res = await apiRequest("/api/memory", {
+      method: "POST",
+      body: JSON.stringify({ kind, category: kind === "rule" ? "regla" : "manual", text }),
+    });
+    memoryInput.value = "";
+    renderMemoryPanel(res.permanent_rules || [], res.facts || []);
+    setMemoryMessage(kind === "rule" ? "Regla permanente guardada." : "Hecho guardado en memoria.", false);
+  } catch (err) {
+    setMemoryMessage(`Error al guardar memoria: ${err.message}`, true);
+  }
+}
+
+saveFactBtn.addEventListener("click", () => saveManualMemory("fact"));
+saveRuleBtn.addEventListener("click", () => saveManualMemory("rule"));
 
 instruction.addEventListener("input", () => {
   setInstructionMessage("", false);
@@ -237,12 +372,20 @@ sendBtn.addEventListener("click", async () => {
     if (Array.isArray(data.work_items)) {
       clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
     }
+    if (Array.isArray(data.learned_memory) && data.learned_memory.length > 0) {
+      const mem = await apiRequest("/api/memory", { method: "GET" });
+      renderMemoryPanel(mem.permanent_rules || [], mem.facts || []);
+    }
     instruction.value = "";
-    setInstructionMessage("Respuesta recibida de Gemini.", false);
+    const learnedMsg = Array.isArray(data.learned_memory) && data.learned_memory.length > 0
+      ? ` · Aprendido en memoria (${data.learned_memory.length}).`
+      : "";
+    setInstructionMessage(`Respuesta recibida de Gemini.${learnedMsg}`, false);
   } catch (err) {
     if (err.status === 401) {
       session.token = "";
       disconnectBtn.hidden = true;
+      memoryPanel.hidden = true;
       connectionStatus.textContent = "Sesión expirada. Vuelve a conectar.";
       connectionStatus.className = "availability";
     }
@@ -253,26 +396,51 @@ sendBtn.addEventListener("click", async () => {
   }
 });
 
-copyBtn.addEventListener("click", async () => {
-  const text = instruction.value.trim();
-  if (!text) return;
+improveBtn.addEventListener("click", async () => {
+  const prompt = instruction.value.trim();
+  if (!prompt || !session.token) return;
+
+  session.busy = true;
+  updateButtons();
+  setInstructionMessage("Generando especificación y enviando mejora a GitHub...", false);
 
   try {
-    await navigator.clipboard.writeText(text);
-    setInstructionMessage("Instrucción copiada.", false);
-  } catch {
-    instruction.focus();
-    instruction.select();
-    setInstructionMessage("Copia el texto seleccionado con el menú de tu dispositivo.", false);
+    const data = await apiRequest("/api/improve", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    });
+    const current = Array.from(resultsList.querySelectorAll("article"));
+    if (current.length === 0) resultsList.replaceChildren();
+    resultsList.prepend(renderResult(data.result));
+    if (Array.isArray(data.decisions)) {
+      clearAndAppendText(decisionsList, data.decisions, "No hay decisiones pendientes.", renderDecision);
+    }
+    if (Array.isArray(data.work_items)) {
+      clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
+    }
+    instruction.value = "";
+    if (data.github_connected && data.issue && data.issue.number) {
+      setInstructionMessage(`Automejora creada en GitHub: Issue #${data.issue.number}.`, false);
+    } else {
+      setInstructionMessage("Plan de mejora generado. Configura JARVIS_GITHUB_TOKEN en Cloud Run para automatizar el PR.", false);
+    }
+  } catch (err) {
+    setInstructionMessage(`Error en automejora: ${err.message}`, true);
+  } finally {
+    session.busy = false;
+    updateButtons();
   }
 });
 
-window.addEventListener("pageshow", (event) => {
-  if (!event.persisted) return;
-  instruction.value = "";
-  passcodeInput.value = "";
-  session.token = "";
-  updateButtons();
+copyBtn.addEventListener("click", async () => {
+  const text = instruction.value.trim();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    setInstructionMessage("Instrucción copiada al portapapeles.", false);
+  } catch {
+    setInstructionMessage("No se pudo copiar automáticamente. Usa copiar manualmente.", true);
+  }
 });
 
 updateButtons();
