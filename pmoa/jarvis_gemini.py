@@ -97,7 +97,7 @@ def ask_json(
     *,
     system_instruction=None,
     max_output_tokens=4096,
-    timeout=60,
+    timeout=120,
 ):
     text = _call_gemini(
         prompt,

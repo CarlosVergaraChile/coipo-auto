@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -19,7 +21,7 @@ SAFE_FILES = (
     "pmoa/tests/test_jarvis_server.py",
 )
 MAX_CONTEXT_BYTES = 80_000
-MAX_OUTPUT_BYTES = 96_000
+MAX_OUTPUT_BYTES = 160_000
 
 CHANGE_SCHEMA = {
     "type": "OBJECT",
@@ -53,6 +55,22 @@ def safe_target(workspace: Path, relative: str) -> Path:
     return target
 
 
+def infer_target_files(request_text: str):
+    mentioned = [f for f in SAFE_FILES if f in request_text]
+    if mentioned:
+        if "pmoa/tests/test_jarvis_server.py" not in mentioned and any(
+            f.startswith("pmoa/jarvis_") for f in mentioned
+        ):
+            mentioned.append("pmoa/tests/test_jarvis_server.py")
+        return mentioned
+    return [
+        "jarvis/app.js",
+        "pmoa/jarvis_server.py",
+        "pmoa/jarvis_github.py",
+        "pmoa/tests/test_jarvis_server.py",
+    ]
+
+
 def collect_context(workspace: Path, target_files=None) -> dict:
     chosen = [f for f in (target_files or SAFE_FILES) if f in SAFE_FILES]
     if not chosen:
@@ -81,7 +99,8 @@ def apply_improvement(
     if not isinstance(request_text, str) or not request_text.strip():
         raise ValueError("empty_improvement_request")
     ask_json_fn = ask_json_fn or jarvis_gemini.ask_json
-    snapshot = collect_context(workspace, target_files=target_files)
+    selected = target_files or infer_target_files(request_text)
+    snapshot = collect_context(workspace, target_files=selected)
     prompt = json.dumps(
         {
             "request": request_text.strip(),
@@ -91,6 +110,7 @@ def apply_improvement(
                 "No tocar HealthEye ni archivos fuera de allowed_files.",
                 "Preservar las 4 secciones de jarvis/index.html, CSP, autocomplete=off, type=button, y cero localStorage/sessionStorage.",
                 "Preservar los 3 enlaces estáticos exactos de jarvis/index.html requeridos por test_jarvis_static.py.",
+                "Incluye en files ÚNICAMENTE los archivos que realmente modificaste (no devuelvas archivos sin cambios).",
                 "Devolver contenido UTF-8 completo para cada archivo modificado.",
             ],
         },
@@ -102,9 +122,9 @@ def apply_improvement(
         env=env,
         system_instruction=(
             "Eres el ingeniero autónomo de JARVIS v0.2. Implementa mejoras acotadas, limpias y verificables "
-            "devolviendo JSON válido con summary y files completos."
+            "devolviendo JSON válido con summary y únicamente los archivos modificados."
         ),
-        max_output_tokens=8192,
+        max_output_tokens=32768,
     )
     entries = result.get("files")
     if not isinstance(entries, list) or not entries:
@@ -153,13 +173,15 @@ def run_verification(workspace: Path) -> None:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Apply a Gemini self-improvement to JARVIS v0.2.")
-    parser.add_argument("--request", required=True, help="Improvement request text")
+    parser.add_argument("--request", help="Improvement request text")
+    parser.add_argument("--request-env", default="IMPROVE_REQUEST", help="Env var holding request text")
     parser.add_argument("--workspace", default=".", help="Repository root")
     parser.add_argument("--skip-verify", action="store_true", help="Skip unit/syntax checks")
     args = parser.parse_args(argv)
 
+    request_text = args.request or os.environ.get(args.request_env, "")
     workspace = Path(args.workspace).resolve()
-    outcome = apply_improvement(workspace, args.request)
+    outcome = apply_improvement(workspace, request_text)
     if not args.skip_verify:
         run_verification(workspace)
     print(json.dumps(outcome, ensure_ascii=False))

@@ -50,7 +50,9 @@ jobs:
           if [ -n "$ISSUE_NUM" ]; then
             TITLE=$(gh issue view "$ISSUE_NUM" --repo "${{ github.repository }}" --json title --jq '.title')
             BODY=$(gh issue view "$ISSUE_NUM" --repo "${{ github.repository }}" --json body --jq '.body')
-            REQ="${TITLE}\n\n${BODY}"
+            REQ="${TITLE}
+
+          ${BODY}"
             BRANCH="jarvis/improve-issue-${ISSUE_NUM}-${{ github.run_number }}"
           elif [ -n "$DIRECT_REQ" ]; then
             REQ="$DIRECT_REQ"
@@ -60,7 +62,7 @@ jobs:
             exit 1
           fi
           python3 - <<'PY' "$REQ" "$BRANCH" >> "$GITHUB_OUTPUT"
-          import os, sys
+          import sys
           req, branch = sys.argv[1], sys.argv[2]
           print(f"branch={branch}")
           print("request<<EOF_REQ")
@@ -74,12 +76,13 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_JEY }}
           ISSUE_NUM: ${{ github.event.issue.number || inputs.issue_number }}
           GH_TOKEN: ${{ github.token }}
+          IMPROVE_REQUEST: ${{ steps.spec.outputs.request }}
         run: |
           test -n "$GEMINI_API_KEY" || { echo "Falta GEMINI_API_KEY"; exit 1; }
           git config user.name "jarvis-gemini[bot]"
           git config user.email "jarvis-gemini@users.noreply.github.com"
           git checkout -b "${{ steps.spec.outputs.branch }}"
-          OUTCOME=$(python3 -m pmoa.scripts.jarvis_self_improve --request "${{ steps.spec.outputs.request }}")
+          OUTCOME=$(python3 -m pmoa.scripts.jarvis_self_improve --request-env IMPROVE_REQUEST)
           echo "outcome=$OUTCOME" >> "$GITHUB_OUTPUT"
           SUMMARY=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["summary"])' "$OUTCOME")
           echo "summary=$SUMMARY" >> "$GITHUB_OUTPUT"
@@ -89,19 +92,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUM: ${{ github.event.issue.number || inputs.issue_number }}
+          SUMMARY: ${{ steps.apply.outputs.summary }}
         run: |
           git add jarvis pmoa
           if git diff --cached --quiet; then
             echo "No hubo cambios que commitear."
             exit 0
           fi
-          git commit -m "feat(jarvis): ${{ steps.apply.outputs.summary }}"
+          git commit -m "feat(jarvis): ${SUMMARY}"
           git push -u origin "${{ steps.spec.outputs.branch }}"
-          BODY="Automejora generada por **Gemini** (sin Codex) y verificada con \`node --check\` + \`unittest\`.\n\nResumen: ${{ steps.apply.outputs.summary }}"
+          BODY="Automejora generada por **Gemini** (sin Codex) y verificada con \`node --check\` + \`unittest\`.\n\nResumen: ${SUMMARY}"
           if [ -n "$ISSUE_NUM" ]; then
             BODY="${BODY}\n\nCloses #${ISSUE_NUM}"
           fi
-          PR_URL=$(gh pr create --repo "${{ github.repository }}" --base main --head "${{ steps.spec.outputs.branch }}" --title "JARVIS automejora: ${{ steps.apply.outputs.summary }}" --body "$(printf '%b' "$BODY")")
+          PR_URL=$(gh pr create --repo "${{ github.repository }}" --base main --head "${{ steps.spec.outputs.branch }}" --title "JARVIS automejora: ${SUMMARY}" --body "$(printf '%b' "$BODY")")
           echo "PR creada: $PR_URL"
           if [ -n "$ISSUE_NUM" ]; then
             gh issue comment "$ISSUE_NUM" --repo "${{ github.repository }}" --body "Propuesta lista y verificada con pruebas en verde: $PR_URL"
