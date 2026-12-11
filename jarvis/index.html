@@ -6,20 +6,20 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#f4f2e9">
-  <title>JARVIS v0.2</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+  <title>JARVIS v0.3</title>
+  <link rel="stylesheet" href="./styles.css?v=03">
+  <script src="./app.js?v=03" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <div class="identity"><h1>JARVIS</h1><span>v0.2</span></div>
+      <div class="identity"><h1>JARVIS</h1><span>v0.3</span></div>
       <p>Asistente personal estratégico</p>
       <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
     </header>
 
     <details id="auth-panel" class="auth-panel">
-      <summary>Conexión privada con Gemini</summary>
+      <summary>Conectar con JARVIS</summary>
       <div class="auth-fields">
         <div>
           <label for="backend-url">URL del servidor privado (HTTPS)</label>
@@ -59,7 +59,7 @@
       <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
       <p id="instruction-help">Conecta el servidor privado para consultar a Gemini o lanzar una automejora verificada en GitHub.</p>
       <div class="actions">
-        <button id="send-instruction" type="button" disabled>Enviar a JARVIS</button>
+        <button id="send-instruction" type="button" disabled>Enviar</button>
         <button id="research-btn" type="button" class="secondary" disabled>Investigar a fondo</button>
         <button id="improve-btn" type="button" class="secondary" disabled>Automejorar en GitHub</button>
         <button id="copy-instruction" type="button" class="secondary" disabled>Copiar instrucción</button>
@@ -80,7 +80,7 @@
       <section aria-labelledby="results-title">
         <h2 id="results-title">Resultados</h2>
         <div id="results-list">
-          <p>Aún no hay respuestas de Gemini en esta sesión.</p>
+          <p>Aquí aparecerán las respuestas de JARVIS.</p>
         </div>
         <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/53">Ver avances de JARVIS en GitHub</a>
       </section>
