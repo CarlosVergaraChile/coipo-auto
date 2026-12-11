@@ -1,4 +1,4 @@
-"""Private HTTP backend for JARVIS v0.2 with token auth, active memory, GitHub sync, and Gemini integration."""
+"""Private HTTP backend for JARVIS v0.2 with token auth, active memory, GitHub sync, Gemini integration, and COIPO orchestra coordination."""
 
 from datetime import datetime, timezone, timedelta
 import hashlib
@@ -92,6 +92,14 @@ def default_state():
                 "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/54",
             },
         ],
+        "orchestra": {
+            "agents": [
+                {"id": "jarvis-primary", "name": "JARVIS Core", "mode": "ON", "capabilities": ["orchestration", "reasoning"], "cost": 0.0, "available": True},
+                {"id": "dot-worker", "name": "Dot Assistant", "mode": "AUTO", "capabilities": ["execution", "coding"], "cost": 0.0, "available": True}
+            ],
+            "queue": [],
+            "reservations": []
+        }
     }
 
 
@@ -311,6 +319,7 @@ class JarvisApp:
             "decisions": decisions,
             "results": state.get("results", [])[-10:],
             "work_items": work_items,
+            "orchestra": state.get("orchestra", default_state()["orchestra"]),
             "memory_count": len(memory.get("facts", [])),
             "memory_rules": memory.get("permanent_rules", []),
             "memory_facts": memory.get("facts", [])[-30:],
@@ -318,6 +327,36 @@ class JarvisApp:
         if github_error:
             payload["github_error"] = github_error
         return 200, payload
+
+    def handle_orchestra_action(self, body):
+        action = str(body.get("action") or "").strip().lower()
+        state = load_json(self.state_file, default_state)
+        orchestra = state.setdefault("orchestra", default_state()["orchestra"])
+        if action == "update_agent":
+            agent_id = str(body.get("agent_id") or "").strip()
+            mode = str(body.get("mode") or "").strip().upper()
+            if mode not in ["OFF", "AUTO", "ON"]:
+                return 400, {"ok": False, "error": "invalid_mode"}
+            found = False
+            for agent in orchestra.get("agents", []):
+                if agent["id"] == agent_id:
+                    agent["mode"] = mode
+                    found = True
+                    break
+            if not found:
+                return 404, {"ok": False, "error": "agent_not_found"}
+            save_json(self.state_file, state)
+            return 200, {"ok": True, "orchestra": orchestra}
+        elif action == "enqueue":
+            task = str(body.get("task") or "").strip()
+            if not task:
+                return 400, {"ok": False, "error": "empty_task"}
+            queue = orchestra.setdefault("queue", [])
+            item = {"id": f"QUE-{secrets.token_hex(4)}", "task": task, "status": "queued", "created_at": utc_now()}
+            queue.append(item)
+            save_json(self.state_file, state)
+            return 200, {"ok": True, "orchestra": orchestra}
+        return 400, {"ok": False, "error": "unknown_orchestra_action"}
 
     def handle_memory_list(self):
         memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
@@ -559,7 +598,6 @@ class JarvisApp:
         except Exception as exc:
             return 502, {"ok": False, "error": str(exc)}
 
-        # Never turn user-provided text into a credentials-bearing code execution.
         workflow_dispatched = False
 
         record = {
@@ -693,6 +731,9 @@ def make_handler(app):
                 return self._send_json(status, payload)
             if path == "/api/github/action":
                 status, payload = app.handle_github_action(body)
+                return self._send_json(status, payload)
+            if path == "/api/orchestra":
+                status, payload = app.handle_orchestra_action(body)
                 return self._send_json(status, payload)
             if path == "/api/memory":
                 status, payload = app.handle_memory_add(body)
