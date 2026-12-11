@@ -33,6 +33,8 @@ jobs:
     timeout-minutes: 12
     env:
       GITHUB_TOKEN: ${{ github.token }}
+      PMOA_GEMINI_FREE_TIER_KEY: ${{ secrets.PMOA_GEMINI_FREE_TIER_KEY }}
+      PMOA_GEMINI_BILLING_DISABLED: ${{ secrets.PMOA_GEMINI_FREE_TIER_KEY != '' && 'true' || 'false' }}
       JARVIS_COORDINATION_BRANCH: jarvis-coordination
       PYTHONDONTWRITEBYTECODE: '1'
       ISSUE_NUMBER: ${{ github.event.issue.number }}

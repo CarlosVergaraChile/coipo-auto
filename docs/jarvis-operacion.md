@@ -71,3 +71,23 @@ comentarios `accepted`, `completed` o `blocked` se publican en el asunto.
 El modo OFF pausa nuevos despachos. La investigación conserva cambios del
 catálogo y señala licencias sin confirmar y proyectos archivados. Los cambios
 de código que resulten de la revisión siguen el proceso COIPO de PR.
+
+## Agentes y mantenimiento del portafolio
+
+El buzón admite `operation: review` para una revisión acotada de herramientas
+públicas por Gemini. Usa exclusivamente el secreto dedicado del nivel gratuito
+ya definido por PMOA. El encargo privado nunca se envía al proveedor. La
+respuesta debe ajustarse al contrato de salida y solo se registra el agente
+como verificado después de una ejecución exitosa. OFF prevalece sobre la
+selección. Los demás agentes necesitan un canal autorizado y comprobable para
+recibir encargos sin intervención.
+
+**COIPO portfolio maintenance** consulta semanalmente los repositorios COIPO
+conocidos y el catálogo de herramientas. El flujo registra accesos no
+verificables y decisiones de evaluación. Si cambia el catálogo, un trabajo
+independiente vuelve a obtener las fuentes y ejecuta la regresión. La
+integración automática abre una rama y un PR, y solo puede publicar
+`docs/coipo-maintenance.json`. El PR identifica la ejecución que lo verificó.
+Puede revertirse desde GitHub con el flujo habitual de revisión. Los cambios
+de código, permisos, configuración y despliegue de otros repositorios
+requieren sus respectivos canales y controles.

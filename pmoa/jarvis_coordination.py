@@ -100,8 +100,11 @@ class CoordinationStore:
 def snapshot(state):
     queue = {issue: "queued" for issue in state["queue"]}
     active = state.get("mailbox_reservation") or {}
+    verified_agents = set()
     for record in state.get("mailbox", {}).values():
         result = record.get("result")
+        if result and result["status"] == "completed" and record.get("agent"):
+            verified_agents.add(record["agent"])
         running = active.get("fence") == record["fence"] and active.get("until", 0) > time.time()
         queue[record["issue_number"]] = result["status"] if result else ("running" if running else "queued")
 
@@ -109,8 +112,9 @@ def snapshot(state):
         "status": "available",
         "agents": [
             {"id": agent_id, "name": name, "mode": state["modes"].get(agent_id, "AUTO"),
-             "connection": "unverified", "allocation": "blocked_unverified_quota",
-             "remaining_quota": None, "max_marginal_cost": None}
+             "connection": "verified" if agent_id in verified_agents else "unverified",
+             "allocation": "last_run_verified" if agent_id in verified_agents else "blocked_unverified_quota",
+             "remaining_quota": None, "max_marginal_cost": 0 if agent_id in verified_agents else None}
             for agent_id, name in AGENT_NAMES.items()
         ],
         "queue": [
