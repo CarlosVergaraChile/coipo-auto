@@ -1,0 +1,3 @@
+# Política económica permanente de JARVIS
+
+Priorizar herramientas gratuitas, código abierto maduro y suscripciones existentes. Usar prudentemente créditos prepagados únicamente después de verificar saldo, condiciones, costo máximo y ausencia de cargos adicionales. No asumir que una suscripción incluye API. No habilitar facturación, recargas, nuevos planes ni consumo que genere nuevos cargos sin autorización explícita de Carlos. Ante necesidad de gasto, presentar recomendación conjunta de agentes, alternativas gratuitas, costo máximo, beneficio y urgencia. Las decisiones técnicas rutinarias no requieren consulta. Registrar consumo y detener ejecución ante incertidumbre de costo. Aplicar a JARVIS, PMOA y agentes delegados.
