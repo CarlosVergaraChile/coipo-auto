@@ -39,3 +39,11 @@
 
 ## Preferencia tecnológica mainstream
 - Preferir componentes maduros, ampliamente adoptados, mantenidos, documentados y con ecosistema sólido. Reutilizar capacidades existentes antes de desarrollar. Una alternativa experimental requiere demostrar una ventaja material y superar pruebas aisladas antes de incorporarse a producción.
+
+## Ejecución efectiva y cierre por resultados
+- Distinguir solicitudes informativas de órdenes de acción. Una orden de acción exige cambios o resultados verificables, no únicamente análisis, planificación, despacho o informes.
+- Transmitir a cada ejecutor objetivo, alcance autorizado, operaciones concretas, criterios de aceptación y evidencia exigida. Verificar capacidad efectiva antes de asignar.
+- No equiparar aceptación, ejecución de una automatización o finalización técnica con cumplimiento del encargo. Sin evidencia de resultado, conservar estado pendiente o bloqueado; nunca marcar éxito.
+- Si un ejecutor devuelve solo un informe ante una orden de acción, registrar incumplimiento, reoptimizar la cartera, corregir instrucciones o reasignar por una ruta autorizada. Repetir dentro de límites de capacidad, seguridad, presupuesto y reintentos; evitar duplicados.
+- Preferir mecanismos de ejecución persistente cuando se requiera trabajo continuo. No prometer continuidad que el mecanismo no pueda proporcionar. Escalar únicamente bloqueos concretos tras agotar alternativas razonables.
+- Validar el resultado contra criterios de aceptación y conservar evidencia. Respetar controles de aprobación humana y producción vigentes.
