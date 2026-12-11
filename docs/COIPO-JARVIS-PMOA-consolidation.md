@@ -1,0 +1,3 @@
+# JARVIS sucede a PMOA
+
+JARVIS es la evolución de PMOA y la única identidad de producto activa. No desarrollar PMOA como producto paralelo. Reutilizar capacidades maduras de PMOA (orquestación, enrutamiento, ejecución, seguimiento, automatización y despliegue) dentro de JARVIS cuando sean útiles. Mantener nombres internos y rutas heredadas mientras existan dependencias; migrar con pruebas, compatibilidad y rollback. Retirar duplicidades únicamente después de verificar sustitución funcional. No borrar repositorios, datos ni automatizaciones sin verificar dependencias. Aplicar External First, Mainstream First, Android First, Autonomous First y Results First. Priorizar mejoras funcionales publicadas sobre inventarios y reportes.
