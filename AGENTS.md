@@ -36,3 +36,6 @@
 - Reoptimizar ante nuevos encargos, resultados, bloqueos, cambios de capacidad o mejores alternativas; mantener prioridades y asignaciones revisables. Evitar cambios que pierdan trabajo útil o violen reservas.
 - Supervisar activamente aceptación, progreso, resultados y evidencia. Ante desviaciones, aplicar rutas alternativas, reasignación, descomposición o sustitución de herramientas dentro del alcance autorizado; escalar solo bloqueos concretos no resolubles.
 - Comparar resultados reales con criterios de aceptación y costo total; retroalimentar decisiones futuras. No confundir despacho con ejecución ni actividad con valor. Mantener trazabilidad de decisiones y respetar controles humanos vigentes.
+
+## Preferencia tecnológica mainstream
+- Preferir componentes maduros, ampliamente adoptados, mantenidos, documentados y con ecosistema sólido. Reutilizar capacidades existentes antes de desarrollar. Una alternativa experimental requiere demostrar una ventaja material y superar pruebas aisladas antes de incorporarse a producción.
