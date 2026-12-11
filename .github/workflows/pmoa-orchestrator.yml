@@ -28,11 +28,13 @@ jobs:
   route:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.natural_request != '/pmoa gemini') ||
-      (github.event.action == 'opened' && !contains(github.event.issue.body || '', '```pmoa')) ||
-      (github.event_name == 'issues' && github.event.action == 'labeled' &&
-      (github.event.label.name == 'pmoa:natural' || github.event.label.name == 'pmoa:refine')) ||
-      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
-      github.event.comment.user.type == 'User')
+      (!startsWith(github.event.issue.title || '', '[COIPO mailbox] ') && (
+        (github.event.action == 'opened' && !contains(github.event.issue.body || '', '```pmoa')) ||
+        (github.event_name == 'issues' && github.event.action == 'labeled' &&
+         (github.event.label.name == 'pmoa:natural' || github.event.label.name == 'pmoa:refine')) ||
+        (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+         github.event.comment.user.type == 'User')
+      ))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
