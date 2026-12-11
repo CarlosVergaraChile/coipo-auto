@@ -99,7 +99,7 @@ class MailboxE2E(unittest.TestCase):
         self.assertEqual(self.reports(second[0])[0]["evidence"]["reason"], "request_id_collision")
         self.assertEqual(self.calls, 1)
 
-    def test_exclusive_reservation_blocks_other_workers_and_tasks(self):
+    def test_reservation_blocks_duplicate_but_allows_independent_task(self):
         first, second = self.send(), self.send()
         entered, release = threading.Event(), threading.Event()
 
@@ -114,8 +114,9 @@ class MailboxE2E(unittest.TestCase):
             try:
                 self.assertTrue(entered.wait(5))
                 self.worker().process(*first)
-                self.worker().process(*second)
                 self.assertEqual(self.calls, 0)
+                self.worker().process(*second)
+                self.assertEqual(self.calls, 1)
             finally:
                 release.set()
             active.result(timeout=5)

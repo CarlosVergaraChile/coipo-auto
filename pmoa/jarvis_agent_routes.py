@@ -84,7 +84,15 @@ def review_routes(env, local_review):
     available = bool(env.get("PMOA_GEMINI_FREE_TIER_KEY")
                      and env.get("PMOA_GEMINI_BILLING_DISABLED") == "true")
     return (
+        Route("codex", "codex-status", codex_status, shutil.which("codex") is not None, 0),
         Route("gemini", "review", lambda: gemini_review(env), available, 0),
         Route("github-actions", "review", local_review, True, 0),
         Route("playwright", "browser", browser_verify, importlib.util.find_spec("playwright") is not None, 0),
     )
+
+
+def codex_status():
+    """Check the local executor without starting a model session."""
+    subprocess.run(["codex", "login", "status"], check=True, timeout=10,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"executed_by": "codex", "authenticated": True}
