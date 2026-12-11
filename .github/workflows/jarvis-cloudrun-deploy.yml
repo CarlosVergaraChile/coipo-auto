@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'jarvis/**'
+      - '.github/workflows/jarvis-cloudrun-deploy.yml'
       - 'pmoa/jarvis_*.py'
       - 'Dockerfile.jarvis'
   workflow_dispatch:
@@ -53,32 +53,15 @@ jobs:
           test -n "$GEMINI_KEY" || { echo "Missing GEMINI_API_KEY"; exit 1; }
           test -n "$ACCESS_TOKEN" || { echo "Missing JARVIS_ACCESS_TOKEN"; exit 1; }
           cp Dockerfile.jarvis Dockerfile
-          ENV_FILE=$(mktemp)
-          {
-            echo "GEMINI_API_KEY: \"${GEMINI_KEY}\""
-            echo "JARVIS_ACCESS_TOKEN: \"${ACCESS_TOKEN}\""
-            if [ -n "$GH_PAT" ]; then echo "JARVIS_GITHUB_TOKEN: \"${GH_PAT}\""; fi
-            if [ -n "$ANTHROPIC_KEY" ]; then echo "ANTHROPIC_API_KEY: \"${ANTHROPIC_KEY}\""; fi
-            if [ -n "$OPENAI_KEY" ]; then echo "OPENAI_API_KEY: \"${OPENAI_KEY}\""; fi
-            if [ -n "$DEEPSEEK_KEY" ]; then echo "DEEPSEEK_API_KEY: \"${DEEPSEEK_KEY}\""; fi
-            if [ -n "$PERPLEXITY_KEY" ]; then echo "PERPLEXITY_API_KEY: \"${PERPLEXITY_KEY}\""; fi
-            if [ -n "$GDRIVE_TOKEN" ]; then echo "GOOGLE_DRIVE_TOKEN: \"${GDRIVE_TOKEN}\""; fi
-            if [ -n "$GDRIVE_CID" ]; then echo "GOOGLE_DRIVE_CLIENT_ID: \"${GDRIVE_CID}\""; fi
-            if [ -n "$GDRIVE_CSEC" ]; then echo "GOOGLE_DRIVE_CLIENT_SECRET: \"${GDRIVE_CSEC}\""; fi
-            if [ -n "$GDRIVE_RTOK" ]; then echo "GOOGLE_DRIVE_REFRESH_TOKEN: \"${GDRIVE_RTOK}\""; fi
-            if [ -n "$ONEDRIVE_TOKEN" ]; then echo "ONEDRIVE_ACCESS_TOKEN: \"${ONEDRIVE_TOKEN}\""; fi
-            if [ -n "$DROPBOX_TOKEN" ]; then echo "DROPBOX_ACCESS_TOKEN: \"${DROPBOX_TOKEN}\""; fi
-          } > "$ENV_FILE"
+          # Existing service: preserve all runtime environment values and Secret Manager references.
+          gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${REGION}" --format='value(metadata.name)' >/dev/null
           gcloud run deploy jarvis-backend \
             --project lithe-catbird-498815-t0 \
             --region "${REGION}" \
             --source . \
-            --allow-unauthenticated \
             --memory 256Mi \
             --cpu 1 \
-            --max-instances 2 \
-            --env-vars-file "$ENV_FILE"
-          rm -f "$ENV_FILE"
+            --max-instances 2
           URL=$(gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region "${REGION}" --format='value(status.url)')
           echo "JARVIS_BACKEND_URL=$URL"
           curl -fsS "${URL}/health"
