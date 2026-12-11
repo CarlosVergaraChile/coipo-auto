@@ -26,6 +26,12 @@ def gist_id(env=None):
     return (env.get("JARVIS_GIST_ID") or "").strip()
 
 
+class GitHubRequestError(RuntimeError):
+    def __init__(self, status, detail):
+        self.status = status
+        super().__init__(f"GitHub HTTP {status}" + (f": {detail}" if detail else ""))
+
+
 def _request(method, path, token, body=None, transport=urlopen, timeout=15):
     url = f"{API_BASE}{path}"
     headers = {
@@ -49,7 +55,7 @@ def _request(method, path, token, body=None, transport=urlopen, timeout=15):
             detail = json.loads(exc.read(4096).decode("utf-8", "replace")).get("message", "")
         except Exception:
             pass
-        raise RuntimeError(f"GitHub HTTP {exc.code}" + (f": {detail}" if detail else "")) from None
+        raise GitHubRequestError(exc.code, detail) from None
     except URLError as exc:
         raise RuntimeError(f"GitHub network error: {exc.reason}") from None
 

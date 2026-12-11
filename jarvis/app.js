@@ -16,6 +16,12 @@ const saveRuleBtn = document.getElementById("save-rule-btn");
 const memoryStatus = document.getElementById("memory-status");
 const memoryList = document.getElementById("memory-list");
 
+const orchestraPanel = document.getElementById("orchestra-panel");
+const orchestraVerify = document.getElementById("orchestra-verify");
+const orchestraStatus = document.getElementById("orchestra-status");
+const orchestraAgents = document.getElementById("orchestra-agents");
+const orchestraQueue = document.getElementById("orchestra-queue");
+
 const instruction = document.getElementById("instruction");
 const sendBtn = document.getElementById("send-instruction");
 const researchBtn = document.getElementById("research-btn");
@@ -489,6 +495,56 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
+function renderOrchestra(orchestra) {
+  orchestraAgents.replaceChildren(...orchestra.agents.map(agent => {
+    const row = document.createElement("li");
+    const label = document.createElement("label");
+    label.textContent = agent.name + " ";
+    const select = document.createElement("select");
+    for (const mode of ["OFF", "AUTO", "ON"]) {
+      select.add(new Option(mode, mode, false, agent.mode === mode));
+    }
+    select.addEventListener("change", () => refreshOrchestra({
+      action: "update_agent", agent_id: agent.id, mode: select.value,
+    }));
+    label.append(select);
+    row.append(label, " · Conexión sin verificar · Cuota y costo desconocidos");
+    return row;
+  }));
+  orchestraQueue.replaceChildren(...orchestra.queue.map(item => {
+    const row = document.createElement("li");
+    row.textContent = "Asunto #" + item.issue_number + " · En cola";
+    return row;
+  }));
+}
+
+async function refreshOrchestra(action) {
+  const token = session.token;
+  if (!token || orchestraVerify.disabled) return;
+  orchestraVerify.disabled = true;
+  orchestraAgents.querySelectorAll("select").forEach(select => { select.disabled = true; });
+  orchestraStatus.textContent = "Consultando la orquesta…";
+  try {
+    const response = await apiRequest("/api/orchestra", action ? {
+      method: "POST", body: JSON.stringify(action),
+    } : { method: "GET" });
+    if (session.token !== token) return;
+    renderOrchestra(response.orchestra);
+    orchestraStatus.textContent = action ? "Modo guardado." : "Estado consultado.";
+  } catch (error) {
+    if (session.token !== token) return;
+    orchestraAgents.replaceChildren();
+    orchestraQueue.replaceChildren();
+    orchestraStatus.textContent = error.message === "coordination_not_configured"
+      ? "El almacén de coordinación está sin configurar."
+      : "No se pudo comprobar el estado de la orquesta.";
+  } finally {
+    if (session.token === token) orchestraVerify.disabled = false;
+  }
+}
+
+orchestraVerify.addEventListener("click", () => refreshOrchestra());
+
 connectBtn.addEventListener("click", async () => {
   const baseUrl = backendUrlInput.value.trim();
   const passcode = passcodeInput.value;
@@ -521,6 +577,9 @@ connectBtn.addEventListener("click", async () => {
     connectionStatus.className = "availability connected";
     disconnectBtn.hidden = false;
     memoryPanel.hidden = false;
+    orchestraPanel.hidden = false;
+    orchestraVerify.disabled = false;
+    refreshOrchestra();
     authPanel.open = false;
     setAuthMessage("Sesión activa.", false);
   } catch (err) {
@@ -541,6 +600,10 @@ disconnectBtn.addEventListener("click", () => {
   passcodeInput.value = "";
   disconnectBtn.hidden = true;
   memoryPanel.hidden = true;
+  orchestraPanel.hidden = true;
+  orchestraAgents.replaceChildren();
+  orchestraQueue.replaceChildren();
+  orchestraStatus.textContent = "";
   connectionStatus.textContent = "Sesión cerrada.";
   connectionStatus.className = "availability";
   setAuthMessage("Desconectado.", false);
