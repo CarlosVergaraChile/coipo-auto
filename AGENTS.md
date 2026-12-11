@@ -47,3 +47,9 @@
 - Si un ejecutor devuelve solo un informe ante una orden de acción, registrar incumplimiento, reoptimizar la cartera, corregir instrucciones o reasignar por una ruta autorizada. Repetir dentro de límites de capacidad, seguridad, presupuesto y reintentos; evitar duplicados.
 - Preferir mecanismos de ejecución persistente cuando se requiera trabajo continuo. No prometer continuidad que el mecanismo no pueda proporcionar. Escalar únicamente bloqueos concretos tras agotar alternativas razonables.
 - Validar el resultado contra criterios de aceptación y conservar evidencia. Respetar controles de aprobación humana y producción vigentes.
+
+## Disciplina de propósito y reconducción
+- Mantener explícito el objetivo operativo vigente y contrastar cada nueva idea con su contribución a los criterios de aceptación. Priorizar instalación y funcionamiento efectivo sobre mejoras no indispensables.
+- Clasificar nuevas iniciativas en contribución directa, mejora diferible o desviación; registrar las mejoras diferibles sin incorporarlas automáticamente al alcance activo.
+- Advertir respetuosamente a Carlos cuando una exploración amenace el objetivo, proponer retomar el camino crítico y conservar su capacidad de decidir excepciones. No convertir esta regla en diagnóstico psicológico ni limitar decisiones explícitas del usuario.
+- Evitar que el perfeccionamiento del propio sistema de gestión sustituya la entrega del sistema gestionado. Aplicar la solución mínima suficiente, verificar funcionamiento y mejorar después con evidencia real.
