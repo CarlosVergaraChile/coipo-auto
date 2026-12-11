@@ -94,8 +94,10 @@ def default_state():
         ],
         "orchestra": {
             "agents": [
-                {"id": "jarvis-primary", "name": "JARVIS Core", "mode": "ON", "capabilities": ["orchestration", "reasoning"], "cost": 0.0, "available": True},
-                {"id": "dot-worker", "name": "Dot Assistant", "mode": "AUTO", "capabilities": ["execution", "coding"], "cost": 0.0, "available": True}
+                {"id": name.lower().replace(" ", "-"), "name": name, "mode": "AUTO",
+                 "available": False, "connection": "unverified"}
+                for name in ("JARVIS", "Dot", "ChatGPT", "Codex", "Gemini CLI", "Gemini",
+                             "Claude", "DeepSeek", "Grok", "Manus", "Ollama", "OpenHands", "Playwright")
             ],
             "queue": [],
             "reservations": []
@@ -352,7 +354,11 @@ class JarvisApp:
             if not task:
                 return 400, {"ok": False, "error": "empty_task"}
             queue = orchestra.setdefault("queue", [])
-            item = {"id": f"QUE-{secrets.token_hex(4)}", "task": task, "status": "queued", "created_at": utc_now()}
+            key = hashlib.sha256(" ".join(task.casefold().split()).encode("utf-8")).hexdigest()
+            for existing in queue:
+                if existing.get("idempotency_key") == key and existing.get("status") in ("queued", "running"):
+                    return 200, {"ok": True, "deduplicated": True, "orchestra": orchestra}
+            item = {"id": f"QUE-{secrets.token_hex(4)}", "idempotency_key": key, "task": task, "status": "queued", "created_at": utc_now()}
             queue.append(item)
             save_json(self.state_file, state)
             return 200, {"ok": True, "orchestra": orchestra}
