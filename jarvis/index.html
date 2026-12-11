@@ -6,14 +6,14 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#f5f6f8">
-  <title>JARVIS v0.4.2</title>
-  <link rel="stylesheet" href="./styles.css?v=042">
-  <script src="./app.js?v=042" defer></script>
+  <title>JARVIS v0.5</title>
+  <link rel="stylesheet" href="./styles.css?v=050">
+  <script src="./app.js?v=050" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <div class="identity"><h1>JARVIS</h1><span>v0.4.2</span></div>
+      <div class="identity"><h1>JARVIS</h1><span>v0.5</span></div>
       <p>Asistente personal estratégico</p>
       <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
     </header>
@@ -57,11 +57,11 @@
       <h2 id="instructions-title">Instrucciones</h2>
       <label for="instruction">¿Qué quieres investigar, diseñar, construir o decidir?</label>
       <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
-      <p id="instruction-help">Conecta el servidor privado para consultar a Gemini o lanzar una automejora verificada en GitHub.</p>
+      <p id="instruction-help">Pide ayuda con tus proyectos, ideas o decisiones.</p>
       <div class="actions">
         <button id="send-instruction" type="button" disabled>Enviar</button>
         <button id="research-btn" type="button" class="secondary" disabled>Investigar a fondo</button>
-        <button id="improve-btn" type="button" class="secondary" disabled>Automejorar en GitHub</button>
+        <button id="improve-btn" type="button" class="secondary" disabled>Mejorar JARVIS</button>
         <button id="copy-instruction" type="button" class="secondary" disabled>Copiar instrucción</button>
         <a class="action-link" href="https://gemini.google.com/">Abrir Gemini</a>
       </div>
@@ -71,8 +71,8 @@
 
     <div class="overview">
       <section aria-labelledby="decisions-title">
-        <h2 id="decisions-title">Decisiones que requieren tu atención</h2>
-        <details><summary>Ver propuestas internas (opcional)</summary><div id="decisions-list">
+        <h2 id="decisions-title">Propuestas y decisiones</h2>
+        <details><summary>Explorar propuestas por área</summary><div id="decisions-list">
           <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
         </div></details>
       </section>
@@ -86,9 +86,9 @@
       </section>
 
       <section aria-labelledby="work-title">
-        <h2 id="work-title">Seguimiento técnico</h2>
-        <details><summary>Ver trabajos internos (opcional)</summary><div id="work-list">
-          <p>Sin conexión activa con PMOA. Puedes revisar el estado de los encargos en GitHub.</p>
+        <h2 id="work-title">Mis proyectos y asuntos pendientes</h2>
+        <details><summary>Explorar por área de trabajo</summary><div id="work-list">
+          <p>Conéctate para ver tus asuntos pendientes.</p>
         </div>
         <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar registro técnico</a></details>
       </section>
