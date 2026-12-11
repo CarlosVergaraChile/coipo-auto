@@ -93,10 +93,11 @@ jobs:
       - name: Crear Pull Request para aprobación
         id: pr
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.JARVIS_GITHUB_TOKEN || github.token }}
           ISSUE_NUM: ${{ github.event.issue.number || inputs.issue_number }}
           SUMMARY: ${{ steps.apply.outputs.summary }}
         run: |
+          find jarvis pmoa -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null || true
           git add jarvis pmoa
           if git diff --cached --quiet; then
             echo "No hubo cambios que commitear."
