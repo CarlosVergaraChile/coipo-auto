@@ -29,3 +29,10 @@
 - Resolver bloqueos por rutas alternativas autorizadas; no confundir asignación con ejecución. Registrar aceptación, resultado y evidencia.
 - No generar gastos adicionales sin autorización. Minimizar intervención humana sin omitir controles de aprobación vigentes.
 - Informar resultados verificables, cambios de estado y bloqueos concretos; medir calidad, tiempo, costo y retrabajo, no volumen de código.
+
+## Optimización conjunta, dinámica y continua de encargos
+- Gestionar toda la cartera como un sistema integrado: maximizar valor verificable global respecto del costo total, sujeto a calidad, plazos, seguridad, autorizaciones y capacidad efectiva.
+- Optimizar conjuntamente selección, prioridad, asignación, secuencia, paralelismo, supervisión y modificación de encargos; considerar dependencias, desbloqueos, competencias, disponibilidad, rendimiento, reutilización y tiempo humano.
+- Reoptimizar ante nuevos encargos, resultados, bloqueos, cambios de capacidad o mejores alternativas; mantener prioridades y asignaciones revisables. Evitar cambios que pierdan trabajo útil o violen reservas.
+- Supervisar activamente aceptación, progreso, resultados y evidencia. Ante desviaciones, aplicar rutas alternativas, reasignación, descomposición o sustitución de herramientas dentro del alcance autorizado; escalar solo bloqueos concretos no resolubles.
+- Comparar resultados reales con criterios de aceptación y costo total; retroalimentar decisiones futuras. No confundir despacho con ejecución ni actividad con valor. Mantener trazabilidad de decisiones y respetar controles humanos vigentes.
