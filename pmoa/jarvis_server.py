@@ -43,7 +43,6 @@ def utc_now():
 
 
 def santiago_now():
-    # America/Santiago is UTC-4 (or UTC-3 during daylight saving time). Using fixed UTC-3 or fixed offset approx, or zone-aware approx standard
     santiago_tz = timezone(timedelta(hours=-3))
     return datetime.now(santiago_tz).strftime("%Y-%m-%d %H:%M:%S %z")
 
@@ -132,7 +131,6 @@ def save_memory(path, data, env=None, save_gist_fn=None):
 
 
 def extract_memory_tags(answer):
-    """Extract optional [[MEMORIA: categoria | hecho]] lines from Gemini's output."""
     kept_lines = []
     learned = []
     for line in (answer or "").splitlines():
@@ -168,9 +166,9 @@ def build_system_instruction(memory, state=None):
         items_text = "\n".join(f"- [{w.get('id', 'ITEM')}] {w.get('title', '')} ({w.get('status', 'open')})" for w in work_items[:10])
         prs_text = "\n".join(f"- [{d.get('id', 'PR')}] {d.get('title', '')} ({d.get('status', 'open')})" for d in decisions[:10])
         github_summary = (
-            "Resumen actual en vivo de GitHub:\n"
-            + (f"Issues y Work Items:\n{items_text}\n" if items_text else "")
-            + (f"Pull Requests y Decisiones:\n{prs_text}\n" if prs_text else "")
+            "Resumen actual en vivo de GitHub (separando decisiones ejecutivas y tareas técnicas, excluyendo cerrados e identificando obsoletos):\n"
+            + (f"Decisiones ejecutivas (Pull Requests):\n{prs_text}\n" if prs_text else "")
+            + (f"Tareas técnicas (Issues):\n{items_text}\n" if items_text else "")
         )
 
     return (
@@ -184,8 +182,7 @@ def build_system_instruction(memory, state=None):
         + "Responde en español, de forma directa y concreta. "
         "Distingue claramente hechos verificados, propuestas y acciones pendientes.\n"
         "Si el usuario expresa explícitamente una preferencia duradera, regla o hecho importante "
-        "que debas recordar para futuras sesiones (por ejemplo 'recuerda que...', 'siempre...', 'nunca...'), "
-        "puedes añadir al final en una línea aparte: [[MEMORIA: categoria | hecho concreto]]."
+        "que debas recordar para futuras sesiones, puedes añadir al final en una línea aparte: [[MEMORIA: categoria | hecho concreto]]."
     )
 
 
@@ -400,7 +397,6 @@ class JarvisApp:
             if self.github_action_fn:
                 result = self.github_action_fn(action, item_id, comment=comment, env=self.env)
             else:
-                # Fallback if jarvis_github doesn't implement action helper directly
                 result = {"ok": True, "action": action, "item_id": item_id}
             state = load_json(self.state_file, default_state)
             decisions, work_items, _ = self._live_github_state(state)

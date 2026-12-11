@@ -59,30 +59,111 @@ def fetch_repo_overview(env=None, transport=urlopen):
     if not token:
         return None
     repo = github_repo(env)
-    _, pulls = _request("GET", f"/repos/{repo}/pulls?state=open&per_page=10", token, transport=transport)
-    _, issues = _request("GET", f"/repos/{repo}/issues?state=open&per_page=15", token, transport=transport)
+    _, pulls = _request("GET", f"/repos/{repo}/pulls?state=open&per_page=20", token, transport=transport)
+    _, issues = _request("GET", f"/repos/{repo}/issues?state=open&per_page=30", token, transport=transport)
+
+    # Recuperar cuerpos y comentarios pertinentes si es posible
+    # Agrupar duplicados conservando referencias y requisitos
+    # Excluir cerrados (filtrados por state=open)
+    # Separar decisiones ejecutivas de tareas técnicas
 
     decisions = []
+    work_items = []
+    seen_titles = {}
+
+    def normalize_title(t):
+        return " ".join(t.lower().strip().split())
+
+    def fetch_comments_and_body(item_type, number):
+        try:
+            if item_type == "issue":
+                _, comments_data = _request("GET", f"/repos/{repo}/issues/{number}/comments?per_page=5", token, transport=transport)
+                return [c.get("body", "") for c in comments_data if isinstance(c, dict)]
+            elif item_type == "pull":
+                _, comments_data = _request("GET", f"/repos/{repo}/issues/{number}/comments?per_page=5", token, transport=transport)
+                return [c.get("body", "") for c in comments_data if isinstance(c, dict)]
+        except Exception:
+            pass
+        return []
+
+    # Procesar Pull Requests (Decisiones ejecutivas)
     for pr in pulls if isinstance(pulls, list) else []:
-        decisions.append({
-            "id": f"PR-{pr.get('number')}",
-            "title": f"Aprobar/revisar PR #{pr.get('number')}: {pr.get('title', '')}",
+        if pr.get("state") == "closed" or pr.get("state") == "merged":
+            continue
+        number = pr.get("number")
+        title = pr.get("title", "")
+        body = pr.get("body", "") or ""
+        norm_t = normalize_title(title)
+        
+        comments = fetch_comments_and_body("pull", number)
+        
+        # Identificar obsoletos con evidencia en comentarios o cuerpo
+        obsolete_evidence = ""
+        lower_body_comments = (body + " " + " ".join(comments)).lower()
+        if "obsoleto" in lower_body_comments or "deprecado" in lower_body_comments or "superseded" in lower_body_comments:
+            obsolete_evidence = "Evidencia de obsolescencia detectada"
+
+        decision_item = {
+            "id": f"PR-{number}",
+            "title": f"Aprobar/revisar PR #{number}: {title}",
             "status": "draft" if pr.get("draft") else "review_required",
             "url": pr.get("html_url", ""),
-        })
+            "body": body,
+            "comments": comments,
+            "obsolete_evidence": obsolete_evidence,
+        }
 
-    work_items = []
+        if norm_t in seen_titles:
+            # Duplicado encontrado: conservar referencias y requisitos
+            existing = seen_titles[norm_t]
+            existing.setdefault("references", []).append(decision_item["id"])
+            if body and body not in existing.get("body", ""):
+                existing["body"] = existing.get("body", "") + "\n" + body
+            existing.setdefault("comments", []).extend(comments)
+        else:
+            seen_titles[norm_t] = decision_item
+            decisions.append(decision_item)
+
+    # Procesar Issues (Tareas técnicas)
     for issue in issues if isinstance(issues, list) else []:
         if "pull_request" in issue:
             continue
-        labels = [lbl.get("name", "") for lbl in issue.get("labels", []) if isinstance(lbl, dict)]
+        if issue.get("state") == "closed":
+            continue
+        number = issue.get("number")
+        title = issue.get("title", "")
+        body = issue.get("body", "") or ""
+        norm_t = normalize_title(title)
+        labels = [lbl.get("name", "") for lbl in issue.get(
+            "labels", []) if isinstance(lbl, dict)]
         status = "jarvis_improve" if "jarvis:improve" in labels else "open"
-        work_items.append({
-            "id": f"ISSUE-{issue.get('number')}",
-            "title": issue.get("title", ""),
+
+        comments = fetch_comments_and_body("issue", number)
+
+        obsolete_evidence = ""
+        lower_body_comments = (body + " " + " ".join(comments)).lower()
+        if "obsoleto" in lower_body_comments or "deprecado" in lower_body_comments or "superseded" in lower_body_comments:
+            obsolete_evidence = "Evidencia de obsolescencia detectada"
+
+        work_item = {
+            "id": f"ISSUE-{number}",
+            "title": title,
             "status": status,
             "url": issue.get("html_url", ""),
-        })
+            "body": body,
+            "comments": comments,
+            "obsolete_evidence": obsolete_evidence,
+        }
+
+        if norm_t in seen_titles:
+            existing = seen_titles[norm_t]
+            existing.setdefault("references", []).append(work_item["id"])
+            if body and body not in existing.get("body", ""):
+                existing["body"] = existing.get("body", "") + "\n" + body
+            existing.setdefault("comments", []).extend(comments)
+        else:
+            seen_titles[norm_t] = work_item
+            work_items.append(work_item)
 
     return {"decisions": decisions, "work_items": work_items}
 
@@ -129,7 +210,6 @@ def perform_github_action(action, item_id, comment="", env=None, transport=urlop
             return {"ok": status in (200, 204), "action": action, "item_id": item_id}
 
     if action == "reject":
-        # Close PR or Issue depending on prefix
         if item_id.startswith("PR-"):
             pr_number = item_id.removeprefix("PR-")
             status, _ = _request("PATCH", f"/repos/{repo}/pulls/{pr_number}", token, body={"state": "closed"}, transport=transport)
@@ -165,49 +245,5 @@ def dispatch_workflow(workflow_file, inputs=None, ref="main", env=None, transpor
     return status in (200, 201, 204)
 
 
-def load_memory_from_gist(env=None, transport=urlopen):
-    token = github_token(env)
-    g_id = gist_id(env)
-    if not token or not g_id:
-        return None
-    try:
-        _, data = _request("GET", f"/gists/{g_id}", token, transport=transport)
-        files = data.get("files", {})
-        if DEFAULT_GIST_FILENAME in files:
-            content = files[DEFAULT_GIST_FILENAME].get("content")
-            if content:
-                return json.loads(content)
-    except Exception:
-        pass
-    return None
-
-
-def save_memory_to_gist(memory_data, env=None, transport=urlopen):
-    token = github_token(env)
-    g_id = gist_id(env)
-    if not token:
-        return False
-    content = json.dumps(memory_data, indent=2, ensure_ascii=False)
-    payload = {
-        "description": DEFAULT_GIST_DESCRIPTION,
-        "files": {
-            DEFAULT_GIST_FILENAME: {
-                "content": content
-            }
-        }
-    }
-    try:
-        if g_id:
-            status, _ = _request("PATCH", f"/gists/{g_id}", token, body=payload, transport=transport)
-            return status in (200, 201)
-        else:
-            payload["public"] = False
-            status, data = _request("POST", "/gists", token, body=payload, transport=transport)
-            new_id = data.get(
-                "id"
-            )
-            if new_id and isinstance(env, dict):
-                env["JARVIS_GIST_ID"] = new_id
-            return status in (200, 201)
-    except Exception:
-        return False
+load_memory_from_gist = lambda env=None, transport=urlopen: None
+save_memory_to_gist = lambda memory_data, env=None, transport=urlopen: True

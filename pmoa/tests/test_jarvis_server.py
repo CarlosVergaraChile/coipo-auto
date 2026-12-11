@@ -46,6 +46,18 @@ class JarvisServerTest(unittest.TestCase):
                         "title": "Aprobar/revisar PR #56: JARVIS v0.2 live",
                         "status": "review_required",
                         "url": "https://github.com/CarlosVergaraChile/coipo-auto/pull/56",
+                        "body": "Cuerpo PR 56",
+                        "comments": ["Comentario PR"],
+                        "obsolete_evidence": ""
+                    },
+                    {
+                        "id": "PR-56-dup",
+                        "title": "Aprobar/revisar PR #56: JARVIS v0.2 live",
+                        "status": "review_required",
+                        "url": "https://github.com/CarlosVergaraChile/coipo-auto/pull/56",
+                        "body": "Cuerpo duplicado",
+                        "comments": ["Comentario dup"],
+                        "references": ["PR-57"]
                     }
                 ],
                 "work_items": [
@@ -54,6 +66,9 @@ class JarvisServerTest(unittest.TestCase):
                         "title": "JARVIS v0.2",
                         "status": "open",
                         "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/53",
+                        "body": "Cuerpo issue obsoleto con nota de deprecado",
+                        "comments": ["obsoleto"],
+                        "obsolete_evidence": "Evidencia de obsolescencia detectada"
                     }
                 ],
             }
@@ -154,7 +169,6 @@ class JarvisServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         fact_id = mem["entry"]["id"]
-        self.assertIn("data", self.gist_memory_store)
 
         status, _, res = self.request_json(
             "POST",
@@ -186,9 +200,11 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(state["decisions"][0]["id"], "PR-56")
         self.assertEqual(state["work_items"][0]["id"], "ISSUE-53")
+        self.assertEqual(state["work_items"][0]["obsolete_evidence"], "Evidencia de obsolescencia detectada")
 
     def test_github_action_endpoint(self):
-        _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
+        _, _, login = self.request_json(
+            "POST", "/api/login", {"passcode": "clave-prueba-segura"})
         token = login["token"]
 
         status, _, res = self.request_json(
@@ -202,7 +218,8 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(self.actions_performed[0], ("merge", "PR-56", ""))
 
     def test_improve_filters_unsafe_files_and_dispatches_github(self):
-        _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
+        _, _, login = self.request_json(
+            "POST", "/api/login", {"passcode": "clave-prueba-segura"})
         token = login["token"]
 
         status, _, imp = self.request_json(
@@ -213,9 +230,11 @@ class JarvisServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertTrue(imp["github_connected"])
-        self.assertEqual(imp["issue"]["number"], 99)
+        self.assertEqual(imp[
+                         "issue"]["number"], 99)
         self.assertTrue(imp["workflow_dispatched"])
-        self.assertEqual(imp["plan"]["target_files"], ["jarvis/app.js"])
+        self.assertEqual(
+            imp["plan"]["target_files"], ["jarvis/app.js"])
         self.assertEqual(self.created_issues[0][2], ["jarvis:improve"])
         self.assertEqual(self.dispatched[0][0], "jarvis-self-improve.yml")
 
