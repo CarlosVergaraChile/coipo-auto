@@ -1,0 +1,33 @@
+name: Joint Paperclip OpenHands runtime
+on:
+  push:
+    branches: [coipo/joint-runtime-check]
+permissions:
+  contents: read
+jobs:
+  joint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      DO_NOT_TRACK: '1'
+      PAPERCLIP_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          docker run -d --name canvas -p 127.0.0.1:8000:8000 ghcr.io/openhands/agent-canvas:1.53.0
+          for i in $(seq 1 60); do
+            if curl -fsSL http://127.0.0.1:8000/canvas -o /tmp/canvas.html; then test -s /tmp/canvas.html; exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - run: |
+          bash pmoa/scripts/check_paperclip.sh
+          curl -fsSL http://127.0.0.1:8000/canvas -o /tmp/canvas-after.html
+          test -s /tmp/canvas-after.html
+          echo 'Concurrent runtime smoke only; no agent handoff or inference tested'
+      - if: always()
+        run: docker rm -f canvas || true
