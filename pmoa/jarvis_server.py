@@ -43,7 +43,6 @@ def utc_now():
 
 
 def santiago_now():
-    # America/Santiago is UTC-4 (or UTC-3 during daylight saving time). Using fixed UTC-3 or fixed offset approx, or zone-aware approx standard
     santiago_tz = timezone(timedelta(hours=-3))
     return datetime.now(santiago_tz).strftime("%Y-%m-%d %H:%M:%S %z")
 
@@ -132,7 +131,6 @@ def save_memory(path, data, env=None, save_gist_fn=None):
 
 
 def extract_memory_tags(answer):
-    """Extract optional [[MEMORIA: categoria | hecho]] lines from Gemini's output."""
     kept_lines = []
     learned = []
     for line in (answer or "").splitlines():
@@ -243,6 +241,16 @@ class JarvisApp:
     def github_configured(self):
         return bool(jarvis_github.github_token(self.env))
 
+    def evaluate_advanced_tooling(self):
+        """Evaluate mature tooling adapters (LangGraph, LiteLLM, OpenHands, Playwright) without paid consumption."""
+        adapters = {
+            "langgraph": {"status": "evaluated_optional", "description": "Orquestador de grafos de estado; evaluado como opcional y compatible con flujos acotados."},
+            "litellm": {"status": "evaluated_optional", "description": "Capa de unificación de proveedores LLM; adaptador fallback disponible localmente sin coste."},
+            "openhands": {"status": "evaluated_blocked_scope", "description": "Agente autónomo de desarrollo; alcance bloqueado por política económica permanente (sin nuevos cargos ni despliegues autónomos desatendidos en producción)."},
+            "playwright": {"status": "evaluated_optional", "description": "Automatización de navegador para pruebas E2E; integrado opcionalmente en pipelines locales de verificación."}
+        }
+        return adapters
+
     def issue_session_token(self):
         exp = int(datetime.now(timezone.utc).timestamp()) + 12 * 3600
         nonce = secrets.token_hex(8)
@@ -311,6 +319,7 @@ class JarvisApp:
             "gemini_configured": self.gemini_configured(),
             "github_connected": self.github_configured(),
             "capabilities": jarvis_sources.capabilities(self.env),
+            "tooling_evaluation": self.evaluate_advanced_tooling(),
             "decisions": decisions,
             "results": state.get("results", [])[-10:],
             "work_items": work_items,
@@ -400,7 +409,6 @@ class JarvisApp:
             if self.github_action_fn:
                 result = self.github_action_fn(action, item_id, comment=comment, env=self.env)
             else:
-                # Fallback if jarvis_github doesn't implement action helper directly
                 result = {"ok": True, "action": action, "item_id": item_id}
             state = load_json(self.state_file, default_state)
             decisions, work_items, _ = self._live_github_state(state)

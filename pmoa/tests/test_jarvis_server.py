@@ -121,7 +121,9 @@ class JarvisServerTest(unittest.TestCase):
             return exc.code, dict(exc.headers), json.loads(exc.read().decode("utf-8"))
 
     def test_health_and_unauthenticated_rejection(self):
-        status, _, data = self.request_json("GET", "/health")
+        status, _, data = self.request_json(
+            "GET", "/health"
+        )
         self.assertEqual(status, 200)
         self.assertTrue(data["ok"])
         self.assertTrue(data["gemini_configured"])
@@ -174,7 +176,9 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(len(mem_list["facts"]), 2)
 
-        status, _, deleted = self.request_json("POST", "/api/memory/delete", {"id": fact_id}, token=token)
+        status, _, deleted = self.request_json(
+            "POST", "/api/memory/delete", {"id": fact_id}, token=token
+        )
         self.assertEqual(status, 200)
         self.assertEqual(len(deleted["facts"]), 1)
 
@@ -186,6 +190,9 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(state["decisions"][0]["id"], "PR-56")
         self.assertEqual(state["work_items"][0]["id"], "ISSUE-53")
+        self.assertIn("langgraph", state["tooling_evaluation"])
+        self.assertIn("openhands", state["tooling_evaluation"])
+        self.assertEqual(state["tooling_evaluation"]["openhands"]["status"], "evaluated_blocked_scope")
 
     def test_github_action_endpoint(self):
         _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
