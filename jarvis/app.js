@@ -48,6 +48,9 @@ function defaultBaseUrl() {
   if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" || window.location.hostname.endsWith(".run.app")) {
     return window.location.origin;
   }
+  if (window.location.hostname === "carlosvergaradelrio.online" || window.location.hostname === "www.carlosvergaradelrio.online") {
+    return "https://jarvis-backend-3x2dlbf2pa-uc.a.run.app";
+  }
   return "";
 }
 
