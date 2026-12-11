@@ -136,13 +136,17 @@ function renderDecision(item) {
   const explanation = document.createElement("p");
   explanation.className = "item-explanation";
   const itemType = (item.id || "").toUpperCase();
-  if (itemType.startsWith("PR-")) {
-    explanation.textContent = "Qué se pide: Revisar y fusionar cambios de código propuestos. Pendiente: Aprobación de revisión o validación de pruebas. Siguiente paso: Aprobar cambios o fusionar la propuesta.";
-  } else if (itemType.startsWith("RUN-")) {
-    explanation.textContent = "Qué se pide: Ejecución de flujo automatizado. Pendiente: Proceso en curso o esperando revisión. Siguiente paso: Monitorear o cancelar la ejecución si procede.";
-  } else {
-    explanation.textContent = "Qué se pide: Propuesta PMOA para evaluar y decidir. Pendiente: Decisión del revisor. Siguiente paso: Aprobar o rechazar la propuesta formalmente.";
-  }
+  const explainBtn = document.createElement("button");
+  explainBtn.type = "button";
+  explainBtn.className = "secondary";
+  explainBtn.textContent = "Explícame y recomiéndame qué hacer";
+  explainBtn.addEventListener("click", () => {
+    if (!session.token || session.busy) return;
+    instruction.value = "Recupera el contexto real de este registro: " + (item.title || "") + " " + (item.url || "") + ". Explica por qué existe, qué falta y recomienda qué hacer. Si no tienes acceso al contenido, dilo. Resuelve las decisiones técnicas sin consultarme; solo pide autorización cuando sea indispensable.";
+    updateButtons(); sendBtn.click();
+  });
+  card.appendChild(explainBtn);
+  explanation.textContent = "Registro técnico interno. No necesitas aprobarlo sin una explicación y recomendación de JARVIS.";
   card.appendChild(explanation);
 
   if (item.url && item.url.startsWith("https://")) {
@@ -322,11 +326,17 @@ function renderWork(item) {
   const explanation = document.createElement("p");
   explanation.className = "item-explanation";
   const issueId = (item.id || "").toUpperCase();
-  if (issueId.startsWith("ISSUE-")) {
-    explanation.textContent = "Qué se pide: Resolver tarea o incidencia reportada en el repositorio. Pendiente: Análisis o desarrollo en curso. Siguiente paso: Comentar avances o cerrar el Issue si ya se completó.";
-  } else {
-    explanation.textContent = "Qué se pide: Trabajo activo de PMOA en desarrollo. Pendiente: Ejecución de tareas técnicas. Siguiente paso: Revisar detalles o aportar comentarios.";
-  }
+  const explainBtn = document.createElement("button");
+  explainBtn.type = "button";
+  explainBtn.className = "secondary";
+  explainBtn.textContent = "Explícame y recomiéndame qué hacer";
+  explainBtn.addEventListener("click", () => {
+    if (!session.token || session.busy) return;
+    instruction.value = "Recupera el contexto real de este registro: " + (item.title || "") + " " + (item.url || "") + ". Explica por qué existe, qué falta y recomienda qué hacer. Si no tienes acceso al contenido, dilo. Resuelve las decisiones técnicas sin consultarme; solo pide autorización cuando sea indispensable.";
+    updateButtons(); sendBtn.click();
+  });
+  card.appendChild(explainBtn);
+  explanation.textContent = "Trabajo interno. No requiere que redactes comentarios técnicos.";
   card.appendChild(explanation);
 
   if (item.url && item.url.startsWith("https://")) {
@@ -564,7 +574,7 @@ sendBtn.addEventListener("click", async () => {
   try {
     const data = await apiRequest("/api/ask", {
       method: "POST",
-      body: JSON.stringify({ prompt: "Responde en español claro, sin repetir mi pregunta ni mostrar jerga técnica innecesaria. Si necesitas una decisión, formula una pregunta concreta. Entrega resultados verificables.\n\n" + prompt }),
+      body: JSON.stringify({ prompt: "Responde en español claro, sin repetir mi pregunta ni mostrar jerga técnica innecesaria. Decide los asuntos técnicos rutinarios sin consultarme. Solo solicita decisiones de negocio, gastos, permisos sensibles o cambios irreversibles. Antes de preguntar, recupera el contexto disponible, explica el propósito, consecuencias y recomienda una opción con fundamento. No inventes contexto ni afirmes ejecutar acciones no realizadas. Entrega resultados verificables.\n\n" + prompt }),
     });
     const current = Array.from(resultsList.querySelectorAll("article"));
     if (current.length === 0) resultsList.replaceChildren();
