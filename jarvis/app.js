@@ -18,6 +18,7 @@ const memoryList = document.getElementById("memory-list");
 
 const instruction = document.getElementById("instruction");
 const sendBtn = document.getElementById("send-instruction");
+const researchBtn = document.getElementById("research-btn");
 const improveBtn = document.getElementById("improve-btn");
 const copyBtn = document.getElementById("copy-instruction");
 const instructionStatus = document.getElementById("instruction-status");
@@ -60,6 +61,7 @@ function updateButtons() {
   const hasText = Boolean(instruction.value.trim());
   copyBtn.disabled = !hasText;
   sendBtn.disabled = !hasText || !session.token || session.busy;
+  if (researchBtn) researchBtn.disabled = !hasText || !session.token || session.busy;
   improveBtn.disabled = !hasText || !session.token || session.busy;
 }
 
@@ -358,9 +360,16 @@ connectBtn.addEventListener("click", async () => {
     const state = await apiRequest("/api/state", { method: "GET" });
     applyServerState(state);
 
-    const ghNote = state.github_connected ? " · GitHub sincronizado." : "";
+    const caps = state.capabilities || {};
+    const extras = ["Web"];
+    if (caps.claude) extras.push("Claude");
+    if (caps.openai) extras.push("OpenAI");
+    if (caps.google_drive) extras.push("Drive");
+    if (caps.onedrive) extras.push("OneDrive");
+    if (caps.dropbox) extras.push("Dropbox");
+    const ghNote = state.github_connected ? " · GitHub" : "";
     connectionStatus.textContent = login.gemini_configured
-      ? `Conectado al servidor privado · Gemini listo${ghNote}`
+      ? `Conectado · Gemini + ${extras.join(" + ")}${ghNote}.`
       : "Conectado al servidor privado · Falta GEMINI_API_KEY en el servidor.";
     connectionStatus.className = "availability connected";
     disconnectBtn.hidden = false;
@@ -460,6 +469,37 @@ sendBtn.addEventListener("click", async () => {
     updateButtons();
   }
 });
+
+if (researchBtn) {
+  researchBtn.addEventListener("click", async () => {
+    const prompt = instruction.value.trim();
+    if (!prompt || !session.token) return;
+
+    session.busy = true;
+    updateButtons();
+    setInstructionMessage("Investigando en paralelo (Web, IAs y nubes conectadas)...", false);
+
+    try {
+      const data = await apiRequest("/api/research", {
+        method: "POST",
+        body: JSON.stringify({ prompt }),
+      });
+      const current = Array.from(resultsList.querySelectorAll("article"));
+      if (current.length === 0) resultsList.replaceChildren();
+      resultsList.prepend(renderResult(data.result));
+      instruction.value = "";
+      const models = Array.isArray(data.active_models) && data.active_models.length
+        ? data.active_models.join(", ")
+        : "Gemini";
+      setInstructionMessage(`Investigación completada (${models}).`, false);
+    } catch (err) {
+      setInstructionMessage(`Error en investigación: ${err.message}`, true);
+    } finally {
+      session.busy = false;
+      updateButtons();
+    }
+  });
+}
 
 improveBtn.addEventListener("click", async () => {
   const prompt = instruction.value.trim();

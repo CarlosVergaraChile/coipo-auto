@@ -1,4 +1,4 @@
-"""Server-side Jarvis Gemini adapter. No automatic privileged actions."""
+"""Server-side Jarvis Gemini adapter with structured JSON and Google Search grounding."""
 
 import json
 import os
@@ -24,7 +24,24 @@ def _extract_http_error(exc):
     return f"Gemini HTTP {exc.code}"
 
 
-def _call_gemini(
+def _extract_grounding_sources(candidate):
+    meta = candidate.get("groundingMetadata") or {}
+    chunks = meta.get("groundingChunks") or []
+    sources = []
+    seen = set()
+    for ch in chunks:
+        web = ch.get("web") if isinstance(ch, dict) else None
+        if not isinstance(web, dict):
+            continue
+        url = (web.get("uri") or "").strip()
+        title = (web.get("title") or url).strip()
+        if url and url not in seen:
+            seen.add(url)
+            sources.append({"title": title, "url": url})
+    return sources
+
+
+def _call_gemini_raw(
     prompt,
     env=None,
     transport=urlopen,
@@ -32,6 +49,7 @@ def _call_gemini(
     system_instruction=None,
     max_output_tokens=1024,
     response_schema=None,
+    web_search=False,
     timeout=30,
 ):
     env = os.environ if env is None else env
@@ -56,6 +74,8 @@ def _call_gemini(
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": generation_config,
     }
+    if web_search:
+        payload["tools"] = [{"google_search": {}}]
     req = Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -74,19 +94,45 @@ def _call_gemini(
     candidates = result.get("candidates") or []
     if not candidates:
         raise RuntimeError("Gemini returned no candidates")
-    parts = candidates[0].get("content", {}).get("parts", [])
-    return "".join(p.get("text", "") for p in parts)
+    cand = candidates[0]
+    parts = cand.get("content", {}).get("parts", [])
+    text = "".join(p.get("text", "") for p in parts)
+    return text, _extract_grounding_sources(cand)
 
 
-def ask(prompt, env=None, transport=urlopen, *, system_instruction=None, max_output_tokens=1024):
-    return _call_gemini(
+def ask(prompt, env=None, transport=urlopen, *, system_instruction=None, max_output_tokens=1024, web_search=False):
+    text, _ = _call_gemini_raw(
         prompt,
         env=env,
         transport=transport,
         system_instruction=system_instruction,
         max_output_tokens=max_output_tokens,
-        timeout=30,
+        web_search=web_search,
+        timeout=45 if web_search else 30,
     )
+    return text
+
+
+def ask_with_sources(
+    prompt,
+    env=None,
+    transport=urlopen,
+    *,
+    system_instruction=None,
+    max_output_tokens=4096,
+    web_search=True,
+    timeout=60,
+):
+    text, sources = _call_gemini_raw(
+        prompt,
+        env=env,
+        transport=transport,
+        system_instruction=system_instruction,
+        max_output_tokens=max_output_tokens,
+        web_search=web_search,
+        timeout=timeout,
+    )
+    return {"text": text, "sources": sources}
 
 
 def ask_json(
@@ -99,7 +145,7 @@ def ask_json(
     max_output_tokens=4096,
     timeout=120,
 ):
-    text = _call_gemini(
+    text, _ = _call_gemini_raw(
         prompt,
         env=env,
         transport=transport,

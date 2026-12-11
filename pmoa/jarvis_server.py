@@ -14,6 +14,8 @@ from urllib.parse import urlparse
 
 from pmoa import jarvis_gemini
 from pmoa import jarvis_github
+from pmoa import jarvis_orchestrator
+from pmoa import jarvis_sources
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 JARVIS_DIR = REPO_ROOT / "jarvis"
@@ -214,6 +216,7 @@ class JarvisApp:
         load_gist_fn=None,
         save_gist_fn=None,
         github_action_fn=None,
+        research_fn=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -226,6 +229,7 @@ class JarvisApp:
         self.load_gist_fn = load_gist_fn or jarvis_github.load_memory_from_gist
         self.save_gist_fn = save_gist_fn or jarvis_github.save_memory_to_gist
         self.github_action_fn = github_action_fn or getattr(jarvis_github, "perform_github_action", None)
+        self.research_fn = research_fn or jarvis_orchestrator.run_research
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
@@ -306,6 +310,7 @@ class JarvisApp:
             "ok": True,
             "gemini_configured": self.gemini_configured(),
             "github_connected": self.github_configured(),
+            "capabilities": jarvis_sources.capabilities(self.env),
             "decisions": decisions,
             "results": state.get("results", [])[-10:],
             "work_items": work_items,
@@ -407,6 +412,37 @@ class JarvisApp:
             }
         except Exception as exc:
             return 502, {"ok": False, "error": str(exc)}
+
+    def handle_research(self, body):
+        prompt = str(body.get("prompt") or "").strip()
+        if not prompt:
+            return 400, {"ok": False, "error": "empty_prompt"}
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
+        state = load_json(self.state_file, default_state)
+        decisions, work_items, _ = self._live_github_state(state)
+        system_instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
+        try:
+            res = self.research_fn(prompt, system_instruction, env=self.env)
+        except Exception as exc:
+            return 502, {"ok": False, "error": str(exc)}
+        record = {
+            "id": f"RES-{secrets.token_hex(4)}",
+            "prompt": f"[Investigación] {prompt}",
+            "answer": res.get("answer", ""),
+            "created_at": utc_now(),
+        }
+        state.setdefault("results", []).append(record)
+        state["results"] = state["results"][-50:]
+        save_json(self.state_file, state)
+        return 200, {
+            "ok": True,
+            "result": record,
+            "active_models": res.get("active_models", []),
+            "web_sources": res.get("web_sources", []),
+            "cloud_sources": res.get("cloud_sources", {}),
+            "decisions": decisions,
+            "work_items": work_items,
+        }
 
     def handle_ask(self, body):
         prompt = str(body.get("prompt") or "").strip()
@@ -629,6 +665,7 @@ def make_handler(app):
                     "gemini_configured": app.gemini_configured(),
                     "auth_configured": bool(app.access_token()),
                     "github_connected": app.github_configured(),
+                    "capabilities": jarvis_sources.capabilities(app.env),
                 })
             if path == "/api/state":
                 if not app.verify_bearer(self.headers.get("Authorization")):
@@ -667,6 +704,9 @@ def make_handler(app):
                 return self._send_json(401, {"ok": False, "error": "unauthorized"})
             if path == "/api/ask":
                 status, payload = app.handle_ask(body)
+                return self._send_json(status, payload)
+            if path == "/api/research":
+                status, payload = app.handle_research(body)
                 return self._send_json(status, payload)
             if path == "/api/improve":
                 status, payload = app.handle_improve(body)
