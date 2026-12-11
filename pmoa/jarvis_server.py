@@ -102,6 +102,27 @@ def save_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def load_memory(path, fallback_factory, env=None, load_gist_fn=None, save_gist_fn=None):
+    if load_gist_fn and jarvis_github.github_token(env):
+        try:
+            gist_data = load_gist_fn(env)
+            if isinstance(gist_data, dict):
+                save_json(path, gist_data)
+                return gist_data
+        except Exception:
+            pass
+    return load_json(path, fallback_factory)
+
+
+def save_memory(path, data, env=None, save_gist_fn=None):
+    save_json(path, data)
+    if save_gist_fn and jarvis_github.github_token(env):
+        try:
+            save_gist_fn(data, env)
+        except Exception:
+            pass
+
+
 def extract_memory_tags(answer):
     """Extract optional [[MEMORIA: categoria | hecho]] lines from Gemini's output."""
     kept_lines = []
@@ -164,6 +185,8 @@ class JarvisApp:
         github_overview_fn=None,
         github_create_issue_fn=None,
         github_dispatch_fn=None,
+        load_gist_fn=None,
+        save_gist_fn=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -173,6 +196,8 @@ class JarvisApp:
         self.github_overview_fn = github_overview_fn or jarvis_github.fetch_repo_overview
         self.github_create_issue_fn = github_create_issue_fn or jarvis_github.create_issue
         self.github_dispatch_fn = github_dispatch_fn or jarvis_github.dispatch_workflow
+        self.load_gist_fn = load_gist_fn or jarvis_github.load_memory_from_gist
+        self.save_gist_fn = save_gist_fn or jarvis_github.save_memory_to_gist
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
@@ -247,7 +272,7 @@ class JarvisApp:
 
     def handle_state(self):
         state = load_json(self.state_file, default_state)
-        memory = load_json(self.memory_file, default_memory)
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         decisions, work_items, github_error = self._live_github_state(state)
         payload = {
             "ok": True,
@@ -265,7 +290,7 @@ class JarvisApp:
         return 200, payload
 
     def handle_memory_list(self):
-        memory = load_json(self.memory_file, default_memory)
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         return 200, {
             "ok": True,
             "permanent_rules": memory.get("permanent_rules", []),
@@ -278,12 +303,12 @@ class JarvisApp:
         category = str(body.get("category") or "hecho").strip()[:40] or "hecho"
         if not text or len(text) > 1000:
             return 400, {"ok": False, "error": "invalid_memory_entry"}
-        memory = load_json(self.memory_file, default_memory)
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         if kind == "rule":
             rules = memory.setdefault("permanent_rules", [])
             if text not in rules:
                 rules.append(text)
-            save_json(self.memory_file, memory)
+            save_memory(self.memory_file, memory, self.env, self.save_gist_fn)
             return 200, {
                 "ok": True,
                 "kind": "rule",
@@ -292,7 +317,7 @@ class JarvisApp:
             }
         entry = {"id": f"MEM-{secrets.token_hex(4)}", "category": category, "text": text, "created_at": utc_now()}
         memory.setdefault("facts", []).append(entry)
-        save_json(self.memory_file, memory)
+        save_memory(self.memory_file, memory, self.env, self.save_gist_fn)
         return 200, {
             "ok": True,
             "kind": "fact",
@@ -302,7 +327,7 @@ class JarvisApp:
         }
 
     def handle_memory_delete(self, body):
-        memory = load_json(self.memory_file, default_memory)
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         entry_id = str(body.get("id") or "").strip()
         rule_index = body.get("rule_index")
         if entry_id:
@@ -311,7 +336,7 @@ class JarvisApp:
             if len(updated) == len(facts):
                 return 404, {"ok": False, "error": "memory_not_found"}
             memory["facts"] = updated
-            save_json(self.memory_file, memory)
+            save_memory(self.memory_file, memory, self.env, self.save_gist_fn)
             return 200, {
                 "ok": True,
                 "permanent_rules": memory.get("permanent_rules", []),
@@ -322,7 +347,7 @@ class JarvisApp:
             if rule_index < 0 or rule_index >= len(rules):
                 return 404, {"ok": False, "error": "rule_not_found"}
             rules.pop(rule_index)
-            save_json(self.memory_file, memory)
+            save_memory(self.memory_file, memory, self.env, self.save_gist_fn)
             return 200, {
                 "ok": True,
                 "permanent_rules": rules,
@@ -334,7 +359,7 @@ class JarvisApp:
         prompt = str(body.get("prompt") or "").strip()
         if not prompt:
             return 400, {"ok": False, "error": "empty_prompt"}
-        memory = load_json(self.memory_file, default_memory)
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         state = load_json(self.state_file, default_state)
         system_instruction = build_system_instruction(memory)
         try:
@@ -358,7 +383,7 @@ class JarvisApp:
                     existing.add(text.lower())
                     learned_entries.append(entry)
             if learned_entries:
-                save_json(self.memory_file, memory)
+                save_memory(self.memory_file, memory, self.env, self.save_gist_fn)
 
         record = {
             "id": f"RES-{secrets.token_hex(4)}",
