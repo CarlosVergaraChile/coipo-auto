@@ -141,9 +141,16 @@ function renderDecision(item) {
   explainBtn.className = "secondary";
   explainBtn.textContent = "Explícame y recomiéndame qué hacer";
   explainBtn.addEventListener("click", () => {
-    if (!session.token || session.busy) return;
-    instruction.value = "Recupera el contexto real de este registro: " + (item.title || "") + " " + (item.url || "") + ". Explica por qué existe, qué falta y recomienda qué hacer. Si no tienes acceso al contenido, dilo. Resuelve las decisiones técnicas sin consultarme; solo pide autorización cuando sea indispensable.";
-    updateButtons(); sendBtn.click();
+    let feedback = card.querySelector(".context-feedback");
+    if (!feedback) { feedback = document.createElement("p"); feedback.className = "context-feedback"; feedback.setAttribute("role","status"); card.appendChild(feedback); }
+    if (!session.token) { feedback.textContent = "Conéctate a JARVIS para obtener una recomendación."; authPanel.open = true; return; }
+    if (session.busy) { feedback.textContent = "JARVIS está atendiendo otra solicitud. Intenta cuando termine."; return; }
+    session.busy = true; updateButtons(); explainBtn.disabled = true;
+    feedback.textContent = "JARVIS está analizando este asunto…";
+    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español sencillo el contexto, propósito y recomendación para este asunto. Resuelve las decisiones técnicas rutinarias sin consultarme. No inventes datos. Registro: "+JSON.stringify(item)})})
+      .then(data => { if (!data.result || !data.result.answer) throw new Error("No se recibió una explicación"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
+      .catch(err => { feedback.textContent = "No pude obtener la recomendación: "+err.message; })
+      .finally(() => { session.busy = false; explainBtn.disabled = false; updateButtons(); });
   });
   card.appendChild(explainBtn);
   explanation.textContent = "Registro técnico interno. No necesitas aprobarlo sin una explicación y recomendación de JARVIS.";
@@ -331,9 +338,16 @@ function renderWork(item) {
   explainBtn.className = "secondary";
   explainBtn.textContent = "Explícame y recomiéndame qué hacer";
   explainBtn.addEventListener("click", () => {
-    if (!session.token || session.busy) return;
-    instruction.value = "Recupera el contexto real de este registro: " + (item.title || "") + " " + (item.url || "") + ". Explica por qué existe, qué falta y recomienda qué hacer. Si no tienes acceso al contenido, dilo. Resuelve las decisiones técnicas sin consultarme; solo pide autorización cuando sea indispensable.";
-    updateButtons(); sendBtn.click();
+    let feedback = card.querySelector(".context-feedback");
+    if (!feedback) { feedback = document.createElement("p"); feedback.className = "context-feedback"; feedback.setAttribute("role","status"); card.appendChild(feedback); }
+    if (!session.token) { feedback.textContent = "Conéctate a JARVIS para obtener una recomendación."; authPanel.open = true; return; }
+    if (session.busy) { feedback.textContent = "JARVIS está atendiendo otra solicitud. Intenta cuando termine."; return; }
+    session.busy = true; updateButtons(); explainBtn.disabled = true;
+    feedback.textContent = "JARVIS está analizando este asunto…";
+    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español sencillo el contexto, propósito y recomendación para este asunto. Resuelve las decisiones técnicas rutinarias sin consultarme. No inventes datos. Registro: "+JSON.stringify(item)})})
+      .then(data => { if (!data.result || !data.result.answer) throw new Error("No se recibió una explicación"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
+      .catch(err => { feedback.textContent = "No pude obtener la recomendación: "+err.message; })
+      .finally(() => { session.busy = false; explainBtn.disabled = false; updateButtons(); });
   });
   card.appendChild(explainBtn);
   explanation.textContent = "Trabajo interno. No requiere que redactes comentarios técnicos.";
