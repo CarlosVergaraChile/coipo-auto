@@ -7,7 +7,7 @@ SERVICE="jarvis-backend"
 SA_NAME="jarvis-deployer"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 REPO_URL="https://github.com/CarlosVergaraChile/coipo-auto.git"
-BRANCH="${JARVIS_BRANCH:-feat/jarvis-v02-gemini-live}"
+BRANCH="${JARVIS_BRANCH:-main}"
 
 echo "=== JARVIS v0.2 · Instalador automático en Google Cloud ==="
 gcloud config set project "$PROJECT_ID" >/dev/null
@@ -26,7 +26,7 @@ if ! gcloud iam service-accounts describe "$SA_EMAIL" >/dev/null 2>&1; then
     --display-name="JARVIS Cloud Run Deployer" --quiet
 fi
 
-for ROLE in roles/run.admin roles/iam.serviceAccountUser roles/cloudbuild.builds.editor roles/artifactregistry.writer; do
+for ROLE in roles/run.admin roles/iam.serviceAccountUser roles/cloudbuild.builds.editor roles/artifactregistry.writer roles/storage.admin; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" \
     --member="serviceAccount:${SA_EMAIL}" \
     --role="$ROLE" \
