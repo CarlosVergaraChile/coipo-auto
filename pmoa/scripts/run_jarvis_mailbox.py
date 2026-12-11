@@ -104,12 +104,21 @@ def main():
         state, _ = store.read()
         print("yes" if browser_needed(state, tasks) else "no")
         return
+    company = os.environ.get("JARVIS_PAPERCLIP_COMPANY")
+    board = None
+    if company:
+        from uuid import UUID
+        from pmoa.paperclip import Board
+        board = Board(str(UUID(company)))
     worker = jarvis_mailbox_worker.Worker(store, mailbox, {
         "verify": verify_repository,
         "research": lambda: {"catalog": research_catalog(store.token)},
-    }, routes=jarvis_agent_routes.review_routes(os.environ, lambda: deterministic_review(store.token)))
-    for number, body in tasks:
-        worker.process(number, body)
+    }, board=board, routes=jarvis_agent_routes.review_routes(os.environ, lambda: deterministic_review(store.token)))
+    if board:
+        board.dispatch(worker, tasks)
+    else:
+        for number, body in tasks:
+            worker.process(number, body)
     if args.review:
         result = periodic_review(store)
         if result:

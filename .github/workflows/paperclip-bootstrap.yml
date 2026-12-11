@@ -1,0 +1,27 @@
+name: Paperclip independent bootstrap
+on:
+  push:
+    branches: [coipo/parallel-mailbox]
+    paths: [.github/workflows/paperclip-bootstrap.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      PAPERCLIP_TELEMETRY_DISABLED: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve and install upstream package
+        run: |
+          VERSION=$(npm view paperclipai version)
+          echo "Paperclip version: $VERSION"
+          npm install --prefix "$RUNNER_TEMP/paperclip" "paperclipai@$VERSION"
+          "$RUNNER_TEMP/paperclip/node_modules/.bin/paperclipai" --help
+          "$RUNNER_TEMP/paperclip/node_modules/.bin/paperclipai" onboard --help

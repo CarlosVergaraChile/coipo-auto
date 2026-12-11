@@ -23,12 +23,13 @@ def fingerprint(body):
 
 
 class Worker:
-    def __init__(self, store, mailbox, handlers, clock=time.time, routes=()):
+    def __init__(self, store, mailbox, handlers, clock=time.time, routes=(), board=None):
         self.store = store
         self.mailbox = mailbox
         self.handlers = handlers
         self.clock = clock
         self.routes = routes
+        self.board = board
 
     def _reserve(self, key, number, body, fence):
         digest = fingerprint(body)
@@ -41,8 +42,14 @@ class Worker:
                 return False
             if state["modes"].get("jarvis") == "OFF":
                 return False
-            active = state.get("mailbox_reservation")
+            legacy = state.get("mailbox_reservation")
+            if legacy and legacy["until"] > now:
+                return False
+            reservations = state.setdefault("mailbox_reservations", {})
+            active = reservations.get(key)
             if active and active["until"] > now:
+                return False
+            if sum(v["until"] > now for v in reservations.values()) >= 4:
                 return False
             if len(records) >= MAX_RECORDS and not record:
                 return False
@@ -61,9 +68,9 @@ class Worker:
                     records[key]["agent"] = route.agent
             if attempt > MAX_ATTEMPTS:
                 records[key]["result"] = {"status": "blocked", "evidence": {"reason": "reservation_expired"}}
-                state.pop("mailbox_reservation", None)
+                reservations.pop(key, None)
             else:
-                state["mailbox_reservation"] = {"fence": fence, "until": now + LEASE_SECONDS}
+                reservations[key] = {"fence": fence, "until": now + LEASE_SECONDS}
             return True
 
         state, _ = self.store.mutate(reserve)
@@ -71,11 +78,12 @@ class Worker:
 
     def _complete(self, key, fence, result):
         def finish(state):
-            active = state.get("mailbox_reservation")
+            reservations = state.setdefault("mailbox_reservations", {})
+            active = reservations.get(key)
             if not active or active["fence"] != fence or active["until"] <= self.clock():
                 return False
             state["mailbox"][key]["result"] = result
-            del state["mailbox_reservation"]
+            del reservations[key]
             return True
 
         _, changed = self.store.mutate(finish)
@@ -87,6 +95,8 @@ class Worker:
         if number != record["issue_number"]:
             evidence["duplicate_of"] = record["issue_number"]
         self.mailbox.report_once(number, result["status"], evidence)
+        if self.board and evidence.get("paperclip_id"):
+            self.board.finish(evidence["paperclip_id"], result)
 
     def process(self, number, body):
         key = request_key(number, body)
@@ -103,6 +113,7 @@ class Worker:
         if record["fence"] != fence:
             return
 
+        ticket = self.board.claim(record, body) if self.board else None
         accepted = {"issue_number": record["issue_number"]}
         self.mailbox.report_once(record["issue_number"], "accepted", accepted)
         operation = body.get("operation")
@@ -124,6 +135,8 @@ class Worker:
             except (RuntimeError, OSError, ValueError, subprocess.SubprocessError):
                 result = {"status": "blocked", "evidence": {"reason": "verification_failed"}}
 
+        if ticket:
+            result["evidence"]["paperclip_id"] = ticket["id"]
         if self._complete(key, fence, result):
             self._deliver(record["issue_number"], {**record, "result": result})
             if record["issue_number"] != number:
