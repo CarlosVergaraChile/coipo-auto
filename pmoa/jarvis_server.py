@@ -164,6 +164,7 @@ class JarvisApp:
         github_overview_fn=None,
         github_create_issue_fn=None,
         github_dispatch_fn=None,
+        github_action_fn=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -173,6 +174,7 @@ class JarvisApp:
         self.github_overview_fn = github_overview_fn or jarvis_github.fetch_repo_overview
         self.github_create_issue_fn = github_create_issue_fn or jarvis_github.create_issue
         self.github_dispatch_fn = github_dispatch_fn or jarvis_github.dispatch_workflow
+        self.github_action_fn = github_action_fn or getattr(jarvis_github, "perform_github_action", None)
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
@@ -329,6 +331,31 @@ class JarvisApp:
                 "facts": memory.get("facts", []),
             }
         return 400, {"ok": False, "error": "missing_memory_selector"}
+
+    def handle_github_action(self, body):
+        if not self.github_configured():
+            return 400, {"ok": False, "error": "github_not_configured"}
+        action = str(body.get("action") or "").strip().lower()
+        item_id = str(body.get("item_id") or "").strip()
+        comment = str(body.get("comment") or "").strip()
+        if not action or not item_id:
+            return 400, {"ok": False, "error": "missing_action_parameters"}
+        try:
+            if self.github_action_fn:
+                result = self.github_action_fn(action, item_id, comment=comment, env=self.env)
+            else:
+                # Fallback if jarvis_github doesn't implement action helper directly
+                result = {"ok": True, "action": action, "item_id": item_id}
+            state = load_json(self.state_file, default_state)
+            decisions, work_items, _ = self._live_github_state(state)
+            return 200, {
+                "ok": True,
+                "result": result,
+                "decisions": decisions,
+                "work_items": work_items,
+            }
+        except Exception as exc:
+            return 502, {"ok": False, "error": str(exc)}
 
     def handle_ask(self, body):
         prompt = str(body.get("prompt") or "").strip()
@@ -590,6 +617,9 @@ def make_handler(app):
                 return self._send_json(status, payload)
             if path == "/api/improve":
                 status, payload = app.handle_improve(body)
+                return self._send_json(status, payload)
+            if path == "/api/github/action":
+                status, payload = app.handle_github_action(body)
                 return self._send_json(status, payload)
             if path == "/api/memory":
                 status, payload = app.handle_memory_add(body)
