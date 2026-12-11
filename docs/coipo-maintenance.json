@@ -1,0 +1,30 @@
+{
+  "catalog": {
+    "All-Hands-AI/OpenHands": {
+      "archived": false,
+      "license": "MIT",
+      "priority": "eligible_for_evaluation"
+    },
+    "BerriAI/litellm": {
+      "archived": false,
+      "license": "NOASSERTION",
+      "priority": "review_required"
+    },
+    "langchain-ai/langgraph": {
+      "archived": false,
+      "license": "MIT",
+      "priority": "eligible_for_evaluation"
+    },
+    "microsoft/playwright": {
+      "archived": false,
+      "license": "Apache-2.0",
+      "priority": "eligible_for_evaluation"
+    }
+  },
+  "projects": {
+    "CarlosVergaraChile/Coipo-Cloud-Lab": "access_unverified",
+    "CarlosVergaraChile/coipo-auto": "available",
+    "CarlosVergaraChile/coipo-orchestrator": "available",
+    "CarlosVergaraChile/healtheye-lab": "access_unverified"
+  }
+}
