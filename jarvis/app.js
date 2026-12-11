@@ -103,12 +103,12 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
   ];
   const groups = new Map();
   for (const item of items) {
-    const label = themes.find(([name,pattern]) => pattern.test(item.title || ""))?.[0] || "Otros asuntos por clasificar";
+    const label = themes.find(([name,pattern]) => pattern.test(item.title || ""))?.[0] || "Otros asuntos";
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push(item);
   }
   const overview = document.createElement("p");
-  overview.textContent = groups.size + " áreas · " + items.length + " asuntos registrados. Abre solo el área que te interesa.";
+  overview.textContent = groups.size + " áreas · " + items.length + " asuntos registrados. Máximo cinco asuntos visibles por grupo.";
   container.appendChild(overview);
   for (const [name, entries] of groups) {
     const group = document.createElement("details"); group.className = "project-group";
@@ -118,13 +118,15 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
     let shown = 0;
     const more = document.createElement("button"); more.type="button"; more.className="secondary";
     const next = () => {
-      for (const item of entries.slice(shown, shown+5)) content.appendChild(renderItem(item));
-      shown = Math.min(shown+5,entries.length);
+      const batch = entries.slice(shown, shown + 5);
+      for (const item of batch) content.appendChild(renderItem(item));
+      shown = Math.min(shown + 5, entries.length);
       more.hidden = shown >= entries.length;
-      more.textContent = "Ver más (" + (entries.length-shown) + ")";
+      more.textContent = "Ver más asuntos (" + (entries.length - shown) + " restantes)";
     };
-    more.addEventListener("click",next); group.appendChild(more);
-    group.addEventListener("toggle",()=>{if(group.open && !shown) next();});
+    more.addEventListener("click", next); 
+    group.appendChild(more);
+    group.addEventListener("toggle", () => { if (group.open && !shown) next(); });
     container.appendChild(group);
   }
 }
@@ -148,125 +150,86 @@ async function triggerGithubAction(action, itemId, comment = "") {
       "No hay trabajos activos registrados.",
       renderWork
     );
-    setInstructionMessage(`Acción de GitHub (${action}) ejecutada con éxito.`, false);
+    setInstructionMessage(`Acción de GitHub ejecutada con éxito.`, false);
   } catch (err) {
-    setInstructionMessage(`Error en GitHub: ${err.message}`, true);
+    setInstructionMessage(`Error: ${err.message}`, true);
   }
 }
 
 function renderDecision(item) {
   const card = document.createElement("article");
   card.className = "item-card";
-  const meta = document.createElement(
-    "div"
-  );
+  const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `${item.id || "DEC"} · ${item.status || "pending"}`;
+  meta.textContent = `${item.id || "DEC"}`;
 
   const title = document.createElement("p");
   title.textContent = item.title || "";
 
   card.append(meta, title);
 
-  // Explicación sencilla en español
   const explanation = document.createElement("p");
   explanation.className = "item-explanation";
-  const itemType = (item.id || "").toUpperCase();
   const explainBtn = document.createElement("button");
   explainBtn.type = "button";
   explainBtn.className = "secondary";
-  explainBtn.textContent = "Explícame y recomiéndame qué hacer";
+  explainBtn.textContent = "Explicar y recomendar";
   explainBtn.addEventListener("click", () => {
     let feedback = card.querySelector(".context-feedback");
     if (!feedback) { feedback = document.createElement("p"); feedback.className = "context-feedback"; feedback.setAttribute("role","status"); card.appendChild(feedback); }
     if (!session.token) { feedback.textContent = "Conéctate a JARVIS para obtener una recomendación."; authPanel.open = true; return; }
-    if (session.busy) { feedback.textContent = "JARVIS está atendiendo otra solicitud. Intenta cuando termine."; return; }
+    if (session.busy) { feedback.textContent = "JARVIS está ocupado. Intenta de nuevo en un momento."; return; }
     session.busy = true; updateButtons(); explainBtn.disabled = true;
-    feedback.textContent = "JARVIS está analizando este asunto…";
-    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español sencillo el contexto, propósito y recomendación para este asunto. Resuelve las decisiones técnicas rutinarias sin consultarme. No inventes datos. Registro: "+JSON.stringify(item)})})
-      .then(data => { if (!data.result || !data.result.answer) throw new Error("No se recibió una explicación"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
-      .catch(err => { feedback.textContent = "No pude obtener la recomendación: "+err.message; })
+    feedback.textContent = "Analizando asunto…";
+    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español claro el propósito y recomienda la mejor decisión ejecutiva para este registro: "+JSON.stringify(item)})})
+      .then(data => { if (!data.result || !data.result.answer) throw new Error("Sin respuesta del servidor"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
+      .catch(err => { feedback.textContent = "No se pudo obtener la explicación: "+err.message; })
       .finally(() => { session.busy = false; explainBtn.disabled = false; updateButtons(); });
   });
   card.appendChild(explainBtn);
-  explanation.textContent = "Registro técnico interno. No necesitas aprobarlo sin una explicación y recomendación de JARVIS.";
+  explanation.textContent = "Haz clic en explicar para ver la recomendación y detalles de JARVIS.";
   card.appendChild(explanation);
 
   if (item.url && item.url.startsWith("https://")) {
     const link = document.createElement("a");
     link.href = item.url;
-    link.textContent = "Revisar en GitHub";
+    link.textContent = "Ver en enlace externo";
     card.appendChild(link);
   }
 
   if (session.token && session.githubConnected && item.id) {
     const actions = document.createElement("div");
     actions.className = "card-actions";
+    const itemType = (item.id || "").toUpperCase();
 
     if (itemType.startsWith("PR-")) {
       const approveBtn = document.createElement("button");
       approveBtn.type = "button";
       approveBtn.className = "secondary compact";
-      approveBtn.textContent = "Aprobar propuesta";
+      approveBtn.textContent = "Aprobar";
       approveBtn.addEventListener("click", () => {
-        if (confirm("¿Estás seguro de aprobar esta propuesta PMOA / revisión de PR?")) {
-          triggerGithubAction("approve", item.id);
-        }
+        if (confirm("¿Aprobar esta propuesta?")) triggerGithubAction("approve", item.id);
       });
-
-      const mergeBtn = document.createElement(
-        "button"
-      );
+      const mergeBtn = document.createElement("button");
       mergeBtn.type = "button";
       mergeBtn.className = "secondary compact";
-      mergeBtn.textContent = "Fusionar PR";
+      mergeBtn.textContent = "Aplicar";
       mergeBtn.addEventListener("click", () => {
-        if (confirm("¿Estás seguro de fusionar este Pull Request en el repositorio?")) {
-          triggerGithubAction("merge", item.id);
-        }
+        if (confirm("¿Aplicar esta propuesta?")) triggerGithubAction("merge", item.id);
       });
       actions.append(approveBtn, mergeBtn);
-    } else if (itemType.startsWith("RUN-")) {
-      const cancelRunBtn = document.createElement("button");
-      cancelRunBtn.type = "button";
-      cancelRunBtn.className = "secondary compact";
-      cancelRunBtn.textContent = "Cancelar ejecución";
-      cancelRunBtn.addEventListener("click", () => {
-        if (confirm("¿Estás seguro de cancelar esta ejecución?")) {
-          triggerGithubAction("cancel_run", item.id);
-        }
-      });
-      actions.appendChild(cancelRunBtn);
     } else {
       const approveBtn = document.createElement("button");
       approveBtn.type = "button";
       approveBtn.className = "secondary compact";
-      approveBtn.textContent = "Aprobar propuesta";
+      approveBtn.textContent = "Aprobar";
       approveBtn.addEventListener("click", () => {
-        if (confirm("¿Estás seguro de aprobar esta propuesta?")) {
-          triggerGithubAction("approve", item.id);
-        }
+        if (confirm("¿Aprobar esta propuesta?")) triggerGithubAction("approve", item.id);
       });
-      const rejectBtn = document.createElement("button");
-      rejectBtn.type = "button";
-      rejectBtn.className = "secondary compact";
-      rejectBtn.textContent = "Rechazar propuesta";
-      rejectBtn.addEventListener("click", () => {
-        if (confirm("¿Estás seguro de rechazar esta propuesta?")) {
-          triggerGithubAction("reject", item.id);
-        }
-      });
-      actions.append(approveBtn, rejectBtn);
+      actions.appendChild(approveBtn);
     }
-
     card.appendChild(actions);
-  } else if (item.id) {
-    const note = document.createElement("p");
-    note.className = "item-meta";
-    note.textContent = "Acción no disponible: Conecta GitHub y autentícate para operar.";
-    card.appendChild(note);
   }
-
   return card;
 }
 
@@ -278,7 +241,6 @@ function renderResult(item) {
   meta.textContent = item.created_at || "Ahora";
   const promptEl = document.createElement("strong");
   promptEl.textContent = "Respuesta de JARVIS";
-  promptEl.title = item.prompt || "";
   const answerEl = document.createElement("p");
   answerEl.className = "item-answer";
   answerEl.textContent = item.answer || "";
@@ -295,7 +257,7 @@ function renderResult(item) {
       copyAnsBtn.textContent = "Copiado";
       setTimeout(() => { copyAnsBtn.textContent = "Copiar"; }, 1500);
     } catch {
-      setInstructionMessage("No se pudo copiar al portapapeles.", true);
+      setInstructionMessage("No se pudo copiar.", true);
     }
   });
 
@@ -304,52 +266,23 @@ function renderResult(item) {
   rememberBtn.className = "secondary compact";
   rememberBtn.textContent = "Recordar";
   rememberBtn.addEventListener("click", async () => {
-    const summary = `${item.prompt || ""}: ${(item.answer || "").slice(0, 240)}`.trim();
-    if (!summary || !session.token) return;
+    const summaryText = `${item.prompt || ""}: ${(item.answer || "").slice(0, 240)}`.trim();
+    if (!summaryText || !session.token) return;
     try {
       const memRes = await apiRequest("/api/memory", {
         method: "POST",
-        body: JSON.stringify({ kind: "fact", category: "resultado", text: summary }),
+        body: JSON.stringify({ kind: "fact", category: "resultado", text: summaryText }),
       });
       renderMemoryPanel(memRes.permanent_rules || [], memRes.facts || []);
       rememberBtn.textContent = "Guardado";
       rememberBtn.disabled = true;
     } catch (err) {
-      setMemoryMessage(`Error al guardar: ${err.message}`, true);
+      setMemoryMessage(`Error: ${err.message}`, true);
     }
   });
 
-  const reply = document.createElement("textarea");
-  reply.rows = 3;
-  reply.placeholder = "Responde a JARVIS o pide un cambio…";
-  reply.setAttribute("aria-label", "Tu respuesta a JARVIS");
-  const respond = (value) => {
-    if (!value.trim() || session.busy || !session.token) {
-      setInstructionMessage("Conecta JARVIS o espera la respuesta anterior.", true);
-      return;
-    }
-    instruction.value = "Contexto de la conversación: " + (item.prompt || "") + "\nRespuesta anterior: " + (item.answer || "") + "\nMi respuesta: " + value;
-    updateButtons();
-    sendBtn.click();
-  };
-  const choices = document.createElement("div");
-  choices.className = "card-actions";
-  for (const value of ["Sí", "No", "Modificar"]) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = value;
-    button.className = "secondary";
-    button.addEventListener("click", () => value === "Modificar" ? reply.focus() : respond(value));
-    choices.append(button);
-  }
-  const replyBtn = document.createElement("button");
-  replyBtn.type = "button";
-  replyBtn.textContent = "Enviar respuesta";
-  replyBtn.addEventListener("click", () => respond(reply.value));
-  if ((item.answer || "").includes("?")) card.append(meta, promptEl, answerEl, choices, reply, replyBtn);
-  else card.append(meta, promptEl, answerEl, reply, replyBtn);
   actions.append(copyAnsBtn, rememberBtn);
-  card.append(actions);
+  card.append(meta, promptEl, answerEl, actions);
   return card;
 }
 
@@ -358,78 +291,41 @@ function renderWork(item) {
   card.className = "item-card";
   const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `${item.id || "PMOA"} · ${item.status || ""}`;
+  meta.textContent = `${item.id || "PMOA"}`;
 
   const title = document.createElement("p");
   title.textContent = item.title || "";
 
   card.append(meta, title);
 
-  // Explicación sencilla en español
   const explanation = document.createElement("p");
   explanation.className = "item-explanation";
-  const issueId = (item.id || "").toUpperCase();
   const explainBtn = document.createElement("button");
   explainBtn.type = "button";
   explainBtn.className = "secondary";
-  explainBtn.textContent = "Explícame y recomiéndame qué hacer";
+  explainBtn.textContent = "Explicar y recomendar";
   explainBtn.addEventListener("click", () => {
     let feedback = card.querySelector(".context-feedback");
     if (!feedback) { feedback = document.createElement("p"); feedback.className = "context-feedback"; feedback.setAttribute("role","status"); card.appendChild(feedback); }
     if (!session.token) { feedback.textContent = "Conéctate a JARVIS para obtener una recomendación."; authPanel.open = true; return; }
-    if (session.busy) { feedback.textContent = "JARVIS está atendiendo otra solicitud. Intenta cuando termine."; return; }
+    if (session.busy) { feedback.textContent = "JARVIS está ocupado. Intenta más tarde."; return; }
     session.busy = true; updateButtons(); explainBtn.disabled = true;
-    feedback.textContent = "JARVIS está analizando este asunto…";
-    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español sencillo el contexto, propósito y recomendación para este asunto. Resuelve las decisiones técnicas rutinarias sin consultarme. No inventes datos. Registro: "+JSON.stringify(item)})})
-      .then(data => { if (!data.result || !data.result.answer) throw new Error("No se recibió una explicación"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
-      .catch(err => { feedback.textContent = "No pude obtener la recomendación: "+err.message; })
+    feedback.textContent = "Analizando objetivo…";
+    apiRequest("/api/ask", {method:"POST",body:JSON.stringify({prompt:"Explica en español claro el objetivo y recomienda los pasos clave para este asunto: "+JSON.stringify(item)})})
+      .then(data => { if (!data.result || !data.result.answer) throw new Error("Sin respuesta"); feedback.textContent = ""; card.appendChild(renderResult(data.result)); })
+      .catch(err => { feedback.textContent = "Error: "+err.message; })
       .finally(() => { session.busy = false; explainBtn.disabled = false; updateButtons(); });
   });
   card.appendChild(explainBtn);
-  explanation.textContent = "Trabajo interno. No requiere que redactes comentarios técnicos.";
+  explanation.textContent = "Haz clic para consultar la recomendación estratégica de este asunto.";
   card.appendChild(explanation);
 
   if (item.url && item.url.startsWith("https://")) {
     const link = document.createElement("a");
     link.href = item.url;
-    link.textContent = "Ver en GitHub";
+    link.textContent = "Ver detalles";
     card.appendChild(link);
   }
-
-  if (session.token && session.githubConnected && item.id) {
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
-
-    const commentBtn = document.createElement("button");
-    commentBtn.type = "button";
-    commentBtn.className = "secondary compact";
-    commentBtn.textContent = "Comentar";
-    commentBtn.addEventListener("click", () => {
-      const comment = prompt("Escribe el comentario para el Issue:");
-      if (comment && comment.trim()) {
-        triggerGithubAction("comment", item.id, comment.trim());
-      }
-    });
-
-    const closeIssueBtn = document.createElement("button");
-    closeIssueBtn.type = "button";
-    closeIssueBtn.className = "secondary compact";
-    closeIssueBtn.textContent = "Cerrar Issue";
-    closeIssueBtn.addEventListener("click", () => {
-      if (confirm("¿Estás seguro de cerrar este Issue permanentemente?")) {
-        triggerGithubAction("close_issue", item.id);
-      }
-    });
-
-    actions.append(commentBtn, closeIssueBtn);
-    card.appendChild(actions);
-  } else if (item.id) {
-    const note = document.createElement("p");
-    note.className = "item-meta";
-    note.textContent = "Acción no disponible: Conecta GitHub y autentícate para comentar o cerrar.";
-    card.appendChild(note);
-  }
-
   return card;
 }
 
@@ -477,7 +373,7 @@ async function deleteMemory(selector) {
     renderMemoryPanel(res.permanent_rules || [], res.facts || []);
     setMemoryMessage("Memoria actualizada.", false);
   } catch (err) {
-    setMemoryMessage(`Error al borrar memoria: ${err.message}`, true);
+    setMemoryMessage(`Error: ${err.message}`, true);
   }
 }
 
@@ -493,7 +389,7 @@ function applyServerState(data) {
   clearAndAppendText(
     resultsList,
     results,
-    "Aún no hay respuestas de Gemini en esta sesión.",
+    "Aún no hay respuestas en esta sesión.",
     renderResult
   );
   clearAndAppendText(
@@ -534,7 +430,7 @@ connectBtn.addEventListener("click", async () => {
   }
 
   connectBtn.disabled = true;
-  setAuthMessage("Verificando conexión...", false);
+  setAuthMessage("Conectando...", false);
   session.baseUrl = baseUrl;
   session.token = "";
 
@@ -549,22 +445,12 @@ connectBtn.addEventListener("click", async () => {
     const state = await apiRequest("/api/state", { method: "GET" });
     applyServerState(state);
 
-    const caps = state.capabilities || {};
-    const extras = ["Web"];
-    if (caps.claude) extras.push("Claude");
-    if (caps.openai) extras.push("OpenAI");
-    if (caps.google_drive) extras.push("Drive");
-    if (caps.onedrive) extras.push("OneDrive");
-    if (caps.dropbox) extras.push("Dropbox");
-    const ghNote = state.github_connected ? " · GitHub" : "";
-    connectionStatus.textContent = login.gemini_configured
-      ? `Conectado · Gemini + ${extras.join(" + ")}${ghNote}.`
-      : "Conectado al servidor privado · Falta GEMINI_API_KEY en el servidor.";
+    connectionStatus.textContent = "Conectado al servidor privado.";
     connectionStatus.className = "availability connected";
     disconnectBtn.hidden = false;
     memoryPanel.hidden = false;
     authPanel.open = false;
-    setAuthMessage("Sesión privada activa en memoria.", false);
+    setAuthMessage("Sesión activa.", false);
   } catch (err) {
     session.token = "";
     connectionStatus.textContent = "Sin conexión al servidor privado.";
@@ -583,7 +469,7 @@ disconnectBtn.addEventListener("click", () => {
   passcodeInput.value = "";
   disconnectBtn.hidden = true;
   memoryPanel.hidden = true;
-  connectionStatus.textContent = "Sesión cerrada. Sin conexión al servidor privado.";
+  connectionStatus.textContent = "Sesión cerrada.";
   connectionStatus.className = "availability";
   setAuthMessage("Desconectado.", false);
   updateButtons();
@@ -599,9 +485,9 @@ async function saveManualMemory(kind) {
     });
     memoryInput.value = "";
     renderMemoryPanel(res.permanent_rules || [], res.facts || []);
-    setMemoryMessage(kind === "rule" ? "Regla permanente guardada." : "Hecho guardado en memoria.", false);
+    setMemoryMessage("Guardado en memoria.", false);
   } catch (err) {
-    setMemoryMessage(`Error al guardar memoria: ${err.message}`, true);
+    setMemoryMessage(`Error: ${err.message}`, true);
   }
 }
 
@@ -619,87 +505,10 @@ sendBtn.addEventListener("click", async () => {
 
   session.busy = true;
   updateButtons();
-  setInstructionMessage("JARVIS está trabajando…", false);
+  setInstructionMessage("JARVIS está procesando tu solicitud…", false);
 
   try {
     const data = await apiRequest("/api/ask", {
-      method: "POST",
-      body: JSON.stringify({ prompt: "Responde en español claro, sin repetir mi pregunta ni mostrar jerga técnica innecesaria. Decide los asuntos técnicos rutinarios sin consultarme. Solo solicita decisiones de negocio, gastos, permisos sensibles o cambios irreversibles. Antes de preguntar, recupera el contexto disponible, explica el propósito, consecuencias y recomienda una opción con fundamento. No inventes contexto ni afirmes ejecutar acciones no realizadas. Entrega resultados verificables.\n\n" + prompt }),
-    });
-    const current = Array.from(resultsList.querySelectorAll("article"));
-    if (current.length === 0) resultsList.replaceChildren();
-    resultsList.prepend(renderResult(data.result));
-    if (Array.isArray(data.decisions)) {
-      clearAndAppendText(decisionsList, data.decisions, "No hay decisiones pendientes.", renderDecision);
-    }
-    if (Array.isArray(data.work_items)) {
-      clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
-    }
-    if (Array.isArray(data.learned_memory) && data.learned_memory.length > 0) {
-      const mem = await apiRequest("/api/memory", { method: "GET" });
-      renderMemoryPanel(mem.permanent_rules || [], mem.facts || []);
-    }
-    instruction.value = "";
-    const learnedMsg = Array.isArray(data.learned_memory) && data.learned_memory.length > 0
-      ? ` · Aprendido en memoria (${data.learned_memory.length}).`
-      : "";
-    setInstructionMessage(`Respuesta lista.${learnedMsg}`, false);
-  } catch (err) {
-    if (err.status === 401) {
-      session.token = "";
-      disconnectBtn.hidden = true;
-      memoryPanel.hidden = true;
-      connectionStatus.textContent = "Sesión expirada. Vuelve a conectar.";
-      connectionStatus.className = "availability";
-    }
-    setInstructionMessage(`Error al consultar Gemini: ${err.message}`, true);
-  } finally {
-    session.busy = false;
-    updateButtons();
-  }
-});
-
-if (researchBtn) {
-  researchBtn.addEventListener("click", async () => {
-    const prompt = instruction.value.trim();
-    if (!prompt || !session.token) return;
-
-    session.busy = true;
-    updateButtons();
-    setInstructionMessage("Investigando en paralelo (Web, IAs y nubes conectadas)...", false);
-
-    try {
-      const data = await apiRequest("/api/research", {
-        method: "POST",
-        body: JSON.stringify({ prompt }),
-      });
-      const current = Array.from(resultsList.querySelectorAll("article"));
-      if (current.length === 0) resultsList.replaceChildren();
-      resultsList.prepend(renderResult(data.result));
-      instruction.value = "";
-      const models = Array.isArray(data.active_models) && data.active_models.length
-        ? data.active_models.join(", ")
-        : "Gemini";
-      setInstructionMessage(`Investigación completada (${models}).`, false);
-    } catch (err) {
-      setInstructionMessage(`Error en investigación: ${err.message}`, true);
-    } finally {
-      session.busy = false;
-      updateButtons();
-    }
-  });
-}
-
-improveBtn.addEventListener("click", async () => {
-  const prompt = instruction.value.trim();
-  if (!prompt || !session.token) return;
-
-  session.busy = true;
-  updateButtons();
-  setInstructionMessage("Generando especificación y enviando mejora a GitHub...", false);
-
-  try {
-    const data = await apiRequest("/api/improve", {
       method: "POST",
       body: JSON.stringify({ prompt }),
     });
@@ -713,13 +522,68 @@ improveBtn.addEventListener("click", async () => {
       clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
     }
     instruction.value = "";
-    if (data.github_connected && data.issue && data.issue.number) {
-      setInstructionMessage(`Automejora creada en GitHub: Issue #${data.issue.number}.`, false);
-    } else {
-      setInstructionMessage("Plan de mejora generado. Configura JARVIS_GITHUB_TOKEN en Cloud Run para automatizar el PR.", false);
-    }
+    setInstructionMessage("Respuesta lista.", false);
   } catch (err) {
-    setInstructionMessage(`Error en automejora: ${err.message}`, true);
+    if (err.status === 401) {
+      session.token = "";
+      disconnectBtn.hidden = true;
+      memoryPanel.hidden = true;
+      connectionStatus.textContent = "Sesión expirada. Vuelve a conectar.";
+      connectionStatus.className = "availability";
+    }
+    setInstructionMessage(`Error: ${err.message}`, true);
+  } finally {
+    session.busy = false;
+    updateButtons();
+  }
+});
+
+if (researchBtn) {
+  researchBtn.addEventListener("click", async () => {
+    const prompt = instruction.value.trim();
+    if (!prompt || !session.token) return;
+    session.busy = true;
+    updateButtons();
+    setInstructionMessage("Investigando a fondo…", false);
+    try {
+      const data = await apiRequest("/api/research", {
+        method: "POST",
+        body: JSON.stringify({ prompt }),
+      });
+      resultsList.prepend(renderResult(data.result));
+      instruction.value = "";
+      setInstructionMessage("Investigación completada.", false);
+    } catch (err) {
+      setInstructionMessage(`Error: ${err.message}`, true);
+    } finally {
+      session.busy = false;
+      updateButtons();
+    }
+  });
+}
+
+improveBtn.addEventListener("click", async () => {
+  const prompt = instruction.value.trim();
+  if (!prompt || !session.token) return;
+  session.busy = true;
+  updateButtons();
+  setInstructionMessage("Mejorando JARVIS…", false);
+  try {
+    const data = await apiRequest("/api/improve", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    });
+    resultsList.prepend(renderResult(data.result));
+    if (Array.isArray(data.decisions)) {
+      clearAndAppendText(decisionsList, data.decisions, "No hay decisiones pendientes.", renderDecision);
+    }
+    if (Array.isArray(data.work_items)) {
+      clearAndAppendText(workList, data.work_items, "No hay trabajos activos registrados.", renderWork);
+    }
+    instruction.value = "";
+    setInstructionMessage("Mejora enviada con éxito.", false);
+  } catch (err) {
+    setInstructionMessage(`Error: ${err.message}`, true);
   } finally {
     session.busy = false;
     updateButtons();
@@ -731,9 +595,9 @@ copyBtn.addEventListener("click", async () => {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    setInstructionMessage("Instrucción copiada al portapapeles.", false);
+    setInstructionMessage("Copiado al portapapeles.", false);
   } catch {
-    setInstructionMessage("No se pudo copiar automáticamente. Usa copiar manualmente.", true);
+    setInstructionMessage("No se pudo copiar.", true);
   }
 });
 
