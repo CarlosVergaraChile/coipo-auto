@@ -1,0 +1,23 @@
+name: JARVIS Cloud security inventory
+on:
+  push:
+    branches: [fix/jarvis-github-auth-check]
+    paths: ['.github/workflows/jarvis-cloud-security-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Read configuration metadata only
+        run: |
+          set -o pipefail
+          gcloud run services describe jarvis-backend --project lithe-catbird-498815-t0 --region us-central1 --format=json | python3 -c 'import sys,json; d=json.load(sys.stdin); s=d["spec"]["template"]["spec"]; print("Runtime identity:",s.get("serviceAccountName")); print("Revision:",d["status"].get("latestReadyRevisionName")); print("Variables:",[(e["name"],"secret reference" if "valueFrom" in e else "literal") for c in s["containers"] for e in c.get("env",[])])'
+          gcloud secrets list --project lithe-catbird-498815-t0 --format='value(name)' --quiet || echo 'Secret inventory unavailable'
+          gcloud iam workload-identity-pools list --project lithe-catbird-498815-t0 --location=global --format='value(name)' --quiet || echo 'WIF inventory unavailable'
