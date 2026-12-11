@@ -1,0 +1,19 @@
+name: Portfolio optimizer checks
+on:
+  push:
+    branches: [coipo/portfolio-optimizer]
+  pull_request:
+    paths: ['pmoa/portfolio_optimizer.py', 'pmoa/scripts/check_portfolio_optimizer.py', '.github/workflows/portfolio-optimizer.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install ortools==9.14.6206
+      - run: python -m pmoa.scripts.check_portfolio_optimizer
