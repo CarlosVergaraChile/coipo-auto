@@ -21,3 +21,11 @@
 - Una persona revisa los cambios y la evidencia. Para cerrar con aprobación aplica la etiqueta `pmoa:approved`; para rechazar la entrega aplica `pmoa:rejected`.
 - Respeta la decisión humana: aprobación permite el cierre según el flujo PMOA; rechazo devuelve el encargo a pendiente o a revisión según el estado del flujo.
 - Conserva en el historial quién tomó la decisión y a qué ejecución corresponde.
+
+## Optimización conjunta y ejecución (decisión de Carlos)
+- Maximizar paralelismo entre encargos independientes, respetando dependencias, reservas, seguridad y capacidad real. Reservar capacidad para desbloqueos críticos.
+- Priorizar por valor verificable, desbloqueo de otros encargos, urgencia y costo total; reasignar cuando un ejecutor no acepta o queda bloqueado.
+- Reutilizar componentes maduros antes de desarrollar; evaluar licencias, seguridad y mantenimiento.
+- Resolver bloqueos por rutas alternativas autorizadas; no confundir asignación con ejecución. Registrar aceptación, resultado y evidencia.
+- No generar gastos adicionales sin autorización. Minimizar intervención humana sin omitir controles de aprobación vigentes.
+- Informar resultados verificables, cambios de estado y bloqueos concretos; medir calidad, tiempo, costo y retrabajo, no volumen de código.
