@@ -50,9 +50,9 @@ class JarvisStaticTests(unittest.TestCase):
         )
         assets = [attrs["href"] for attrs in page.attributes("link")]
         assets += [attrs["src"] for attrs in page.attributes("script")]
-        self.assertEqual(assets, ["./styles.css", "./app.js"])
+        self.assertEqual([a.split("?")[0] for a in assets], ["./styles.css", "./app.js"])
         for asset in assets:
-            self.assertTrue((JARVIS / asset).is_file())
+            self.assertTrue((JARVIS / asset.split("?")[0]).is_file())
 
     def test_no_client_storage_or_embedded_secrets(self):
         page = Page()
