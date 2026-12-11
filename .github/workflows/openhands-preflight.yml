@@ -1,0 +1,23 @@
+name: OpenHands preflight
+on:
+  push:
+    branches: [coipo/openhands-evaluation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm view @openhands/agent-canvas version license repository --json
+          version=$(npm view @openhands/agent-canvas version)
+          npm install --prefix "$RUNNER_TEMP/canvas" "@openhands/agent-canvas@$version"
+          "$RUNNER_TEMP/canvas/node_modules/.bin/agent-canvas" --help
+        env:
+          CI: 'true'
+          DO_NOT_TRACK: '1'
