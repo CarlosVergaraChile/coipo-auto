@@ -26,7 +26,7 @@ def gist_id(env=None):
     return (env.get("JARVIS_GIST_ID") or "").strip()
 
 
-def _request(method, path, token, body=None, transport=urlopen):
+def _request(method, path, token, body=None, transport=urlopen, timeout=15):
     url = f"{API_BASE}{path}"
     headers = {
         "Accept": "application/vnd.github+json",
@@ -40,7 +40,7 @@ def _request(method, path, token, body=None, transport=urlopen):
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = Request(url, data=data, headers=headers, method=method)
     try:
-        with transport(req, timeout=15) as resp:
+        with transport(req, timeout=timeout) as resp:
             raw = resp.read(1048576)
             return resp.status, (json.loads(raw.decode("utf-8")) if raw else {})
     except HTTPError as exc:
@@ -59,32 +59,63 @@ def fetch_repo_overview(env=None, transport=urlopen):
     if not token:
         return None
     repo = github_repo(env)
-    _, pulls = _request("GET", f"/repos/{repo}/pulls?state=open&per_page=10", token, transport=transport)
-    _, issues = _request("GET", f"/repos/{repo}/issues?state=open&per_page=15", token, transport=transport)
+    _, pulls = _request("GET", f"/repos/{repo}/pulls?state=open&per_page=20",
+                        token, transport=transport, timeout=5)
+    _, issues = _request("GET", f"/repos/{repo}/issues?state=open&per_page=30",
+                         token, transport=transport, timeout=5)
+    if not isinstance(pulls, list) or not isinstance(issues, list):
+        raise RuntimeError("GitHub overview returned an unexpected response")
 
-    decisions = []
-    for pr in pulls if isinstance(pulls, list) else []:
-        decisions.append({
-            "id": f"PR-{pr.get('number')}",
-            "title": f"Aprobar/revisar PR #{pr.get('number')}: {pr.get('title', '')}",
-            "status": "draft" if pr.get("draft") else "review_required",
-            "url": pr.get("html_url", ""),
-        })
+    def rows(items, prefix):
+        groups = {}
+        result = []
+        comment_budget = 2
+        for item in items:
+            if not isinstance(item, dict) or item.get("state") not in (None, "open"):
+                continue
+            if prefix == "ISSUE" and "pull_request" in item:
+                continue
+            number = item.get("number")
+            if type(number) is not int or number < 1:
+                continue
+            title = str(item.get("title") or "")
+            body = str(item.get("body") or "")
+            labels = {str(label.get("name", "")).strip().casefold()
+                      for label in (item.get("labels") or []) if isinstance(label, dict)}
+            status = ("draft" if item.get("draft") else "review_required") if prefix == "PR" else (
+                "jarvis_improve" if "jarvis:improve" in labels else "open")
+            comments = []
+            if comment_budget and item.get("comments") != 0:
+                comment_budget -= 1
+                try:
+                    _, data = _request("GET", f"/repos/{repo}/issues/{number}/comments?per_page=3",
+                                       token, transport=transport, timeout=2)
+                    if isinstance(data, list):
+                        comments = [str(c.get("body") or "")[:1000] for c in data[:3] if isinstance(c, dict)]
+                except (RuntimeError, TimeoutError, ValueError):
+                    pass
+            tag = next(iter(sorted(labels & {"obsoleto", "deprecado", "superseded"})), "")
+            row = {
+                "id": f"{prefix}-{number}",
+                "title": (f"Aprobar/revisar PR #{number}: " if prefix == "PR" else "") + title[:256],
+                "status": status,
+                "url": item.get("html_url", ""),
+                "body": body[:4000],
+                "comments": comments,
+                "obsolete_evidence": f"Etiqueta de GitHub: {tag}" if tag else "",
+            }
+            # Annotate exact matches within a category; each item retains its own action ID and link.
+            key = (" ".join(title.casefold().split()), body, status, tag)
+            group = groups.setdefault(key, [])
+            group.append(row)
+            result.append(row)
+        for group in groups.values():
+            if len(group) > 1 and group[0]["title"]:
+                for row in group:
+                    row["references"] = [other["id"] for other in group if other["id"] != row["id"]]
+        return result
 
-    work_items = []
-    for issue in issues if isinstance(issues, list) else []:
-        if "pull_request" in issue:
-            continue
-        labels = [lbl.get("name", "") for lbl in issue.get("labels", []) if isinstance(lbl, dict)]
-        status = "jarvis_improve" if "jarvis:improve" in labels else "open"
-        work_items.append({
-            "id": f"ISSUE-{issue.get('number')}",
-            "title": issue.get("title", ""),
-            "status": status,
-            "url": issue.get("html_url", ""),
-        })
-
-    return {"decisions": decisions, "work_items": work_items}
+    return {"decisions": rows(pulls, "PR"), "work_items": rows(issues, "ISSUE")}
 
 
 def create_issue(title, body, labels=None, env=None, transport=urlopen):
@@ -129,7 +160,6 @@ def perform_github_action(action, item_id, comment="", env=None, transport=urlop
             return {"ok": status in (200, 204), "action": action, "item_id": item_id}
 
     if action == "reject":
-        # Close PR or Issue depending on prefix
         if item_id.startswith("PR-"):
             pr_number = item_id.removeprefix("PR-")
             status, _ = _request("PATCH", f"/repos/{repo}/pulls/{pr_number}", token, body={"state": "closed"}, transport=transport)
@@ -166,48 +196,10 @@ def dispatch_workflow(workflow_file, inputs=None, ref="main", env=None, transpor
 
 
 def load_memory_from_gist(env=None, transport=urlopen):
-    token = github_token(env)
-    g_id = gist_id(env)
-    if not token or not g_id:
-        return None
-    try:
-        _, data = _request("GET", f"/gists/{g_id}", token, transport=transport)
-        files = data.get("files", {})
-        if DEFAULT_GIST_FILENAME in files:
-            content = files[DEFAULT_GIST_FILENAME].get("content")
-            if content:
-                return json.loads(content)
-    except Exception:
-        pass
+    """Unlisted Gists do not provide the required access control."""
     return None
 
 
 def save_memory_to_gist(memory_data, env=None, transport=urlopen):
-    token = github_token(env)
-    g_id = gist_id(env)
-    if not token:
-        return False
-    content = json.dumps(memory_data, indent=2, ensure_ascii=False)
-    payload = {
-        "description": DEFAULT_GIST_DESCRIPTION,
-        "files": {
-            DEFAULT_GIST_FILENAME: {
-                "content": content
-            }
-        }
-    }
-    try:
-        if g_id:
-            status, _ = _request("PATCH", f"/gists/{g_id}", token, body=payload, transport=transport)
-            return status in (200, 201)
-        else:
-            payload["public"] = False
-            status, data = _request("POST", "/gists", token, body=payload, transport=transport)
-            new_id = data.get(
-                "id"
-            )
-            if new_id and isinstance(env, dict):
-                env["JARVIS_GIST_ID"] = new_id
-            return status in (200, 201)
-    except Exception:
-        return False
+    """Disabled: never transmit personal memory to an unlisted Gist."""
+    return False

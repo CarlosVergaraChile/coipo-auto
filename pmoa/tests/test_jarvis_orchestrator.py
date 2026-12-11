@@ -116,7 +116,8 @@ class JarvisOrchestratorTests(unittest.TestCase):
         out = jarvis_orchestrator.run_research(
             "Estudio de mercado",
             "Sistema",
-            env={"GEMINI_API_KEY": "fake", "DEEPSEEK_API_KEY": "ds-fake", "PERPLEXITY_API_KEY": "px-fake"},
+            env={"GEMINI_API_KEY": "fake", "DEEPSEEK_API_KEY": "ds-fake", "PERPLEXITY_API_KEY": "px-fake",
+                 "JARVIS_RESEARCH_VERIFIED_NO_COST": "gemini,gemini-search,cloud-sources,deepseek,perplexity"},
             transport=fake_transport,
             gemini_sources_fn=fake_sources,
             gemini_ask_fn=fake_ask,

@@ -46,6 +46,18 @@ class JarvisServerTest(unittest.TestCase):
                         "title": "Aprobar/revisar PR #56: JARVIS v0.2 live",
                         "status": "review_required",
                         "url": "https://github.com/CarlosVergaraChile/coipo-auto/pull/56",
+                        "body": "Cuerpo PR 56",
+                        "comments": ["Comentario PR"],
+                        "obsolete_evidence": ""
+                    },
+                    {
+                        "id": "PR-56-dup",
+                        "title": "Aprobar/revisar PR #56: JARVIS v0.2 live",
+                        "status": "review_required",
+                        "url": "https://github.com/CarlosVergaraChile/coipo-auto/pull/56",
+                        "body": "Cuerpo duplicado",
+                        "comments": ["Comentario dup"],
+                        "references": ["PR-57"]
                     }
                 ],
                 "work_items": [
@@ -54,6 +66,9 @@ class JarvisServerTest(unittest.TestCase):
                         "title": "JARVIS v0.2",
                         "status": "open",
                         "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/53",
+                        "body": "Cuerpo issue obsoleto con nota de deprecado",
+                        "comments": ["obsoleto"],
+                        "obsolete_evidence": "Evidencia de obsolescencia detectada"
                     }
                 ],
             }
@@ -154,7 +169,6 @@ class JarvisServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         fact_id = mem["entry"]["id"]
-        self.assertIn("data", self.gist_memory_store)
 
         status, _, res = self.request_json(
             "POST",
@@ -186,9 +200,11 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(state["decisions"][0]["id"], "PR-56")
         self.assertEqual(state["work_items"][0]["id"], "ISSUE-53")
+        self.assertEqual(state["work_items"][0]["obsolete_evidence"], "Evidencia de obsolescencia detectada")
 
     def test_github_action_endpoint(self):
-        _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
+        _, _, login = self.request_json(
+            "POST", "/api/login", {"passcode": "clave-prueba-segura"})
         token = login["token"]
 
         status, _, res = self.request_json(
@@ -201,8 +217,9 @@ class JarvisServerTest(unittest.TestCase):
         self.assertTrue(res["ok"])
         self.assertEqual(self.actions_performed[0], ("merge", "PR-56", ""))
 
-    def test_improve_filters_unsafe_files_and_dispatches_github(self):
-        _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
+    def test_improve_opens_unlabeled_issue_without_triggering_workflow(self):
+        _, _, login = self.request_json(
+            "POST", "/api/login", {"passcode": "clave-prueba-segura"})
         token = login["token"]
 
         status, _, imp = self.request_json(
@@ -213,12 +230,73 @@ class JarvisServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertTrue(imp["github_connected"])
-        self.assertEqual(imp["issue"]["number"], 99)
-        self.assertTrue(imp["workflow_dispatched"])
-        self.assertEqual(imp["plan"]["target_files"], ["jarvis/app.js"])
-        self.assertEqual(self.created_issues[0][2], ["jarvis:improve"])
-        self.assertEqual(self.dispatched[0][0], "jarvis-self-improve.yml")
+        self.assertEqual(imp[
+                         "issue"]["number"], 99)
+        self.assertFalse(imp["workflow_dispatched"])
+        self.assertEqual(
+            imp["plan"]["target_files"], ["jarvis/app.js", "pmoa/jarvis_server.py"])
+        self.assertEqual(self.created_issues[0][2], [])
+        self.assertEqual(self.dispatched, [])
 
+
+
+class JarvisOverviewTest(unittest.TestCase):
+    def test_overview_keeps_action_ids_bounds_comments_and_requires_metadata(self):
+        from pmoa.jarvis_github import fetch_repo_overview
+        calls = []
+        base = {"title": "Mismo título", "body": "No está obsoleto. " + "X" * 5000}
+        class Response:
+            status = 200
+            def __init__(self, payload):
+                self.payload = payload
+            def read(self, size):
+                return json.dumps(self.payload).encode()
+            def __enter__(self):
+                return self
+            def __exit__(self, *exc):
+                pass
+        def transport(req, timeout):
+            url = req.full_url
+            calls.append((url, timeout))
+            if "/comments?" in url:
+                return Response([{"body": "Y" * 2000}] * 5)
+            if "/pulls?" in url:
+                return Response([dict(base, number=1), dict(base, number=2)])
+            return Response([dict(base, number=n) for n in (3, 4, 5)] +
+                            [dict(base, number=6, state="closed"),
+                             dict(base, number=7, pull_request={}),
+                             dict(base, number=8, labels=[{"name": "superseded"}])])
+        result = fetch_repo_overview({"JARVIS_GITHUB_TOKEN": "dummy"}, transport=transport)
+        self.assertEqual([r["id"] for r in result["decisions"]], ["PR-1", "PR-2"])
+        self.assertEqual([r["id"] for r in result["work_items"]], ["ISSUE-3", "ISSUE-4", "ISSUE-5", "ISSUE-8"])
+        self.assertEqual(result["decisions"][0]["references"], ["PR-2"])
+        self.assertEqual(result["work_items"][0]["references"], ["ISSUE-4", "ISSUE-5"])
+        row = result["decisions"][0]
+        self.assertEqual(row["obsolete_evidence"], "")
+        self.assertEqual(result["work_items"][-1]["obsolete_evidence"], "Etiqueta de GitHub: superseded")
+        self.assertEqual((len(row["body"]), len(row["comments"]), len(row["comments"][0])), (4000, 3, 1000))
+        self.assertEqual([timeout for url, timeout in calls if "/comments?" in url], [2] * 4)
+
+    def test_github_text_never_enters_system_prompt_and_gist_disabled(self):
+        from pmoa import jarvis_github
+        hostile = {"id": "PR-24", "title": "marker_github_title", "body": "marker_github_body",
+                   "comments": ["marker_github_comment"], "status": "marker_github_status"}
+        instruction = jarvis_server.build_system_instruction({}, {"decisions": [hostile]})
+        self.assertIn("PR-24", instruction)
+        self.assertNotIn("marker_github", instruction)
+        def forbidden(*args, **kwargs):
+            raise AssertionError("disabled Gist touched the transport")
+        self.assertFalse(jarvis_github.save_memory_to_gist({}, {"JARVIS_GITHUB_TOKEN": "dummy"}, forbidden))
+        self.assertIsNone(jarvis_github.load_memory_from_gist({"JARVIS_GITHUB_TOKEN": "dummy"}, forbidden))
+
+    def test_empty_live_overview_does_not_restore_stale_items(self):
+        from types import SimpleNamespace
+        app = SimpleNamespace(env={}, github_configured=lambda: True,
+                              github_overview_fn=lambda env: {"decisions": [], "work_items": []})
+        handler = next(c for c in vars(jarvis_server).values()
+                       if isinstance(c, type) and "_live_github_state" in c.__dict__)
+        self.assertEqual(handler._live_github_state(app, {"decisions": [1], "work_items": [2]}),
+                         ([], [], None))
 
 if __name__ == "__main__":
     unittest.main()
