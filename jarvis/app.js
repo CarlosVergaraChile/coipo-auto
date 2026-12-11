@@ -88,6 +88,31 @@ function clearAndAppendText(container, items, emptyText, renderItem) {
   }
 }
 
+async function triggerGithubAction(action, itemId, comment = "") {
+  if (!session.token) return;
+  try {
+    const res = await apiRequest("/api/github/action", {
+      method: "POST",
+      body: JSON.stringify({ action, item_id: itemId, comment }),
+    });
+    clearAndAppendText(
+      decisionsList,
+      res.decisions,
+      "No hay decisiones pendientes.",
+      renderDecision
+    );
+    clearAndAppendText(
+      workList,
+      res.work_items,
+      "No hay trabajos activos registrados.",
+      renderWork
+    );
+    setInstructionMessage(`Acción de GitHub (${action}) ejecutada con éxito.`, false);
+  } catch (err) {
+    setInstructionMessage(`Error en GitHub: ${err.message}`, true);
+  }
+}
+
 function renderDecision(item) {
   const card = document.createElement("article");
   card.className = "item-card";
@@ -102,6 +127,25 @@ function renderDecision(item) {
     link.href = item.url;
     link.textContent = "Revisar en GitHub";
     card.appendChild(link);
+  }
+  if (session.token && session.githubConnected && item.id) {
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    const approveBtn = document.createElement("button");
+    approveBtn.type = "button";
+    approveBtn.className = "secondary compact";
+    approveBtn.textContent = "Aprobar";
+    approveBtn.addEventListener("click", () => triggerGithubAction("approve", item.id));
+
+    const mergeBtn = document.createElement("button");
+    mergeBtn.type = "button";
+    mergeBtn.className = "secondary compact";
+    mergeBtn.textContent = "Fusionar";
+    mergeBtn.addEventListener("click", () => triggerGithubAction("merge", item.id));
+
+    actions.append(approveBtn, mergeBtn);
+    card.appendChild(actions);
   }
   return card;
 }
@@ -173,6 +217,24 @@ function renderWork(item) {
     link.href = item.url;
     link.textContent = "Ver en GitHub";
     card.appendChild(link);
+  }
+  if (session.token && session.githubConnected && item.id) {
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    const commentBtn = document.createElement("button");
+    commentBtn.type = "button";
+    commentBtn.className = "secondary compact";
+    commentBtn.textContent = "Comentar";
+    commentBtn.addEventListener("click", () => {
+      const comment = prompt("Escribe el comentario para el Issue:");
+      if (comment && comment.trim()) {
+        triggerGithubAction("comment", item.id, comment.trim());
+      }
+    });
+
+    actions.appendChild(commentBtn);
+    card.appendChild(actions);
   }
   return card;
 }
