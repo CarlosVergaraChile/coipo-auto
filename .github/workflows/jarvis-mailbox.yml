@@ -1,0 +1,49 @@
+name: JARVIS mailbox
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/jarvis-mailbox.yml'
+      - 'pmoa/scripts/run_jarvis_mailbox.py'
+  issues:
+    types: [opened, reopened, edited]
+  schedule:
+    - cron: '23 */6 * * *'
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: jarvis-mailbox-production
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    if: >-
+      github.repository == 'CarlosVergaraChile/coipo-auto' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issues' ||
+       (github.event.issue.user.login == 'CarlosVergaraChile' &&
+        github.event.issue.title == '[COIPO mailbox] jarvis'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      JARVIS_COORDINATION_BRANCH: jarvis-coordination
+      PYTHONDONTWRITEBYTECODE: '1'
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      REVIEW: ${{ github.event.schedule == '41 4 * * 1' || github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Receive, reserve, execute and deliver
+        run: |
+          args=()
+          if [[ -n "$ISSUE_NUMBER" ]]; then args+=(--issue "$ISSUE_NUMBER"); fi
+          if [[ "$REVIEW" == true ]]; then args+=(--review); fi
+          python3 -m pmoa.scripts.run_jarvis_mailbox "${args[@]}"
