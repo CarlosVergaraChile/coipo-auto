@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import re
+import time
 from urllib.parse import quote
 
 from pmoa import jarvis_github
@@ -97,6 +98,13 @@ class CoordinationStore:
 
 
 def snapshot(state):
+    queue = {issue: "queued" for issue in state["queue"]}
+    active = state.get("mailbox_reservation") or {}
+    for record in state.get("mailbox", {}).values():
+        result = record.get("result")
+        running = active.get("fence") == record["fence"] and active.get("until", 0) > time.time()
+        queue[record["issue_number"]] = result["status"] if result else ("running" if running else "queued")
+
     return {
         "status": "available",
         "agents": [
@@ -106,7 +114,7 @@ def snapshot(state):
             for agent_id, name in AGENT_NAMES.items()
         ],
         "queue": [
-            {"issue_number": issue, "status": "queued"} for issue in state["queue"]
+            {"issue_number": issue, "status": status} for issue, status in queue.items()
         ],
     }
 

@@ -513,7 +513,11 @@ function renderOrchestra(orchestra) {
   }));
   orchestraQueue.replaceChildren(...orchestra.queue.map(item => {
     const row = document.createElement("li");
-    row.textContent = "Asunto #" + item.issue_number + " · En cola";
+    const statuses = { queued: "En cola", running: "En ejecución", completed: "Completado", blocked: "Bloqueado" };
+    const link = document.createElement("a");
+    link.href = "https://github.com/CarlosVergaraChile/coipo-auto/issues/" + encodeURIComponent(item.issue_number);
+    link.textContent = "Asunto #" + item.issue_number;
+    row.append(link, " · " + (statuses[item.status] || "Estado desconocido"));
     return row;
   }));
 }

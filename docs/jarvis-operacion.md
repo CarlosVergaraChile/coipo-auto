@@ -26,7 +26,7 @@ tres veces. Un almacén inaccesible devuelve HTTP 503.
 
 La cuota y el costo de cada agente aparecen como desconocidos hasta contar
 con evidencia verificable. Esta versión permite registrar modos y asuntos.
-El despacho, la reserva de recursos y la verificación de entregas siguen
+El despacho y las reservas para agentes externos siguen
 pendientes de un canal de ejecución con cuota y costo comprobados.
 
 Las consultas privadas a Gemini respetan la lista explícita existente
@@ -53,3 +53,21 @@ Usa un servidor local, un proveedor simulado y vistas de escritorio y Android.
 ## Rollback
 - **Frontend:** `PMOA JARVIS deploy` conserva respaldo en `$HOME/.pmoa-backups/jarvis` y revierte automáticamente si falla la verificación HTTPS/SHA-256.
 - **Backend:** En Cloud Run, revertir tráfico a la revisión anterior desde `gcloud run services update-traffic` o la consola de Cloud Run.
+
+## Buzón de encargos
+
+El workflow **JARVIS mailbox** recibe asuntos abiertos del titular con título
+`[COIPO mailbox] jarvis`. El cuerpo JSON incluye `protocol: coipo-mailbox-v1`,
+`recipient: jarvis`, `sender`, `task` y `operation`. Las operaciones
+habilitadas son `verify` (regresión local sobre la revisión de `main`) y
+`research` (metadatos del catálogo aprobado). La entrada `task` se conserva
+como contexto del asunto y nunca se interpreta como comando. Un `request_id`
+opcional permite deduplicar encargos idénticos entre asuntos.
+
+El workflow procesa nuevos encargos, vuelve a consultar el buzón cada seis
+horas y ejecuta una revisión semanal del catálogo y la regresión. El registro
+de resultados y reservas con vencimiento queda en `orchestra.json`, y los
+comentarios `accepted`, `completed` o `blocked` se publican en el asunto.
+El modo OFF pausa nuevos despachos. La investigación conserva cambios del
+catálogo y señala licencias sin confirmar y proyectos archivados. Los cambios
+de código que resulten de la revisión siguen el proceso COIPO de PR.
