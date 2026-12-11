@@ -10,6 +10,7 @@ from pmoa import jarvis_sources
 
 DEFAULT_CLAUDE_MODEL = "claude-sonnet-4-20250514"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_DEEPSEEK_MODEL = "deepseek-chat"
 
 
 def _call_claude(prompt, system_instruction, env, transport=urlopen):
@@ -65,6 +66,32 @@ def _call_openai(prompt, system_instruction, env, transport=urlopen):
     return {"provider": f"OpenAI ({model})", "text": text.strip()}
 
 
+def _call_deepseek(prompt, system_instruction, env, transport=urlopen):
+    key = (env.get("DEEPSEEK_API_KEY") or "").strip()
+    if not key:
+        return None
+    model = (env.get("DEEPSEEK_MODEL") or DEFAULT_DEEPSEEK_MODEL).strip()
+    payload = {
+        "model": model,
+        "max_tokens": 2048,
+        "messages": [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    req = Request(
+        "https://api.deepseek.com/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        method="POST",
+    )
+    with transport(req, timeout=45) as resp:
+        data = json.loads(resp.read(1048576).decode("utf-8"))
+    choices = data.get("choices") or []
+    text = choices[0].get("message", {}).get("content", "") if choices else ""
+    return {"provider": f"DeepSeek ({model})", "text": text.strip()}
+
+
 def run_research(
     prompt,
     system_instruction,
@@ -113,7 +140,7 @@ def run_research(
             ),
         }
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         fut_web = pool.submit(_run_gemini_web)
         fut_critic = pool.submit(_run_gemini_critic)
         fut_cloud = pool.submit(gather_sources_fn, prompt, env, transport)
@@ -125,6 +152,11 @@ def run_research(
         fut_openai = (
             pool.submit(_call_openai, prompt, system_instruction, env, transport)
             if (env.get("OPENAI_API_KEY") or "").strip()
+            else None
+        )
+        fut_deepseek = (
+            pool.submit(_call_deepseek, prompt, system_instruction, env, transport)
+            if (env.get("DEEPSEEK_API_KEY") or "").strip()
             else None
         )
 
@@ -143,7 +175,7 @@ def run_research(
         except Exception as exc:
             model_errors.append(f"Gemini Crítico: {exc}")
 
-        for label, fut in [("Claude", fut_claude), ("OpenAI", fut_openai)]:
+        for label, fut in [("Claude", fut_claude), ("OpenAI", fut_openai), ("DeepSeek", fut_deepseek)]:
             if fut is None:
                 continue
             try:

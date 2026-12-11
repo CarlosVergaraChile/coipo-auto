@@ -1,4 +1,3 @@
-import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -84,18 +83,27 @@ class JarvisOrchestratorTests(unittest.TestCase):
                 "errors": [],
             }
 
+        def fake_transport(req, timeout=45):
+            if "api.deepseek.com" in req.full_url:
+                return _FakeResp({"choices": [{"message": {"content": "Análisis técnico DeepSeek."}}]})
+            return _FakeResp({})
+
         out = jarvis_orchestrator.run_research(
             "Estudio de mercado",
             "Sistema",
-            env={"GEMINI_API_KEY": "fake"},
+            env={"GEMINI_API_KEY": "fake", "DEEPSEEK_API_KEY": "ds-fake"},
+            transport=fake_transport,
             gemini_sources_fn=fake_sources,
             gemini_ask_fn=fake_ask,
             gather_sources_fn=fake_cloud,
         )
         self.assertIn("Informe ejecutivo final.", out["answer"])
         self.assertIn("Gemini + Google Search", out["answer"])
+        self.assertIn("DeepSeek (deepseek-chat)", out["active_models"])
         self.assertIn("Nubes consultadas: Google Drive.", out["answer"])
         self.assertIn("Nubes sin token en Cloud Run: OneDrive, Dropbox.", out["answer"])
+        self.assertTrue(jarvis_sources.capabilities({"DEEPSEEK_API_KEY": "ds-fake"})["deepseek"])
+        self.assertFalse(jarvis_sources.capabilities({})["deepseek"])
 
     def test_server_research_endpoint_returns_result(self):
         with TemporaryDirectory() as tmp:
