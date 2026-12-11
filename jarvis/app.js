@@ -508,7 +508,10 @@ function renderOrchestra(orchestra) {
       action: "update_agent", agent_id: agent.id, mode: select.value,
     }));
     label.append(select);
-    row.append(label, " · Conexión sin verificar · Cuota y costo desconocidos");
+    const connection = agent.connection === "verified"
+      ? "Última ejecución verificada · Sin costo adicional registrado"
+      : "Conexión sin verificar · Cuota y costo desconocidos";
+    row.append(label, " · " + connection);
     return row;
   }));
   orchestraQueue.replaceChildren(...orchestra.queue.map(item => {

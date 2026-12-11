@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from pmoa import jarvis_agent_routes
 from pmoa import agent_mailbox, jarvis_coordination, jarvis_github, jarvis_mailbox_worker
 
 CATALOG = (
@@ -79,7 +80,7 @@ def main():
     worker = jarvis_mailbox_worker.Worker(store, mailbox, {
         "verify": verify_repository,
         "research": lambda: {"catalog": research_catalog(store.token)},
-    })
+    }, routes=jarvis_agent_routes.review_routes(os.environ))
     for number, body in mailbox.receive("jarvis", OWNER, args.issue):
         worker.process(number, body)
     if args.review:

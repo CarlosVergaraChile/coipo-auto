@@ -1,0 +1,113 @@
+name: COIPO portfolio maintenance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/coipo-maintenance.yml'
+      - 'pmoa/scripts/coipo_maintenance.py'
+  schedule:
+    - cron: '49 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coipo-portfolio-maintenance
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: github.repository == 'CarlosVergaraChile/coipo-auto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.candidate.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Research and generate a bounded change
+        id: candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JARVIS_COORDINATION_BRANCH: jarvis-coordination
+        run: |
+          enabled=$(python3 -c 'from pmoa.jarvis_coordination import CoordinationStore; import os; print(CoordinationStore(os.environ).read()[0]["modes"].get("jarvis") != "OFF")')
+          if [[ "$enabled" != True ]]; then exit 0; fi
+          python3 -m pmoa.scripts.coipo_maintenance --out "$RUNNER_TEMP/candidate.json"
+          if ! cmp -s "$RUNNER_TEMP/candidate.json" docs/coipo-maintenance.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.candidate.outputs.changed == 'true'
+        with:
+          name: coipo-catalog-candidate
+          path: ${{ runner.temp }}/candidate.json
+          retention-days: 7
+
+  verify:
+    needs: research
+    if: needs.research.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: coipo-catalog-candidate
+          path: ${{ runner.temp }}/catalog
+      - name: Refetch evidence and run independent regression
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m pmoa.scripts.coipo_maintenance --compare "$RUNNER_TEMP/catalog/candidate.json"
+          python3 -m unittest discover -s pmoa/tests
+          node --check jarvis/app.js
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.JARVIS_GITHUB_TOKEN || github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: coipo-catalog-candidate
+          path: ${{ runner.temp }}/catalog
+      - name: Integrate the verified catalog change
+        env:
+          GH_TOKEN: ${{ secrets.JARVIS_GITHUB_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          path=docs/coipo-maintenance.json
+          candidate="$RUNNER_TEMP/catalog/candidate.json"
+          python3 -m pmoa.scripts.coipo_maintenance --compare "$candidate"
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced; a new review will regenerate the catalog."
+            exit 1
+          fi
+          branch="coipo/maintenance-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          cp -- "$candidate" "$path"
+          git config user.name 'JARVIS maintenance'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$path"
+          test "$(git diff --cached --name-only)" = "$path"
+          git diff --cached --check
+          git commit -m 'Refresh verified COIPO maintenance catalog'
+          head=$(git rev-parse HEAD)
+          git push origin "HEAD:refs/heads/$branch"
+          pr=$(gh pr create --base main --head "$branch" --title 'Actualizar el catálogo COIPO verificado' \
+            --body "Único archivo: $path. Verificación independiente: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          [[ "$(gh pr diff "$pr" --name-only)" == "$path" ]]
+          gh pr merge "$pr" --squash --match-head-commit "$head"
+          git fetch origin main
+          git show "origin/main:$path" | cmp "$candidate" -
+          echo "Catálogo publicado: $pr" >> "$GITHUB_STEP_SUMMARY"

@@ -5,6 +5,8 @@ import json
 import secrets
 import time
 
+from pmoa.jarvis_agent_routes import select_route
+
 LEASE_SECONDS = 900
 MAX_ATTEMPTS = 3
 MAX_RECORDS = 250
@@ -20,11 +22,12 @@ def fingerprint(body):
 
 
 class Worker:
-    def __init__(self, store, mailbox, handlers, clock=time.time):
+    def __init__(self, store, mailbox, handlers, clock=time.time, routes=()):
         self.store = store
         self.mailbox = mailbox
         self.handlers = handlers
         self.clock = clock
+        self.routes = routes
 
     def _reserve(self, key, number, body, fence):
         digest = fingerprint(body)
@@ -50,6 +53,11 @@ class Worker:
                 "attempt": attempt,
                 "fence": fence,
             }
+            operation = body.get("operation")
+            if isinstance(operation, str) and operation not in self.handlers:
+                route = select_route(self.routes, operation, state["modes"])
+                if route is not None:
+                    records[key]["agent"] = route.agent
             if attempt > MAX_ATTEMPTS:
                 records[key]["result"] = {"status": "blocked", "evidence": {"reason": "reservation_expired"}}
                 state.pop("mailbox_reservation", None)
@@ -98,8 +106,16 @@ class Worker:
         self.mailbox.report_once(record["issue_number"], "accepted", accepted)
         operation = body.get("operation")
         handler = self.handlers.get(operation) if isinstance(operation, str) else None
+        if handler is None and record.get("agent"):
+            handler = next(route.execute for route in self.routes
+                           if route.agent == record["agent"] and route.operation == operation)
         if handler is None:
-            result = {"status": "blocked", "evidence": {"reason": "unsupported_operation"}}
+            matching = [route for route in self.routes if route.operation == operation]
+            reason = "unsupported_operation"
+            if matching:
+                reason = ("agent_off_or_ineligible" if any(route.available for route in matching)
+                          else "verified_free_tier_credential_missing")
+            result = {"status": "blocked", "evidence": {"reason": reason}}
         else:
             try:
                 evidence = handler()
