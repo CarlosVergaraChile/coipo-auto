@@ -1,0 +1,123 @@
+{
+  "version": "1.0.0",
+  "fecha_corte": "2026-12-12",
+  "regla_epistemica": {
+    "REAL": "Dato publicado directamente por fuente oficial primaria (MINSAL, HEC, SISS, MOP, Correos Transparente, Diario Oficial).",
+    "ESTIMADO": "Parámetro derivado matemáticamente o benchmark sectorial oficial cuando el dato granular del establecimiento no es público.",
+    "SINTETICO_DEMO": "Valor de demostración usado en simuladores (HealthEye / PostalEye V31) pendiente de reemplazo por dato real del cliente."
+  },
+  "dominios": {
+    "hospitales_healtheye": {
+      "archivo_csv": "datasets/csv/01_hospitales_chile_hec.csv",
+      "archivo_calibracion": "datasets/csv/01b_healtheye_calibracion_hec.csv",
+      "variables": [
+        {
+          "nombre": "camas_dotacion",
+          "tipo": "int",
+          "unidad": "camas",
+          "descripcion": "Camas de hospitalización dotadas del establecimiento (HEC=451)."
+        },
+        {
+          "nombre": "pabellones_totales",
+          "tipo": "int",
+          "unidad": "pabellones",
+          "descripcion": "Total de pabellones quirúrgicos instalados (HEC=11: 7 electivos, 3 urgencia, 1 hemodinamia)."
+        },
+        {
+          "nombre": "tasa_ambulatorizacion_meta_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Porcentaje objetivo de Cirugía Mayor Ambulatoria (CMA) sobre total quirúrgico."
+        },
+        {
+          "nombre": "traslado_urgencia_cama_lt12h_2024_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Pacientes desde UEH trasladados a cama de dotación en <12h (HEC=14% vs meta 85%)."
+        },
+        {
+          "nombre": "tasa_discrepancia_grd_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Porcentaje de episodios auditados con cambio en asignación GRD (HEC=14.6%)."
+        }
+      ]
+    },
+    "sanitarias_aquaeye": {
+      "archivo_csv": "datasets/csv/02_empresas_sanitarias_siss.csv",
+      "variables": [
+        {
+          "nombre": "agua_no_facturada_anf_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Porcentaje de agua producida no facturada (pérdidas físicas y comerciales). Sector=31.10%, Aguas Andinas=30.07%."
+        },
+        {
+          "nombre": "continuidad_agua_potable_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Porcentaje de continuidad operacional del suministro de agua potable (Aguas Andinas=99.88%)."
+        },
+        {
+          "nombre": "tasa_reposicion_red_ap_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Porcentaje anual de renovación de longitud de redes de agua potable (Sector=0.42%)."
+        },
+        {
+          "nombre": "cumplimiento_planes_desarrollo_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Cumplimiento oportuno de inversiones comprometidas en Planes de Desarrollo SISS (Sector=80%)."
+        }
+      ]
+    },
+    "concesiones_viales_mop": {
+      "archivo_csv": "datasets/csv/03_concesiones_viales_mop.csv",
+      "variables": [
+        {
+          "nombre": "transacciones_vehiculares_mes",
+          "tipo": "int",
+          "unidad": "vehículos/mes",
+          "descripcion": "Flujo vehicular mensual registrado en pórticos/peajes (SATA Ene-2026 = 8.666.419)."
+        },
+        {
+          "nombre": "ingresos_peajes_uf",
+          "tipo": "float",
+          "unidad": "UF",
+          "descripcion": "Recaudación mensual por peajes, habilitación tardía e indemnización TAG."
+        },
+        {
+          "nombre": "participacion_pesados_pct",
+          "tipo": "float",
+          "unidad": "%",
+          "descripcion": "Proporción de buses y camiones de 2 o más ejes sobre flujo total (~12.2%-12.7%)."
+        }
+      ]
+    },
+    "logistica_postal_postaleye": {
+      "archivo_csv": "datasets/csv/04_logistica_postal_correos.csv",
+      "archivo_calibracion": "datasets/csv/04b_postaleye_calibracion.csv",
+      "variables": [
+        {
+          "nombre": "ingresos_totales_m_clp",
+          "tipo": "int",
+          "unidad": "Miles CLP",
+          "descripcion": "Ingresos operacionales consolidados CorreosChile (2025 = M$ 102.229.448)."
+        },
+        {
+          "nombre": "dotacion_carteros",
+          "tipo": "int",
+          "unidad": "personas",
+          "descripcion": "Dotación operativa de carteros de última milla (1.700 nacional)."
+        },
+        {
+          "nombre": "tarifa_paquete_sucursal_05kg_clp",
+          "tipo": "int",
+          "unidad": "CLP",
+          "descripcion": "Tarifa oficial regulada/publicada paquete sucursal 0-0.5 kg ($4.900 CLP)."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "dataset": "04_logistica_postal_correos",
+    "generated_at": "2026-12-12T19:17:06.712523+00:00",
+    "project": "COIPO Data Intelligence Library",
+    "epistemic_policy": "Strict separation between REAL, ESTIMADO, and SINTETICO_DEMO"
+  },
+  "records": [
+    {
+      "operador": "Empresa de Correos de Chile (CorreosChile)",
+      "periodo": "2025",
+      "ingresos_totales_m_clp": 102229448,
+      "costos_totales_m_clp": 104845170,
+      "margen_operacional_m_clp": -2615722,
+      "dotacion_total": 3720,
+      "dotacion_carteros": 1700,
+      "plazo_entrega_express_dias_habiles": "1-2",
+      "plazo_entrega_carta_certificada_dias_habiles": "5",
+      "plazo_entrega_carta_estandar_dias_habiles": "7",
+      "tarifa_carta_50g_clp": 370,
+      "tarifa_paquete_sucursal_05kg_clp": 4900,
+      "tipo_dato": "REAL",
+      "fuente_primaria": "Correos Transparente (Estados Financieros y Dotación 2025) & Diario Oficial 01-10-2025",
+      "url_fuente": "https://www.correos.cl/web/correos-transparente/estado-financiero"
+    },
+    {
+      "operador": "Empresa de Correos de Chile (CorreosChile)",
+      "periodo": "2026 (Corte Transparente)",
+      "ingresos_totales_m_clp": 77970555,
+      "costos_totales_m_clp": 82800897,
+      "margen_operacional_m_clp": -4830342,
+      "dotacion_total": 3459,
+      "dotacion_carteros": 1700,
+      "plazo_entrega_express_dias_habiles": "1-2",
+      "plazo_entrega_carta_certificada_dias_habiles": "5",
+      "plazo_entrega_carta_estandar_dias_habiles": "7",
+      "tarifa_carta_50g_clp": 370,
+      "tarifa_paquete_sucursal_05kg_clp": 4900,
+      "tipo_dato": "REAL",
+      "fuente_primaria": "Correos Transparente (Estados Financieros y Dotación 2026)",
+      "url_fuente": "https://www.correos.cl/web/correos-transparente/dotaci%C3%B3n-y-remuneraciones"
+    }
+  ]
+}

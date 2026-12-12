@@ -1,0 +1,13 @@
+parametro,valor,unidad,procedencia,detalle,fuente
+pabellones_dotados,11,pabellones,REAL,"7 electivos, 3 urgencia, 1 hemodinamia (HEC Cuenta Final 2026)",https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2026/07/CUENTA-FINAL-2026.pdf
+pabellones_activos,7,pabellones,REAL,Pabellones electivos programables en HEC,https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2026/07/CUENTA-FINAL-2026.pdf
+camas_dotacion_total,451,camas,REAL,Camas de hospitalización totales HEC,https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2026/07/CUENTA-FINAL-2026.pdf
+camas_disponibles,135,camas,ESTIMADO,~30% de 451 camas destinadas a flujo quirúrgico postoperatorio (requiere corte REM20 local),Estimación COIPO sobre dotación total HEC
+porcentaje_cma,50.0,porcentaje,REAL,Meta institucional de ambulatorización quirúrgica HEC,https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2025/07/CUENTA-P%C3%9ABLICA-2025_B.pdf
+traslado_urgencia_cama_lt12h_pct,14.0,porcentaje,REAL,Tasa observada 2024 vs meta 85% (evidencia cuello de botella de camas en HEC),https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2025/07/CUENTA-P%C3%9ABLICA-2025_B.pdf
+egresos_estadia_prolongada_pct,5.1,porcentaje,REAL,Observado 2023 y 2024 en HEC,https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2025/07/CUENTA-P%C3%9ABLICA-2025_B.pdf
+duracion_media,95.0,minutos,ESTIMADO,Benchmark REM A21 cirugía mayor electiva hospital alta complejidad,Manual Series REM 2025-2026 MINSAL
+recambio,30.0,minutos,ESTIMADO,Tiempo estándar de limpieza y preparación entre cirugías (REM A21),Manual Series REM 2025-2026 MINSAL
+suspension,8.5,porcentaje,ESTIMADO,Rango típico hospitales alta complejidad RM (7%-11%),DEIS MINSAL REM A21
+ocupacion,78.0,porcentaje,ESTIMADO,Uso efectivo horario hábil pabellón electivo,DEIS MINSAL REM A21
+arancel_fonasa,1850000,CLP,ESTIMADO,Valor medio ponderado GRD quirúrgico electivo (peso relativo ~1.05),FONASA / Auditoría GRD HEC 2024

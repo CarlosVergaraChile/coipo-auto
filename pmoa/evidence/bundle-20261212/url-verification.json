@@ -1,0 +1,143 @@
+{
+  "checked_at_utc": "2026-12-12T23:06:43.609688Z",
+  "source_zip_sha256": "dbdca002d93b3e154d24cd2d02bbbc1d21ec07fffc6a24e3a32642f5cb2d939f",
+  "extracted_files": [
+    {
+      "rel_path": "docs/data-library/chile-v1/docs/README.md",
+      "bytes": 2283,
+      "sha256": "469b1110e056259a22473d2ec6ffba250a0a1afc951b9f888c068c961f5bbab2"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/scripts/update_coipo_library.py",
+      "bytes": 2911,
+      "sha256": "9b4dc39b68010b4cfa3def89fce37e20a7bc1517855cec701f7d43913c723470"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/schemas/diccionario_variables_v1.json",
+      "bytes": 4739,
+      "sha256": "80f4fb7a84ee508191eb65cec053013d5b66e0a1aee46d6f06ced97ef918aacf"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/json/04b_postaleye_calibracion.json",
+      "bytes": 2026,
+      "sha256": "6d6d787616865c1b93ea905ebb9773b3140a6677948890ca52b77b785db22b0b"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/json/04_logistica_postal_correos.json",
+      "bytes": 1831,
+      "sha256": "1d0be72755da24fe84a4131fc476a8d1fdbb7672e54fe3aa8c3a597d12d6427f"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/json/03_concesiones_viales_mop.json",
+      "bytes": 2173,
+      "sha256": "d8db147cdf43a4014b36c39665b5edfd89a1738085dbf15d565811e3674d4595"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/json/02_empresas_sanitarias_siss.json",
+      "bytes": 2824,
+      "sha256": "3489c6e399d427b932ebfa7d8d55385e63e4ff68606663b563d8153e5a81fde6"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/json/01b_healtheye_calibracion_hec.json",
+      "bytes": 3760,
+      "sha256": "19b89581cae01d574fefd3dd8836d6491d2035139c521d66acc0229192554975"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/json/01_hospitales_chile_hec.json",
+      "bytes": 3901,
+      "sha256": "4f7373e4260a163c715e7575b352bf06e688dbf9b2d842ee8bf6ddbfd7c0763b"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/csv/04b_postaleye_calibracion.csv",
+      "bytes": 755,
+      "sha256": "f2065607ef2c0680372c0780b059c98413356ac37582d1f242a562142943a966"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/csv/04_logistica_postal_correos.csv",
+      "bytes": 865,
+      "sha256": "f0a22a803b515b3adb88bc56c660343d6fd3d50607d9693f821bf20509785034"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/csv/03_concesiones_viales_mop.csv",
+      "bytes": 1130,
+      "sha256": "d7ba0116ef732bb8d61228df0dca2953da12cfd13ccf625b966dcf7320375a0f"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/csv/02_empresas_sanitarias_siss.csv",
+      "bytes": 1743,
+      "sha256": "65eb699709968006d14f00c125b9c04026711da52b91f7525e76ed0ea4e8b8e2"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/csv/01b_healtheye_calibracion_hec.csv",
+      "bytes": 1958,
+      "sha256": "3e9c870416f7a3d8ed810ac77180d7bb61eab4a45ea17a9e19558698dcd1deef"
+    },
+    {
+      "rel_path": "docs/data-library/chile-v1/datasets/csv/01_hospitales_chile_hec.csv",
+      "bytes": 2662,
+      "sha256": "03e180cca9c5a3c966744f01fc5d27038465233e85fbaa77193ddc47f2f49cc1"
+    }
+  ],
+  "url_probes": [
+    {
+      "id": "HEC_CUENTA_2026",
+      "domain": "hospitales",
+      "url": "https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2026/07/CUENTA-FINAL-2026.pdf",
+      "tls_verified": true,
+      "status": "http_ok",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 21298127,
+      "sha256": "08e661891210fa7c190249d2ea33d69caf0660fc70d020f655fadeed8860593d"
+    },
+    {
+      "id": "SISS_INFORME_2025",
+      "domain": "sanitarias",
+      "url": "https://www.siss.gob.cl/589/articles-23735_recurso_1.pdf",
+      "tls_verified": true,
+      "status": "http_ok",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 15705088,
+      "sha256": "654e05eb799c7bc98d506cbc68da07bb6f47f93e680e3d40bcd9d2e447ef2604"
+    },
+    {
+      "id": "MOP_SNS_2026_03",
+      "domain": "concesiones",
+      "url": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/05/Diptico_SNS_2026_03.pdf",
+      "tls_verified": true,
+      "status": "error",
+      "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1010)>"
+    },
+    {
+      "id": "MOP_SATA_2026_01",
+      "domain": "concesiones",
+      "url": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/03/Diptico_SATA_2026_01.pdf",
+      "tls_verified": true,
+      "status": "error",
+      "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1010)>"
+    },
+    {
+      "id": "CORREOS_EEFF",
+      "domain": "postal",
+      "url": "https://www.correos.cl/web/correos-transparente/estado-financiero",
+      "tls_verified": true,
+      "status": "http_ok",
+      "http_status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "bytes": 288179,
+      "sha256": "6f291b8f2c37e6276bb5f338a55e8704d331562d67eef92d7b555196300b0261"
+    },
+    {
+      "id": "CORREOS_DOTACION",
+      "domain": "postal",
+      "url": "https://www.correos.cl/web/correos-transparente/dotaci%C3%B3n-y-remuneraciones",
+      "tls_verified": true,
+      "status": "http_ok",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 15091,
+      "sha256": "faf5076c52ca35adca8c0b7e8e060fbf870bdd79da91c937764d99a561c59041"
+    }
+  ]
+}
