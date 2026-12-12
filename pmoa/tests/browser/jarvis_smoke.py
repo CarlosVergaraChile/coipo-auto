@@ -18,7 +18,6 @@ def run(chromium_path):
         app = JarvisApp(
             env={
                 "JARVIS_ACCESS_TOKEN": PASSCODE,
-                "JARVIS_RESEARCH_VERIFIED_NO_COST": "gemini",
             },
             state_file=Path(directory) / "state.json",
             memory_file=Path(directory) / "memory.json",
@@ -60,7 +59,10 @@ def run(chromium_path):
                                 )
                                 page.locator("#instruction").fill("Prueba funcional sin proveedores")
                                 page.get_by_role("button", name="Enviar", exact=True).click()
-                                expect(page.locator("#results-list")).to_contain_text("Respuesta local de prueba")
+                                expect(page.locator("#results-list")).to_contain_text("Modo local")
+                                page.locator('[data-job="Verificar repositorio"]').click()
+                                page.get_by_role("button", name="Enviar", exact=True).click()
+                                expect(page.locator("#results-list")).to_contain_text("Buzón COIPO sin configurar")
                                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                                 print(f"JARVIS navegador OK ({label})")
                     finally:

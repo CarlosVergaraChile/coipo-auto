@@ -148,14 +148,22 @@ class JarvisServerTest(unittest.TestCase):
         self.assertEqual(data["error"], "unauthorized")
 
     def test_ask_does_not_call_gemini_with_only_a_key(self):
-        def unexpected_call(*args, **kwargs):
-            self.fail("model called without verified no-cost eligibility")
+        from unittest.mock import Mock
+        unexpected_call = Mock()
 
-        app = jarvis_server.JarvisApp(env={"GEMINI_API_KEY": "fake-key"}, ask_fn=unexpected_call)
-        self.assertEqual(
-            app.handle_ask({"prompt": "Hola"}),
-            (503, {"ok": False, "error": "ask_no_verified_no_cost_provider"}),
-        )
+        self.app.env = {"GEMINI_API_KEY": "fake-key"}
+        self.app.ask_fn = unexpected_call
+        status, data = self.app.handle_ask({"prompt": "Hola"})
+        self.assertEqual(status, 200)
+        unexpected_call.assert_not_called()
+        self.assertEqual(data["result"]["mode"], "local")
+        self.assertIn("verificar repositorio", data["result"]["answer"])
+
+    def test_provider_failure(self):
+        self.app.ask_fn = lambda *a, **kw: 1 / 0
+        status, data = self.app.handle_ask({"prompt": "pendientes"})
+        self.assertEqual(status, 200)
+        self.assertIn("ISSUE-53", data["result"]["answer"])
 
     def test_login_ask_auto_memory_crud_and_cors(self):
         status, _, bad = self.request_json("POST", "/api/login", {"passcode": "incorrecta"})

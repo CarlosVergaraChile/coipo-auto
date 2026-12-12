@@ -12,7 +12,7 @@ import re
 import secrets
 from urllib.parse import urlparse
 
-from pmoa import jarvis_coordination
+from pmoa import jarvis_console, jarvis_coordination
 from pmoa import jarvis_gemini
 from pmoa import jarvis_github
 from pmoa import jarvis_orchestrator
@@ -470,19 +470,29 @@ class JarvisApp:
         prompt = str(body.get("prompt") or "").strip()
         if not prompt:
             return 400, {"ok": False, "error": "empty_prompt"}
-        if "gemini" not in jarvis_orchestrator.verified_no_cost_providers(self.env):
-            return 503, {"ok": False, "error": "ask_no_verified_no_cost_provider"}
-        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
+        reply = jarvis_console.dispatch(prompt, body.get("request_id"), self.env)
+        if reply is not None:
+            return 200, {
+                "ok": True, "retryable": reply == jarvis_console.UNCONFIRMED,
+                "result": {"id": f"RES-{secrets.token_hex(4)}", "prompt": prompt,
+                           "answer": reply, "mode": "mailbox", "created_at": utc_now()},
+            }
         state = load_json(self.state_file, default_state)
-        decisions, work_items, _ = self._live_github_state(state)
-        live_state_payload = {"decisions": decisions, "work_items": work_items}
-        system_instruction = build_system_instruction(memory, live_state_payload)
-        try:
-            raw_answer = self.ask_fn(prompt, env=self.env, system_instruction=system_instruction)
-        except Exception as exc:
-            return 502, {"ok": False, "error": str(exc)}
-
-        clean_answer, learned_pairs = extract_memory_tags(raw_answer)
+        decisions, work_items, error = self._live_github_state(state)
+        memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
+        learned_pairs = []
+        mode = "local"
+        if self.gemini_configured() and "gemini" in jarvis_orchestrator.verified_no_cost_providers(self.env):
+            instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
+            try:
+                answer = self.ask_fn(prompt, env=self.env, system_instruction=instruction)
+                reply, learned_pairs = extract_memory_tags(answer)
+                if reply:
+                    mode = "gemini"
+            except Exception:
+                reply = None
+        if not reply:
+            reply = jarvis_console.local_answer(prompt, decisions, work_items, self.github_configured() and not error)
         learned_entries = []
         if learned_pairs:
             existing = {f.get("text", "").strip().lower() for f in memory.get("facts", [])}
@@ -503,13 +513,13 @@ class JarvisApp:
         record = {
             "id": f"RES-{secrets.token_hex(4)}",
             "prompt": prompt,
-            "answer": clean_answer or raw_answer,
+            "answer": reply,
+            "mode": mode,
             "created_at": utc_now(),
         }
         state.setdefault("results", []).append(record)
         state["results"] = state["results"][-50:]
         save_json(self.state_file, state)
-        decisions, work_items, _ = self._live_github_state(state)
         return 200, {
             "ok": True,
             "result": record,
