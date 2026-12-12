@@ -1,0 +1,34 @@
+{
+  "verify_repository": {
+    "sha": "141d856b0831d7f271beae992013162eb393014b",
+    "checks": [
+      "unittest",
+      "node --check",
+      "bash -n"
+    ]
+  },
+  "research_catalog": {
+    "catalog": {
+      "langchain-ai/langgraph": {
+        "license": "MIT",
+        "archived": false,
+        "pushed_at": "2026-12-12T00:30:22Z"
+      },
+      "BerriAI/litellm": {
+        "license": "NOASSERTION",
+        "archived": false,
+        "pushed_at": "2026-12-12T01:23:29Z"
+      },
+      "All-Hands-AI/OpenHands": {
+        "license": "MIT",
+        "archived": false,
+        "pushed_at": "2026-12-12T00:04:24Z"
+      },
+      "microsoft/playwright": {
+        "license": "Apache-2.0",
+        "archived": false,
+        "pushed_at": "2026-12-12T00:37:53Z"
+      }
+    }
+  }
+}

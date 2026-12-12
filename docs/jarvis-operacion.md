@@ -98,3 +98,7 @@ se prepara solo cuando existe un encargo elegible. En `review`, cuando
 Gemini carece de un canal gratuito habilitado, GitHub Actions puede verificar
 determinísticamente la licencia y el estado del repositorio público de
 Playwright, y devuelve la fuente utilizada.
+
+Para compatibilidad con #107 y #108, verify_repository equivale a verify y
+research_catalog equivale a research. Las respuestas guardadas son definitivas
+para su request_id. Una nueva ejecución requiere un identificador nuevo.

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "criterion": 0,
+      "path": "operations.json",
+      "sha256": "403338b29722cb76c0761165e0cb8a4866951a017de5291a4006e489186ca46c",
+      "commit": "141d856b0831d7f271beae992013162eb393014b"
+    },
+    {
+      "criterion": 1,
+      "path": "mailbox.md",
+      "sha256": "3fe5ad00944f71aea5fe831d8ab2ef237b94b379cf9654ec80a65d0b6f6ccee2",
+      "commit": "141d856b0831d7f271beae992013162eb393014b"
+    }
+  ],
+  "receipt": {
+    "run_id": "117-local",
+    "verdict": "passed",
+    "reason": "criteria_met",
+    "cross_check": "not_requested"
+  }
+}
