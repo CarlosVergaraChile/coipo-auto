@@ -1,0 +1,142 @@
+{
+  "schema_version": "coipo-cartera-20-pilotos-v1",
+  "banner": "[BORRADOR INTERNO — VALORES REFERENCIALES — NO SON CONTRATOS — NO ENVIAR SIN APROBACIÓN HUMANA]",
+  "generated_at": "2026-12-12",
+  "source_references": [
+    "LEEME_COIPO.md",
+    "https://github.com/CarlosVergaraChile/coipo-auto/issues/141#issuecomment-7657835419",
+    "docs/commercial/README.md"
+  ],
+  "private_deliverables_drive_folder_id": "1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y",
+  "pii_included": false,
+  "totals": {
+    "pilot_count_referential": 20,
+    "total_uf_referential": 5020,
+    "tranches_count": 4,
+    "contracts_signed": 0,
+    "meta_ai_originals_status": "PENDIENTE_RECUPERACION"
+  },
+  "unapproved_meta_ai_pricing_hypotheses_uf": {
+    "approved": false,
+    "diagnostico_uf_range": [120, 250],
+    "piloto_uf_range": [350, 700],
+    "continuidad_mensual_uf_range": [80, 220],
+    "note": "Hipotesis comerciales de Meta AI citadas en #141#issuecomment-7657835419; NO son tarifas aprobadas ni contratos."
+  },
+  "tranches": [
+    {
+      "tranche_id": "A",
+      "label": "Bloque A",
+      "uf_referential": 1220,
+      "estimated_pilot_slots": 5,
+      "meta_originals_status": "PENDIENTE_RECUPERACION",
+      "focus": "Prioridad 1 — Relaciones existentes y salud publica/universitaria confirmada",
+      "candidate_accounts": ["HEC (111101)", "INCA", "Hospital Clínico UChile", "Correos de Chile", "Concesiones/industrial confirmadas (Drive 1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y)"]
+    },
+    {
+      "tranche_id": "B",
+      "label": "Bloque B",
+      "uf_referential": 1200,
+      "estimated_pilot_slots": 5,
+      "meta_originals_status": "PENDIENTE_RECUPERACION",
+      "focus": "Prioridad 1 cartera historica confirmada y transicion a Prioridad 2",
+      "candidate_accounts": ["Cartera historica confirmada (Drive 1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y)"]
+    },
+    {
+      "tranche_id": "C",
+      "label": "Bloque C",
+      "uf_referential": 1300,
+      "estimated_pilot_slots": 5,
+      "meta_originals_status": "PENDIENTE_RECUPERACION",
+      "focus": "Prioridad 2 — Cuentas sujetas a validacion oficial de comprador y mecanismo de contratacion",
+      "candidate_accounts": ["Intervial", "Aguas Andinas", "Aguas del Valle", "Hospital Dr. Sótero del Río", "Hospital Barros Luco Trudeau"]
+    },
+    {
+      "tranche_id": "D",
+      "label": "Bloque D",
+      "uf_referential": 1300,
+      "estimated_pilot_slots": 5,
+      "meta_originals_status": "PENDIENTE_RECUPERACION",
+      "focus": "Cupos de expansion pendientes de recuperacion de originales Meta AI (MOP excluido)",
+      "candidate_accounts": []
+    }
+  ],
+  "priorities": {
+    "priority_1_confirmed": [
+      {
+        "entity": "Hospital El Carmen de Maipú (HEC)",
+        "deis_code": "111101",
+        "products": ["HealthEye", "QxFlow"],
+        "drive_folder_id": "1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y",
+        "status": "BORRADOR_INTERNO_SIN_ENVIO"
+      },
+      {
+        "entity": "Instituto de Neurocirugía (INCA)",
+        "deis_code": null,
+        "products": ["HealthEye", "QxFlow"],
+        "drive_folder_id": "1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y",
+        "status": "BORRADOR_INTERNO_SIN_ENVIO"
+      },
+      {
+        "entity": "Hospital Clínico Universidad de Chile (HCUCH)",
+        "deis_code": null,
+        "products": ["HealthEye", "QxFlow"],
+        "drive_folder_id": null,
+        "status": "BORRADOR_INTERNO_SIN_ENVIO"
+      },
+      {
+        "entity": "Correos de Chile",
+        "deis_code": null,
+        "products": ["PostalEye"],
+        "drive_folder_id": "1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y",
+        "status": "BORRADOR_INTERNO_VERIFICAR_INTERLOCUTOR"
+      },
+      {
+        "entity": "Concesiones e industrial de propiedad confirmada",
+        "deis_code": null,
+        "products": ["HealthEye", "QxFlow", "AquaEye", "PostalEye"],
+        "drive_folder_id": "1a8lKMzNAR0G6iG_o1AsOqDi0AXUF9p1Y",
+        "status": "BORRADOR_INTERNO_SIN_ENVIO"
+      }
+    ],
+    "priority_2_validation_required": [
+      {
+        "entity": "Intervial",
+        "required_validations": ["fuente_oficial_con_fecha_y_url", "comprador_verificado", "mecanismo_contratacion"]
+      },
+      {
+        "entity": "Aguas Andinas",
+        "required_validations": ["fuente_oficial_con_fecha_y_url", "comprador_verificado", "mecanismo_contratacion"]
+      },
+      {
+        "entity": "Aguas del Valle",
+        "required_validations": ["fuente_oficial_con_fecha_y_url", "comprador_verificado", "mecanismo_contratacion"]
+      },
+      {
+        "entity": "Hospital Dr. Sótero del Río",
+        "required_validations": ["fuente_oficial_con_fecha_y_url", "comprador_verificado", "mecanismo_contratacion"]
+      },
+      {
+        "entity": "Hospital Barros Luco Trudeau",
+        "required_validations": ["fuente_oficial_con_fecha_y_url", "comprador_verificado", "mecanismo_contratacion"]
+      }
+    ],
+    "suspended_or_excluded": [
+      {
+        "entity": "MOP (Ministerio de Obras Públicas)",
+        "status": "SUSPENDIDO",
+        "reason": "LEEME_COIPO.md indica 'MOP suspendido'; #141#issuecomment-7657835419 advierte que presupuesto oficial MOP no equivale a adjudicacion ni comparable piloto."
+      },
+      {
+        "entity": "Repositorios de Carlos Solar",
+        "status": "EXCLUIDO",
+        "reason": "Exclusión estricta de propiedad en reglas permanentes COIPO."
+      },
+      {
+        "entity": "Repositorios de propiedad no confirmada",
+        "status": "EXCLUIDO",
+        "reason": "Exclusión estricta de propiedad hasta confirmación expresa de Carlos Vergara del Río."
+      }
+    ]
+  }
+}

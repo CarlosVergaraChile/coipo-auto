@@ -1,0 +1,295 @@
+{
+  "schema_version": "coipo-data-library-catalog-v1",
+  "generated_at": "2026-12-12",
+  "provenance_sources": [
+    {
+      "name": "COIPO_Biblioteca.xlsx",
+      "sha256": "7fa1262caf0dd6f33047f3ac42330f0db3c536446e900167e6f8ca68029a19d9",
+      "sheets": ["Fuentes", "Contraste"]
+    },
+    {
+      "name": "PR #148 (origin/gemini/130-hec-official-data)",
+      "files": [
+        {
+          "path": "pmoa/hec_public_data.py",
+          "sha256": "4aad8005c5bf1177815d3b54eaf3a305d04a5168e66d0e39a20e40fb94da95bc"
+        },
+        {
+          "path": "pmoa/evidence/issue-130/hec-public-data-report.md",
+          "sha256": "1856c82cfd0aa78a107c84861a21bf83ba3fb5a17ffc02d57f7192768a3fb313"
+        }
+      ]
+    }
+  ],
+  "governance": {
+    "public_only_in_catalog": true,
+    "reserved_client_and_clinical_data_excluded": true,
+    "synthetic_data_mixing_prohibited": true,
+    "pii_prohibited_laws": ["Ley N° 20.584", "Ley N° 21.719"],
+    "metric_separation_invariants": [
+      "camas_dotadas != camas_disponibles",
+      "pabellones_electivos_dotados != pabellones_electivos_activos",
+      "metas != observaciones",
+      "no_global_establishment_blocklist (109101 verified unblocked)"
+    ]
+  },
+  "sources": [
+    {
+      "id": "deis-rem20-2024-2026",
+      "products": ["HealthEye", "QxFlow"],
+      "source_name": "REM20 (Indicadores Hospitalarios)",
+      "institution": "DEIS · MINSAL",
+      "period": "2024-2026 parcial (ene-oct 2026)",
+      "coverage": "Chile, HEC 111101 (408 filas en PR #148; par 109101 943 filas)",
+      "frequency": "Mensual",
+      "variables_and_units": "Días cama disponibles y ocupados, días estada, egresos, ocupación (%), promedio camas disponibles",
+      "dictionary_or_guide": "diccionario-rem20.xlsx en ficha CKAN",
+      "limitations": "Separar áreas funcionales y meses; no extrapolar Área 404 (médico-quirúrgica mixta) al total del hospital.",
+      "verification_status": "VERIFICADO_PR_148",
+      "license_status": "Licencia por confirmar antes de redistribuir",
+      "portal_url": "https://datos.gob.cl/dataset/indicadores-hospitalarios-rem20",
+      "artifacts": [
+        {
+          "filename": "package_show?id=indicadores-hospitalarios-rem20",
+          "url": "https://datos.gob.cl/api/3/action/package_show?id=indicadores-hospitalarios-rem20",
+          "http_status": 200,
+          "size_bytes": 6043,
+          "sha256": null,
+          "note": "Metadatos CKAN JSON"
+        },
+        {
+          "filename": "indicadores_rem20_20261125.csv",
+          "url": "https://datos.gob.cl/dataset/a756323f-85ba-4759-87dc-f5d5e63868cc/resource/657cc933-eac8-4bfc-b004-c4d6dcd988a8/download/indicadores_rem20_20261125.csv",
+          "http_status": 200,
+          "size_bytes": 27625935,
+          "last_modified": "Wed, 25 Nov 2026 15:06:30 GMT",
+          "sha256": "355540c029d1ba139f5e5abbca702ef68840635f2f08b83a7257a20272d81085",
+          "note": "Coincide bit a bit con indicadores_rem20_20260725_355540c0.csv en healtheye-lab PR #32"
+        },
+        {
+          "filename": "diccionario-rem20.xlsx",
+          "url": "https://datos.gob.cl/dataset/a756323f-85ba-4759-87dc-f5d5e63868cc/resource/6c7c8a9d-204d-4947-9c8e-82a893fc3f2e/download/diccionario-rem20.xlsx",
+          "http_status": 200,
+          "size_bytes": 31584,
+          "sha256": "6feebecdce70cf9f850054c37d07a292183747d9df1323084d15abf97be26c9a"
+        },
+        {
+          "filename": "Estadísticas Hospitalarias Año 2024.xlsx",
+          "url": "https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REM20/Estad%C3%ADsticas%20Hospitalarias%20A%C3%B1o%202024.xlsx",
+          "http_status": 200,
+          "size_bytes": 1602568,
+          "last_modified": "Fri, 09 Jan 2026 12:19:06 GMT",
+          "sha256": "4c4578b81f87c4ea85086750815ea05903bd12b6fca1ec78529ce9f27ee9e06f"
+        },
+        {
+          "filename": "Estadísticas Hospitalarias año 2025-_16042026.xlsx",
+          "url": "https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REM20/2025/Estad%C3%ADsticas%20Hospitalarias%20a%C3%B1o%202025-_16042026.xlsx",
+          "http_status": 200,
+          "size_bytes": 1556072,
+          "last_modified": "Fri, 17 Apr 2026 13:31:43 GMT",
+          "sha256": "71e3a3a7c035eeb624162635ca8f4ea2fa24e5e47061c91b554e3e1278284d5c"
+        },
+        {
+          "filename": "Estadísticas Hospitalarias Octubre 2026.xlsx",
+          "url": "https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REM20/2026/Estad%C3%ADsticas%20Hospitalarias%20Octubre%202026.xlsx",
+          "http_status": 200,
+          "size_bytes": 1370429,
+          "last_modified": "Tue, 24 Nov 2026 13:22:26 GMT",
+          "sha256": "cbd1f10ec2607688e45e2bca666ac2be86c2943425b4d8bbaae6f3a58d721d98"
+        }
+      ]
+    },
+    {
+      "id": "deis-rem-a21-2024",
+      "products": ["QxFlow", "HealthEye"],
+      "source_name": "REM A21 (Serie REM 2024)",
+      "institution": "DEIS · MINSAL",
+      "period": "2024",
+      "coverage": "HEC 111101: 209 filas A21; 109101: 52 filas A21 (Datos/SerieA2024.csv, 6.559.081 líneas)",
+      "frequency": "Mensual, ZIP anual",
+      "variables_and_units": "Pabellones electivos dotados, habilitados y activos (unidades), suspensiones Sección F",
+      "dictionary_or_guide": "Formulario A21 y manual REM 2024. Revisar glosas.",
+      "limitations": "Recuento de filas distinto de intervenciones quirúrgicas.",
+      "verification_status": "VERIFICADO_PARCIAL_PR_148_RANGE_206",
+      "license_status": "Licencia por confirmar antes de redistribuir",
+      "portal_url": "https://repositoriodeis.minsal.cl/DatosAbiertos/REM/SERIE_REM_2024.zip",
+      "artifacts": [
+        {
+          "filename": "SERIE_REM_2024.zip",
+          "url": "https://repositoriodeis.minsal.cl/DatosAbiertos/REM/SERIE_REM_2024.zip",
+          "http_status": "HEAD 200 / Range 206",
+          "size_bytes": 245710315,
+          "last_modified": "Mon, 04 Aug 2025 19:43:23 GMT",
+          "sha256": null,
+          "note": "Transmitido por rango HTTP 206 en PR #148; SHA-256 de ZIP completo pendiente."
+        }
+      ]
+    },
+    {
+      "id": "deis-rem-a21-2025",
+      "products": ["QxFlow", "HealthEye"],
+      "source_name": "REM A21 (Serie REM 2025)",
+      "institution": "DEIS · MINSAL",
+      "period": "2025",
+      "coverage": "HEC 111101: 176 filas A21; 109101: 48 filas A21 (Datos/SerieA2025.csv, 7.127.194 líneas)",
+      "frequency": "Mensual, ZIP anual",
+      "variables_and_units": "Pabellones electivos dotados, habilitados y activos (unidades), suspensiones Sección F",
+      "dictionary_or_guide": "Formulario A21 y manual REM 2025. Revisar glosas.",
+      "limitations": "Recuento de filas distinto de intervenciones quirúrgicas.",
+      "verification_status": "VERIFICADO_PARCIAL_PR_148_RANGE_206",
+      "license_status": "Licencia por confirmar antes de redistribuir",
+      "portal_url": "https://repositoriodeis.minsal.cl/DatosAbiertos/REM/SERIE_REM_2025.zip",
+      "artifacts": [
+        {
+          "filename": "SERIE_REM_2025.zip",
+          "url": "https://repositoriodeis.minsal.cl/DatosAbiertos/REM/SERIE_REM_2025.zip",
+          "http_status": "HEAD 200 / Range 206",
+          "size_bytes": 154998562,
+          "last_modified": "Thu, 22 Oct 2026 15:03:40 GMT",
+          "sha256": null,
+          "note": "Transmitido por rango HTTP 206 en PR #148; SHA-256 de ZIP completo pendiente."
+        }
+      ]
+    },
+    {
+      "id": "deis-rem-a21-2026",
+      "products": ["QxFlow", "HealthEye"],
+      "source_name": "REM A21 (Serie REM 2026 preliminar)",
+      "institution": "DEIS · MINSAL",
+      "period": "2026 (ene-oct preliminar)",
+      "coverage": "HEC 111101: 161 filas A21; 109101: 40 filas A21 (Datos/SerieA2026.csv, 6.175.879 líneas)",
+      "frequency": "Mensual, ZIP anual",
+      "variables_and_units": "Pabellones electivos (21220100: 7 dotados / 5-7 activos), urgencia (21220200: 3), obstétrico (21220700: 1)",
+      "dictionary_or_guide": "Formulario A21 y manual REM 2026. Revisar glosas.",
+      "limitations": "2026 preliminar (ene-oct); recuento de filas distinto de intervenciones.",
+      "verification_status": "VERIFICADO_PARCIAL_PR_148_RANGE_206",
+      "license_status": "Licencia por confirmar antes de redistribuir",
+      "portal_url": "https://repositoriodeis.minsal.cl/DatosAbiertos/REM/SERIE_REM_2026.zip",
+      "artifacts": [
+        {
+          "filename": "SERIE_REM_2026.zip",
+          "url": "https://repositoriodeis.minsal.cl/DatosAbiertos/REM/SERIE_REM_2026.zip",
+          "http_status": "HEAD 200 / Range 206",
+          "size_bytes": 126664448,
+          "last_modified": "Tue, 24 Nov 2026 16:32:43 GMT",
+          "sha256": null,
+          "note": "Transmitido por rango HTTP 206 en PR #148; SHA-256 de ZIP completo pendiente."
+        }
+      ]
+    },
+    {
+      "id": "deis-dotacion-camas-snss-2010-2025",
+      "products": ["HealthEye"],
+      "source_name": "Dotación de camas SNSS 2010-2025",
+      "institution": "DEIS · MINSAL",
+      "period": "2010-2025",
+      "coverage": "SNSS por área (HEC 111101: 451 camas dotadas totales en 2024 y 2025)",
+      "frequency": "Anual",
+      "variables_and_units": "Camas dotadas por unidad y área funcional",
+      "dictionary_or_guide": "Encabezados y áreas del libro Excel",
+      "limitations": "No estima disponibilidad diaria ni incluye corte anual 2026 al 2026-12-12.",
+      "verification_status": "VERIFICADO_PR_148",
+      "license_status": "Licencia por confirmar antes de redistribuir",
+      "portal_url": "https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/Estadisticas/DOTACION_CAMAS/Dotaci%C3%B3n%20de%20camas%202010-2025%20Establecimientos%20Pertenecientes%20al%20SNSS_01-12-2025.xlsx",
+      "artifacts": [
+        {
+          "filename": "Dotación de camas 2010-2025 Establecimientos Pertenecientes al SNSS_01-12-2025.xlsx",
+          "url": "https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/Estadisticas/DOTACION_CAMAS/Dotaci%C3%B3n%20de%20camas%202010-2025%20Establecimientos%20Pertenecientes%20al%20SNSS_01-12-2025.xlsx",
+          "http_status": 200,
+          "size_bytes": 179409,
+          "last_modified": "Mon, 01 Dec 2025 19:56:00 GMT",
+          "sha256": "9f4257b69c6f5370a3ac5b6ad8ecbfef85ac071e09416c6f8623b063750bfac8"
+        }
+      ]
+    },
+    {
+      "id": "deis-establecimientos-vigentes",
+      "products": ["HealthEye", "QxFlow"],
+      "source_name": "Establecimientos de salud vigentes",
+      "institution": "DEIS · MINSAL",
+      "period": "Corte variable (2026-12-08 verificado)",
+      "coverage": "Chile (5.888 líneas; 111101 SSMC y 109101 SSMN verificados)",
+      "frequency": "Por confirmar",
+      "variables_and_units": "Código DEIS, nombre, comuna, servicio de salud",
+      "dictionary_or_guide": "Ficha CKAN y encabezados CSV",
+      "limitations": "Vigencia actual no reconstruye cambios históricos.",
+      "verification_status": "VERIFICADO_PARCIAL_PR_148",
+      "license_status": "Licencia por confirmar antes de redistribuir",
+      "portal_url": "https://datos.gob.cl/dataset/establecimientos-de-salud-vigentes",
+      "artifacts": [
+        {
+          "filename": "establecimientos_20261208.csv",
+          "url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261208.csv",
+          "http_status": 200,
+          "lines": 5888,
+          "sha256": null,
+          "note": "Descargado en memoria y validado en PR #148; SHA-256 binario pendiente de registro."
+        }
+      ]
+    },
+    {
+      "id": "sernapesca-anuario-estadistico",
+      "products": ["AquaEye"],
+      "source_name": "Anuario estadístico de pesca y acuicultura",
+      "institution": "Sernapesca",
+      "period": "Edición por confirmar",
+      "coverage": "Chile por especie y región",
+      "frequency": "Anual",
+      "variables_and_units": "Cosecha (t), especie, región",
+      "dictionary_or_guide": "Notas de cuadros de acuicultura",
+      "limitations": "No permite estimar FCR por centro.",
+      "verification_status": "POR VERIFICAR (descarga, licencia y SHA-256 pendientes antes de incorporar al producto)",
+      "license_status": "Por confirmar antes de redistribuir",
+      "portal_url": "https://www.sernapesca.cl/",
+      "artifacts": []
+    },
+    {
+      "id": "fao-fishstat-aquaculture",
+      "products": ["AquaEye"],
+      "source_name": "Producción acuícola (FAO FishStat)",
+      "institution": "FAO",
+      "period": "Último año por verificar",
+      "coverage": "País y especie",
+      "frequency": "Anual",
+      "variables_and_units": "Producción (t), valor y moneda según serie",
+      "dictionary_or_guide": "Metadatos de la colección y códigos ASFIS",
+      "limitations": "Usar solo para contraste nacional; no deducir margen ni precio contractual.",
+      "verification_status": "POR VERIFICAR (descarga, licencia y SHA-256 pendientes antes de incorporar al producto)",
+      "license_status": "Por confirmar antes de redistribuir",
+      "portal_url": "https://www.fao.org/fishery/en/collection/aquaculture",
+      "artifacts": []
+    },
+    {
+      "id": "ine-censo-2024",
+      "products": ["PostalEye"],
+      "source_name": "Censo de Población y Vivienda 2024",
+      "institution": "INE Chile",
+      "period": "2024",
+      "coverage": "Comuna y territorio censal",
+      "frequency": "Censal",
+      "variables_and_units": "Habitantes, hogares y viviendas",
+      "dictionary_or_guide": "Manual y diccionario censal según nivel",
+      "limitations": "Mide demanda potencial; no mide envíos postales.",
+      "verification_status": "POR VERIFICAR (descarga, licencia y SHA-256 pendientes antes de incorporar al producto)",
+      "license_status": "Por confirmar antes de redistribuir",
+      "portal_url": "https://censo2024.ine.gob.cl/resultados/",
+      "artifacts": []
+    },
+    {
+      "id": "upu-postal-statistics",
+      "products": ["PostalEye"],
+      "source_name": "Postal Statistics",
+      "institution": "Unión Postal Universal (UPU)",
+      "period": "Año por confirmar",
+      "coverage": "País y operador informado",
+      "frequency": "Anual",
+      "variables_and_units": "Envíos, paquetes, oficinas y personal según cobertura",
+      "dictionary_or_guide": "Cuestionario estadístico UPU",
+      "limitations": "Verificar Chile, faltantes y alcance del operador. Sin SLA por ruta.",
+      "verification_status": "POR VERIFICAR (descarga, licencia y SHA-256 pendientes antes de incorporar al producto)",
+      "license_status": "Por confirmar antes de redistribuir",
+      "portal_url": "https://www.upu.int/en/Universal-Postal-Union/Activities/Research-Publications/Postal-Statistics",
+      "artifacts": []
+    }
+  ]
+}
