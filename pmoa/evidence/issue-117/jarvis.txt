@@ -1,15 +1,17 @@
-fb1f8dacee4b81d0eeb8ae32b4bb3fb2ebb97924
+58388612917f9fb063495bd1fd95d899476c232b
 P3 de JARVIS #117. Validación local satisfactoria, producción pendiente de revisión y despliegue autorizado.
-python3 -m unittest discover -s pmoa/tests (101 OK), node --check jarvis/app.js, git diff --check OK.
+python3 -m unittest discover -s pmoa/tests (103 OK), node --check jarvis/app.js, git diff --check OK.
 python3 -m pmoa.tests.browser.jarvis_smoke --chromium-path /usr/bin/chromium OK en escritorio y Pixel 7 emulado. Prueba local sin proveedores. Reanudación optativa, cierre y recarga.
 JarvisApp.handle_ask local con fetch_repo_overview y CoordinationStore usando gh api GET real como transporte. «¿Qué encargos tienes pendientes?» devolvió 200, GitHub en línea, 17 asuntos en la muestra y 6 PR, #117 incluido, #108 y #107 bloqueados, #114 excluido. Conteos variables.
 Producción anterior bd47f71. Actions 48908452515 y 48908452453 correctos. Job 150417355994 verificó revisión jarvis-backend-00035-quy, CORS, autenticación y coordinación el 12/12/2026 00:49:44 UTC. Proxy denegó acceso directo a ambos sitios antes de llegar al servidor. No se verificó pregunta en producción.
 Limitaciones. La reanudación requiere cookies particionadas y firma estable entre instancias (JARVIS_SIGNING_SECRET). Los encargos se limitan al catálogo. La conversación abierta depende del proveedor previamente habilitado sin costo.
 c71a00b48edc57e17229f2a2cef5a80f480dcb0afc47394d0e404acb4591e5fb  jarvis/app.js
 5c0a55af77a18ff8eb7c04d764b27f049b07343b796d9c067848aac52b6f2dce  jarvis/index.html
-f5efff6b7b1050368254a6ae8647ed46f214293779c610c728c5148845baa114  pmoa/jarvis_console.py
+6de4428c0736e55dc998305660ff0b4d3d6c3bc8cec57a4a953c9fcc22a55897  pmoa/jarvis_console.py
 6b7c1cb4802efdf3a2540092641d08221a37e5a1b9cac52aec64c84d95c402e0  pmoa/jarvis_server.py
 af4f2736ebf7b901f908fcd9932448e92ca80d96e7ba274cd92107bead650215  pmoa/scripts/verify_jarvis_release.py
 1f5c33df809e5f2449444f239010f1980f31a988202bd5d9c8db3cba8f2a4524  pmoa/tests/browser/jarvis_smoke.py
-2090e5898204c0867bdf8cab6fd59481d84e920fee45f41db68c7d7575bda189  pmoa/tests/test_jarvis_console.py
+f3e087938ec7353c53446abf7ebd81006952d6c7f6940ca47aa34f8097df0105  pmoa/tests/test_jarvis_console.py
 c69d5d9585d77758fafa0fbffb39e50507142314bf2e0f7948e9b674bb2ad9a8  pmoa/tests/test_jarvis_server.py
+
+Segunda verificación local del 12 de diciembre. JarvisApp.handle_ask consultó directamente GitHub por HTTPS en modo lectura. Consulta de #117, #107 y #114 en consulta.txt. Con el código combinado de #118 (9f45571) y #119 pasaron 106 pruebas, node --check y bash -n. Las pruebas anteriores de navegador corresponden a fb1f8da. El acuse del hilo #117 es el comentario 7644130654. Ejecución programada 48988317841 satisfactoria en la rama principal, antes de integrar estos cambios.

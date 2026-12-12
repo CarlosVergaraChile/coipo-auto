@@ -1,0 +1,3 @@
+200 ¿Cómo va el encargo #117? #117 bloqueado según codex. Parcial. 104 pruebas locales en conjunto aplicando el diff bd47f71..658db1d sobre 9f45571, node --check y bash -n OK. Sin autoaprobación ni despliegue. https://github.com/CarlosVergaraChile/coipo-auto/issues/117
+200 ¿Por qué está bloqueado #107? #107 bloqueado según jarvis. El ejecutor no reconoció la operación. https://github.com/CarlosVergaraChile/coipo-auto/issues/107
+200 ¿Qué resultado tuvo #114? #114 completado según jarvis. Revisión ad4264b54d2c8c1b72f0a18e3b337694118ea5ab. Controles: unittest, node --check, bash -n https://github.com/CarlosVergaraChile/coipo-auto/issues/114

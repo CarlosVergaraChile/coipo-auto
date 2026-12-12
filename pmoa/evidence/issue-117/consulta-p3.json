@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "criterion": 0,
+      "path": "consulta.txt",
+      "sha256": "bf1eeb29a4646514e27bea92cc8e268916e3f6c91a7a0156a636b5141e9f1862",
+      "commit": "58388612917f9fb063495bd1fd95d899476c232b"
+    },
+    {
+      "criterion": 1,
+      "path": "consulta.txt",
+      "sha256": "bf1eeb29a4646514e27bea92cc8e268916e3f6c91a7a0156a636b5141e9f1862",
+      "commit": "58388612917f9fb063495bd1fd95d899476c232b"
+    },
+    {
+      "criterion": 2,
+      "path": "consulta.txt",
+      "sha256": "bf1eeb29a4646514e27bea92cc8e268916e3f6c91a7a0156a636b5141e9f1862",
+      "commit": "58388612917f9fb063495bd1fd95d899476c232b"
+    },
+    {
+      "criterion": 3,
+      "path": "jarvis.txt",
+      "sha256": "f3a9ce9a286eed222d4eb8e0de428eced03daf7f3815a72bbbdd0c5360283d16",
+      "commit": "58388612917f9fb063495bd1fd95d899476c232b"
+    }
+  ],
+  "receipt": {
+    "run_id": "117-consulta",
+    "verdict": "passed",
+    "reason": "criteria_met",
+    "cross_check": "not_requested"
+  }
+}
