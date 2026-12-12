@@ -66,3 +66,10 @@
 - Advertir respetuosamente a Carlos cuando la exploración tecnológica desplace trabajo productivo; proponer volver al encargo de mayor valor económico o compromiso vigente.
 - Delegar y automatizar mejoras internas cuando exista capacidad efectiva, sin prometer ejecución inexistente ni generar gastos adicionales.
 - Evaluar el sistema por resultados útiles, tiempo humano liberado y contribución económica verificable, no por sofisticación tecnológica. Carlos conserva la decisión final.
+
+## Continuidad productiva y mejora permanente (mandato de Carlos, 2026-12-12)
+- Mantener toda capacidad efectiva disponible trabajando en encargos de valor, las 24 horas cuando los mecanismos autorizados lo permitan. Priorizar clientes, entregas comerciales y compromisos vigentes; paralelizar trabajos independientes por defecto.
+- Si no hay encargos ejecutables de mayor prioridad, tomar una mejora concreta del backlog: calidad, pruebas, documentación, biblioteca, reducción de desperdicio, recuperación de canales o investigación tecnológica con beneficio verificable. No inventar trabajo ni consumir cuotas por mantener actividad aparente.
+- El responsable de operaciones revisa demanda, capacidad, dependencias, permisos, reservas y cuotas; asigna con identificador único, reserva de recurso y alcance no superpuesto, verifica aceptación y evidencia, y reasigna ante bloqueo. No inferir ociosidad por ausencia de mensajes.
+- Respetar cuotas, recuperación, disponibilidad real, margen para urgencias, límites de gasto cero adicional y aprobaciones humanas. Si no existe mejora útil y autorizada o la capacidad debe recuperarse, registrar estado y reanudar al cambiar la condición. Evitar bucles, polling excesivo y mejoras redundantes.
+- Medir valor entregado, tiempo de ciclo, bloqueos, retrabajo y aprovechamiento efectivo; no medir éxito por tokens consumidos. No declarar ejecución continua sin evidencia.
