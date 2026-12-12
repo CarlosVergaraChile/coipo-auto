@@ -1,0 +1,4 @@
+﻿2c0bf46db6a66fed83738832ef706b330ccc15dec1556681bb92f62e010104c0  docs/COIPO-antigravity-playbook.md
+b573d7aac42c32f81a6ed296825ffa51cc959cd3b6b9aa6877e52ee1a341bf19  pmoa/evidence/issue-121/antigravity-integration.md
+a808801bc70d6388d30bbe572779dbf37f8023d05acd09a9ca00d3982e4f0559  pmoa/evidence/issue-121/pr119-review.md
+3ab6491879dc9948c83b657b6b298613aa5ede80f0c770e41fafd71307ae957f  pmoa/evidence/issue-121/ollama-benchmark.json
