@@ -1,0 +1,3 @@
+pmoa.continuity --self-test: ok
+verified_files: 3
+restore_ok: True

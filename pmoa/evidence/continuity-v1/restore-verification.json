@@ -1,0 +1,9 @@
+{
+  "backup_dir": "pmoa/evidence/continuity-v1/snapshots/cut-20261212-01",
+  "checked_at_utc": "2026-12-12T21:59:45.304905Z",
+  "expected_files": 3,
+  "mismatches": [],
+  "ok": true,
+  "verified_files": 3,
+  "version": "cut-20261212-01"
+}

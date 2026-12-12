@@ -1,0 +1,350 @@
+{
+  "agents": {
+    "antigravity": {
+      "capabilities": [
+        "coordination",
+        "pr_review",
+        "json_qa",
+        "commercial_docs"
+      ],
+      "capacity": 3,
+      "id": "antigravity",
+      "max_marginal_cost": 0,
+      "quota_source": "Google AI Pro native Antigravity App/CLI (useG1Credits=false)",
+      "quota_status": "verified_available",
+      "verified_free": true
+    },
+    "claude": {
+      "blocker_reason": "GH_TOKEN_invalido_y_originales_pendientes",
+      "capabilities": [
+        "scientific_standard",
+        "r7_validation"
+      ],
+      "capacity": 1,
+      "channel_status": "blocked",
+      "id": "claude",
+      "max_marginal_cost": null,
+      "quota_status": "unknown",
+      "verified_free": false
+    },
+    "codex": {
+      "activation_mode": "on_demand",
+      "capabilities": [
+        "code_exec",
+        "pr_review",
+        "heartbeat_lease"
+      ],
+      "capacity": 2,
+      "id": "codex",
+      "max_marginal_cost": 0,
+      "quota_source": "ChatGPT subscription CLI (on-demand)",
+      "quota_status": "verified_available",
+      "verified_free": true
+    },
+    "deepseek": {
+      "activation_mode": "manual",
+      "capabilities": [
+        "methodology_authoring"
+      ],
+      "capacity": 1,
+      "id": "deepseek",
+      "max_marginal_cost": null,
+      "quota_status": "unknown",
+      "verified_free": false
+    },
+    "ollama_local": {
+      "capabilities": [
+        "json_qa",
+        "classification",
+        "bounded_extract"
+      ],
+      "capacity": 2,
+      "endpoint": "http://127.0.0.1:11434",
+      "id": "ollama_local",
+      "max_marginal_cost": 0,
+      "quota_source": "Local Lenovo T495 Ryzen 5 3500U loopback-only",
+      "quota_status": "verified_available",
+      "verified_free": true
+    },
+    "perplexity": {
+      "capabilities": [
+        "web_research"
+      ],
+      "capacity": 1,
+      "id": "perplexity",
+      "max_marginal_cost": 0,
+      "quota_status": "verified_available",
+      "verified_free": true
+    }
+  },
+  "backups": [
+    {
+      "backup_dir": "pmoa/evidence/continuity-v1/snapshots/cut-20261212-01",
+      "created_at_utc": "2026-12-12T21:59:45.277914Z",
+      "file_count": 3,
+      "manifest_path": "pmoa/evidence/continuity-v1/snapshots/cut-20261212-01/manifest.json",
+      "version": "cut-20261212-01"
+    }
+  ],
+  "heartbeat_snapshot": {
+    "fences": {},
+    "heartbeats": {
+      "antigravity": {
+        "agent_id": "antigravity",
+        "expires_at_ts": 1797113685.235904,
+        "fence": null,
+        "lease_id": null,
+        "state": "available",
+        "ttl_seconds": 900,
+        "updated_at_ts": 1797112785.235904
+      },
+      "claude": {
+        "agent_id": "claude",
+        "expires_at_ts": 1797113685.2409072,
+        "fence": null,
+        "lease_id": null,
+        "state": "blocked",
+        "ttl_seconds": 900,
+        "updated_at_ts": 1797112785.2409072
+      },
+      "codex": {
+        "agent_id": "codex",
+        "expires_at_ts": 1797113685.2379084,
+        "fence": null,
+        "lease_id": null,
+        "state": "available",
+        "ttl_seconds": 900,
+        "updated_at_ts": 1797112785.2379084
+      },
+      "deepseek": {
+        "agent_id": "deepseek",
+        "expires_at_ts": 1797113685.2429104,
+        "fence": null,
+        "lease_id": null,
+        "state": "available",
+        "ttl_seconds": 900,
+        "updated_at_ts": 1797112785.2429104
+      },
+      "ollama_local": {
+        "agent_id": "ollama_local",
+        "expires_at_ts": 1797113685.2389114,
+        "fence": null,
+        "lease_id": null,
+        "state": "available",
+        "ttl_seconds": 900,
+        "updated_at_ts": 1797112785.2389114
+      },
+      "perplexity": {
+        "agent_id": "perplexity",
+        "expires_at_ts": 1797113685.244913,
+        "fence": null,
+        "lease_id": null,
+        "state": "available",
+        "ttl_seconds": 900,
+        "updated_at_ts": 1797112785.244913
+      }
+    },
+    "leases": {}
+  },
+  "restoration_checks": [
+    {
+      "checked_at_utc": "2026-12-12T21:59:45.304905Z",
+      "ok": true,
+      "verified_files": 3,
+      "version": "cut-20261212-01"
+    }
+  ],
+  "results_log": [
+    {
+      "command": "Detached verification on 428f154 (17 Node scripts, py_compile, R7/SHA256SUMS audit)",
+      "commit_sha": "12bfb5143bc717ea6549a52f4cc91c1b3259fef4",
+      "limitations": "scipy/ortools/simpy/playwright requieren runner Linux CI; NO fusionar 428f154 tal cual",
+      "next_decision": "Reconstruir candidato fusionando #37 -> #36 -> #31 -> #32 -> #33/#34 -> #35 con merge commits",
+      "owner": "antigravity",
+      "product": "HealthEye",
+      "recorded_at_utc": "2026-12-12T21:59:45.265908Z",
+      "result": "PR #39 abierto: detectada regresion critica en merge pulpo 428f154 (revirtio 7 archivos r7_2a2/ de PR #36) + conciliacion REM20 PR #148",
+      "status": "completed",
+      "task_id": "141-healtheye",
+      "test_summary": "15/17 Node PASS Windows (16/17 LF); 7/15 issue-128 SHA256SUMS FAIL en 428f154"
+    },
+    {
+      "command": "QA determinista + unittest subset + GitHub Actions regression on PR #153",
+      "commit_sha": "a541ab1a2875e872fc68256b99a6f242fef2b5ba",
+      "limitations": "Datos Sernapesca/FAO/INE/UPU y originales Meta AI pendientes de descarga/verificacion",
+      "next_decision": "Revision humana de PR #153",
+      "owner": "antigravity",
+      "product": "COIPO Standards & Library",
+      "recorded_at_utc": "2026-12-12T21:59:45.267914Z",
+      "result": "PR #153 abierto y verde (regression: success); originales Claude ausentes (borradores 40 filas en Drive documentados como propuesta)",
+      "status": "completed",
+      "task_id": "153-standards-portfolio",
+      "test_summary": "43/43 Windows unittest subset PASS + ubuntu-latest regression PASS"
+    },
+    {
+      "command": "node --test tests/postal_demo_node.mjs && Playwright MCP 1440px/390px",
+      "commit_sha": "7922a2285d9efab55fea4b762fd719aeb08025b7",
+      "limitations": "Datos demo 100% simulados; pruebas completas python playwright pendientes en runner Linux",
+      "next_decision": "Revision y aprobacion humana de PR #4 -> PR #5 sin tocar portada index.html",
+      "owner": "antigravity",
+      "product": "PostalEye V31",
+      "recorded_at_utc": "2026-12-12T21:59:45.270908Z",
+      "result": "SLA estimado y lead time expuestos en DOM y CSV de 10 columnas (PR #5 abierto sin tocar codex/134-postaleye)",
+      "status": "completed",
+      "task_id": "141-postaleye",
+      "test_summary": "1/1 Node VM PASS + HTTP 127.0.0.1:8131 1440/390 OK"
+    },
+    {
+      "command": "node --test tests/rem20-import.test.mjs && node demo/build.mjs && Playwright MCP",
+      "commit_sha": "d30eefec7972e7cba24ee2d8ab57acfb554d6d3d",
+      "limitations": "Suite completa React/Vite no ejecutada en este corte; pacientes sinteticos semilla 42",
+      "next_decision": "Revision humana de PR #1/#2 y PR #3",
+      "owner": "antigravity",
+      "product": "QxFlow",
+      "recorded_at_utc": "2026-12-12T21:59:45.272923Z",
+      "result": "5/5 pruebas REM20 PASS, demo offline reproducible, capturas 1440px/390px y ficha tecnica (PR #3)",
+      "status": "completed",
+      "task_id": "141-qxflow",
+      "test_summary": "5/5 Node PASS + HTTP 127.0.0.1:8132 1440/390 OK"
+    },
+    {
+      "command": "node --test tests/decision-desk.test.mjs tests/import-csv.test.mjs && Playwright MCP",
+      "commit_sha": "20df979f043980b674ef624ecec9bc87c3874",
+      "limitations": "Escenarios economicos ficticios deterministas; requiere calibracion en sitio",
+      "next_decision": "Revision humana de PR #4 y PR #5",
+      "owner": "antigravity",
+      "product": "AquaEye",
+      "recorded_at_utc": "2026-12-12T21:59:45.274906Z",
+      "result": "14/14 pruebas PASS, capturas 1440px/390px y ficha tecnica comercial (PR #5)",
+      "status": "completed",
+      "task_id": "141-aquaeye",
+      "test_summary": "14/14 Node PASS + HTTP 127.0.0.1:8133 1440/390 OK"
+    }
+  ],
+  "schema_version": "coipo-continuity-v1",
+  "tasks": {
+    "129": {
+      "capability": "scientific_standard",
+      "id": "129",
+      "limitations": "Faltan originales estandar_cientifico_simuladores_COIPO.md y matriz_pruebas_COIPO.csv",
+      "next_decision": "Carlos/Claude: entregar originales para ingesta en docs/standards/",
+      "owner": "claude",
+      "product": "HealthEye R7",
+      "progress_pct": 10,
+      "scope_lock": "claude",
+      "status": "blocked",
+      "title": "Validacion cientifica R7 y matriz 46 pruebas"
+    },
+    "132": {
+      "capability": "web_research",
+      "id": "132",
+      "limitations": "Congelado por politica hasta 2026-12-19",
+      "next_decision": "Reevaluar el 2026-12-19",
+      "owner": "perplexity",
+      "product": "Mercado Publico",
+      "progress_pct": 0,
+      "status": "deferred",
+      "title": "Monitoreo automatizado Mercado Publico"
+    },
+    "136": {
+      "capability": "scientific_standard",
+      "id": "136",
+      "limitations": "Propuesta sujeta a revision; 46 pruebas NO EJECUTADAS",
+      "next_decision": "Carlos/Claude: vincular sesion autorizada o aportar CSV original",
+      "owner": "claude",
+      "product": "COIPO Metodologia",
+      "progress_pct": 10,
+      "scope_lock": "claude",
+      "status": "blocked",
+      "title": "Estandar estadistico 30 replicas e IC 95%"
+    },
+    "141-aquaeye": {
+      "branch": "gemini/aquaeye-commercial-pack",
+      "capability": "commercial_docs",
+      "commit_sha": "20df979f043980b674ef624ecec9bc87c3874",
+      "id": "141-aquaeye",
+      "last_result": "14/14 pruebas PASS, capturas 1440px/390px y ficha tecnica comercial (PR #5)",
+      "limitations": "Escenarios economicos ficticios deterministas; requiere calibracion en sitio",
+      "next_decision": "Revision humana de PR #4 y PR #5",
+      "owner": "antigravity",
+      "pr_url": "https://github.com/CarlosVergaraChile/AquaEye/pull/5",
+      "product": "AquaEye",
+      "progress_pct": 100,
+      "status": "completed",
+      "title": "Cierre demostrable AquaEye sobre PR #4 (51052ea)"
+    },
+    "141-healtheye": {
+      "branch": "gemini/healtheye-candidate-verification",
+      "capability": "pr_review",
+      "commit_sha": "12bfb5143bc717ea6549a52f4cc91c1b3259fef4",
+      "id": "141-healtheye",
+      "last_result": "PR #39 abierto: detectada regresion critica en merge pulpo 428f154 (revirtio 7 archivos r7_2a2/ de PR #36) + conciliacion REM20 PR #148",
+      "limitations": "scipy/ortools/simpy/playwright requieren runner Linux CI; NO fusionar 428f154 tal cual",
+      "next_decision": "Reconstruir candidato fusionando #37 -> #36 -> #31 -> #32 -> #33/#34 -> #35 con merge commits",
+      "owner": "antigravity",
+      "pr_url": "https://github.com/CarlosVergaraChile/healtheye-lab/pull/39",
+      "product": "HealthEye",
+      "progress_pct": 100,
+      "status": "completed",
+      "title": "Auditoria candidato 428f154 y conciliacion DEIS PR #148"
+    },
+    "141-postaleye": {
+      "branch": "gemini/postaleye-sla-commercial",
+      "capability": "commercial_docs",
+      "commit_sha": "7922a2285d9efab55fea4b762fd719aeb08025b7",
+      "id": "141-postaleye",
+      "last_result": "SLA estimado y lead time expuestos en DOM y CSV de 10 columnas (PR #5 abierto sin tocar codex/134-postaleye)",
+      "limitations": "Datos demo 100% simulados; pruebas completas python playwright pendientes en runner Linux",
+      "next_decision": "Revision y aprobacion humana de PR #4 -> PR #5 sin tocar portada index.html",
+      "owner": "antigravity",
+      "pr_url": "https://github.com/CarlosVergaraChile/ingenieriadegestion-web/pull/5",
+      "product": "PostalEye V31",
+      "progress_pct": 100,
+      "status": "completed",
+      "title": "Exponer SLA y leadHours simulados en demo y CSV"
+    },
+    "141-qxflow": {
+      "branch": "gemini/qxflow-commercial-pack",
+      "capability": "commercial_docs",
+      "commit_sha": "d30eefec7972e7cba24ee2d8ab57acfb554d6d3d",
+      "id": "141-qxflow",
+      "last_result": "5/5 pruebas REM20 PASS, demo offline reproducible, capturas 1440px/390px y ficha tecnica (PR #3)",
+      "limitations": "Suite completa React/Vite no ejecutada en este corte; pacientes sinteticos semilla 42",
+      "next_decision": "Revision humana de PR #1/#2 y PR #3",
+      "owner": "antigravity",
+      "pr_url": "https://github.com/CarlosVergaraChile/QxFlow/pull/3",
+      "product": "QxFlow",
+      "progress_pct": 100,
+      "status": "completed",
+      "title": "Cierre demostrable QxFlow sobre candidato 90070e9"
+    },
+    "153-standards-portfolio": {
+      "branch": "gemini/standards-library-portfolio",
+      "capability": "commercial_docs",
+      "commit_sha": "a541ab1a2875e872fc68256b99a6f242fef2b5ba",
+      "id": "153-standards-portfolio",
+      "last_result": "PR #153 abierto y verde (regression: success); originales Claude ausentes (borradores 40 filas en Drive documentados como propuesta)",
+      "limitations": "Datos Sernapesca/FAO/INE/UPU y originales Meta AI pendientes de descarga/verificacion",
+      "next_decision": "Revision humana de PR #153",
+      "owner": "antigravity",
+      "pr_url": "https://github.com/CarlosVergaraChile/coipo-auto/pull/153",
+      "product": "COIPO Standards & Library",
+      "progress_pct": 100,
+      "status": "completed",
+      "title": "Estandar Claude/DeepSeek, biblioteca publica y cartera 20 pilotos / 5.020 UF"
+    },
+    "coipo-continuity-engine": {
+      "branch": "gemini/continuity-engine",
+      "capability": "coordination",
+      "category": "revenue_deliverable",
+      "id": "coipo-continuity-engine",
+      "owner": "antigravity",
+      "product": "COIPO Core",
+      "progress_pct": 90,
+      "status": "in_progress",
+      "title": "Continuidad permanente entre agentes y verificacion de respaldos",
+      "unblocks_p0": true
+    }
+  },
+  "updated_at_utc": "2026-12-12T21:59:45.383130Z"
+}
