@@ -1,0 +1,3 @@
+268e87dc968a39b055b7fbb81fa910c3cef986c8d9f59a32d5d82da68cfbbc8d  pmoa/bibliotecaria.py
+da2fe05213a5541ec4bdf256bde21ea2c87bf80dea34d2e37cae3824cb7abed1  pmoa/tests/test_bibliotecaria.py
+44d3ee8da7be469190c70549a7d769e36ba448460ffa7c739ef2576838819f3b  pmoa/evidence/bibliotecaria-v1/selftest.txt
