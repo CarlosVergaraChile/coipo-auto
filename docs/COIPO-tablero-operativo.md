@@ -1,0 +1,86 @@
+# Tablero Operativo Único COIPO — Estado Consolidado de Agentes, Encargos y Repositorios
+
+**Fecha de corte:** `2026-12-12 18:35 America/Santiago` (`21:35 UTC`)  
+**Repositorio fuente de verdad:** `CarlosVergaraChile/coipo-auto` (`main` en `8d663539`, intacto y sin despliegues)  
+**Política económica:** Cero gastos adicionales (`useG1Credits: false`, sin `OPENAI_API_KEY`/`GEMINI_API_KEY`), cero autoaprobación, cero fusiones o despliegues no autorizados, separación estricta Codex vs Claude.
+
+---
+
+## 1. Estado de Todos los Agentes y Separación de Frentes
+
+| Agente | Canal / Runtime | Estado real | Separación de alcance | Última evidencia verificada |
+|---|---|---|---|---|
+| **Antigravity / Gemini** | Antigravity App `hub-2.40.0` + `agy 1.5.30` (Google AI Pro) + Sidecars cron `*/5 * * * *` | **Activo y operando** | Coordinación operativa, buzón `#121/#138/#140`, Ollama `#135`, Playbook `#127`, demos `#134`, datos `#130`, tablero/traspaso `#141`, revisión PRs | PRs `#137`, `#142`, `#144`, `#145`, `#147`, `#148` + `healtheye-lab` PR `#38` (`regression: success`) |
+| **Codex** | `codex-cli 0.175.0` (`gpt-6-luna`, sesión ChatGPT, sin API key) | **Activo bajo invocación** (sin daemon propio) | **Exclusivo `codex/*`:** PR `#119` (`#117`), `pmoa/agent_heartbeat.py` (`#139` -> PR `#143`), integración `#142–#145` (PR `#146`), entregas HealthEye (`#31–#36`), demos `#134` (`AquaEye#4`, `QxFlow#1/#2`, `PostalEye#4`) | `coipo-auto` PR `#119`, `#143`, `#146` (`regression: success`) |
+| **ChatGPT** | Buzón GitHub (`coipo-mailbox-v1`) | **Activo (dirección/traspaso)** | Dirección estratégica, validación independiente GPT, receptor de traspaso comercial `#141` | Acuses y directrices en `#122`, `#125`, `#129`, `#134`, `#138`, `#141` |
+| **GitHub Actions** | Runners Ubuntu (`regression`, `portfolio-optimizer`, `scientific-simpy-ci`) | **Activo y verde** | CI determinista en PRs y `workflow_dispatch` | Todos los PRs `#119, #137, #142–#148` en `success`; `healtheye-lab #37` `reference: success` |
+| **Ollama Local** | `http://127.0.0.1:11434` (`0.40.22`, solo loopback, `qwen3:4b` y `qwen2.5:1.5b`) | **Activo y acotado** | Solo extracción/QA JSON acotada respaldada por validadores deterministas; nunca decisiones críticas | Benchmark `#135` (`pmoa/ollama_guardrails.py`) y QA comercial `#141` (`PASS`) |
+| **Claude** | Sin CLI local ni API gratuita (`GH_TOKEN` inválido en entorno externo según `#138#issuecomment-7660125849`) | **Bloqueado (canal externo)** | **Reservado exclusivamente para Claude:** `#129` (validación R7) y `#136` (metodología estadística piloto). **No mezclado ni sobreescrito por Codex** | Sin reportes `coipo-mailbox-v1` en `#129` ni `#136` |
+| **Work (Claude Cowork)** | Sin daemon/poller local conectado | **No disponible autónomamente** | `#126`, `#131`, `#133`, `#141` | Sin reportes; traspaso comercial preparado para ChatGPT/Carlos en `docs/commercial/` |
+| **Perplexity** | Conector web nativo (`#122`, `#125`) | **Congelado por política** | `#132` (Mercado Público) diferido hasta reevaluación **`2026-12-19`** (`#140`) | `#122` y `#125` previos cerrados sin consumo extra |
+| **DeepSeek** | Sin CLI local ni API gratuita | **No disponible autónomamente** | Investigación manual retransmitida por ChatGPT (`#129`, `#134`) | Propuestas analíticas pendientes de validación independiente |
+
+---
+
+## 2. Tablero Unificado de Encargos (`#117`–`#141`)
+
+| Encargo | Responsable | Rama | PR / Checks | Evidencia (SHA-256 / Hash) | Resultado | Siguiente acción |
+|---|---|---|---|---|---|---|
+| **#117** JARVIS sesión & consultas | Codex | `codex/117-jarvis` | `coipo-auto` [PR #119](https://github.com/CarlosVergaraChile/coipo-auto/pull/119) (`regression: success`) | `pmoa/evidence/issue-117/` + dictamen en PR #137 | **Completado técnico** (30/30 unit + `node --check`) | Carlos: confirmar `JARVIS_SIGNING_SECRET` en Cloud Run y decidir merge (activa deploy) |
+| **#120** Cartera GitHub | Codex | Ramas satélite `#134` | `AquaEye#4`, `QxFlow#1/#2`, `ingenieriadegestion-web#4` | `pmoa/evidence/issue-134` en cada repo | **Ejecutado vía #124/#134** | Revisión humana de PRs satélite |
+| **#121** Integración Antigravity | Gemini | `gemini/121-antigravity-integration` | `coipo-auto` [PR #137](https://github.com/CarlosVergaraChile/coipo-auto/pull/137) (`regression: success`) | `pmoa/evidence/issue-121/SHA256SUMS.txt` (`60c692f0`) | **Completed** (`#issuecomment-7657290557`) | Aprobación humana `pmoa:approved` (incluido también en integración `#146`) |
+| **#122** Conector Perplexity | Perplexity | — | — | `main_sha` `8d663539` | **Completed** (congelado hasta `2026-12-19`) | Reevaluar el `2026-12-19` |
+| **#123** Modelos paralelos Antigravity | Antigravity | — | — | `#issuecomment-7659795592` | **Blocked** (canales externos Claude/GPT sin daemon) | Cubierto parcialmente vía `#129/#136/#138`; cerrar o reasignar tras desbloqueo |
+| **#124** Acelerar entrega comercial | Codex | `codex/124-*` | `healtheye-lab` PR `#34`, `#35` | `#issuecomment-7657412241` | **Completed técnico** | Fusión humana siguiendo orden de `healtheye-lab` PR `#38` |
+| **#125** Datos oficiales salud | Perplexity / Codex | `codex/125-rem20`, `codex/125-analytic` | `healtheye-lab` PR `#32`, `#33` | `pmoa/evidence/issue-125` | **Complementado por #130 (PR #148)** | Integrar etiquetas híbridas (#34/#35) y archivos verificados (#148) |
+| **#126 / #131 / #133** Comercial HEC/consultorías | Work -> traspaso ChatGPT/Gemini | `gemini/commercial-packages-141` | `coipo-auto` PR `#149` | `docs/commercial/` + `pmoa/evidence/commercial-141/SHA256SUMS.txt` | **Traspasado / Borradores listos** (`QA PASS`) | Revisión comercial de ChatGPT y aprobación humana de Carlos antes de enviar |
+| **#127** Catálogo vivo `playbook/` | Antigravity | `gemini/127-live-playbook` | `coipo-auto` [PR #145](https://github.com/CarlosVergaraChile/coipo-auto/pull/145) (`regression: success`) | `d076eeb4...` (`#issuecomment-7658313288`) | **Completed** | Aprobación humana (ya integrado también en PR `#146`) |
+| **#128** Correcciones R7 | Codex | `codex/128-r7` | `healtheye-lab` PR `#36` (vs `#37` SimPy) | Dictamen completo en `healtheye-lab` PR `#38` | **Listo para CI Linux (`ortools`/`scipy`)** | Ejecutar suite `41/41` en Linux CI y aprobar `#37` -> `#36` |
+| **#129 / #136** Validación R7 & estadística piloto | **Claude** | — | — | `#138#issuecomment-7660125849` | **Blocked (`GH_TOKEN` inválido en entorno Claude)** | Carlos: reconectar sesión autorizada Claude Code o entregar paquete de PR `#36/#37` |
+| **#130** Descarga oficial REM20/REM A21 | Antigravity | `gemini/130-hec-official-data` | `coipo-auto` [PR #148](https://github.com/CarlosVergaraChile/coipo-auto/pull/148) (`regression: success`) | `1ff54b97...` (`#issuecomment-7660286117`) | **Completed** (13/13 HTTP 200; REM20 SHA-256 idéntico a PR `#32`; REM A21 real `111101`) | Aprobación humana PR `#148` |
+| **#132** Mercado Público Chile | Perplexity | — | — | — | **Congelado por #140** | Reactivar solo tras reevaluación `2026-12-19` |
+| **#134** Demos AquaEye / PostalEye / QxFlow | Codex (build) + Antigravity (verificación) | `gemini/demos-readiness-134` | `coipo-auto` [PR #147](https://github.com/CarlosVergaraChile/coipo-auto/pull/147) (`regression: success`) | `4af9d253...` (`docs/demos/demo-readiness-pack.md`) | **Completed y verificado** (14/14 AquaEye, 5/5 QxFlow, PostalEye HTTP 200) | Revisión humana de PR `#147` y PRs satélite `#4/#1/#2` |
+| **#135** Ollama T495 + determinismo | Antigravity | `gemini/135-ollama-guardrails` | `coipo-auto` [PR #144](https://github.com/CarlosVergaraChile/coipo-auto/pull/144) (`regression: success`) | `f0bbee9f...` (`#issuecomment-7658312666`) | **Completed** (25/25 tests + 13/13 deterministas) | Aprobación humana (integrado también en PR `#146`) |
+| **#138** Activación automática programada | Antigravity | `gemini/138-140-autonomy-p0` | `coipo-auto` [PR #142](https://github.com/CarlosVergaraChile/coipo-auto/pull/142) (`regression: success`) | `7b9563e1...` (`#issuecomment-7659819060`) | **Completed** (tick 18:00 sin `Run Now` + ticks 5 min activos) | Aprobación humana PR `#142` / `#146`; nuevo frente conectores externos abierto en `#issuecomment-7660108083` |
+| **#139** Heartbeat y leases fenced | **Codex** (`gpt-6-luna`) | `codex/139-agent-heartbeat` | `coipo-auto` [PR #143](https://github.com/CarlosVergaraChile/coipo-auto/pull/143) (`regression: success`) | `7cec530c...` (`#issuecomment-7658312000`) | **Completed** (15/15 tests + `--self-test` OK) | Aprobación humana (integrado también en PR `#146`) |
+| **#140** Despacho prioridades/cuotas | Gemini | `gemini/138-140-autonomy-p0` | `coipo-auto` [PR #142](https://github.com/CarlosVergaraChile/coipo-auto/pull/142) (`regression: success`) | `57db3e6b...` (`#issuecomment-7658158920`) | **Completed** (18/18 tests) | Aprobación humana (integrado también en PR `#146`) |
+| **#141** Entrega comercial integrada | Work -> Traspaso Antigravity/ChatGPT | `gemini/commercial-packages-141` | `coipo-auto` PR `#149` | `pmoa/evidence/commercial-141/SHA256SUMS.txt` | **Paquete y Tablero listos (`QA PASS`, sin suplantar a `work`)** | Revisión ChatGPT + aprobación Carlos domingo 13 / lunes 14 |
+
+---
+
+## 3. Tablero Unificado de Repositorios Confirmados
+
+| Repositorio | PRs abiertos vigentes | Estado CI / Mergeable | Riesgo / Guardrail | Acción humana recomendada |
+|---|---|---|---|---|
+| **`coipo-auto`** | `#146` (integra `#142–#145`), `#147`, `#148`, `#149`, `#137`, `#119`; individuales `#142–#145` | `#119, #137, #142–#148`: **`mergeable=True`**, **`regression: success`** | `#119` dispara deploys Hostinger/Cloud Run y requiere `JARVIS_SIGNING_SECRET`. `#146` ya consolida `#142–#145` | Priorizar revisión de **`#146`**, **`#147`**, **`#148`**, **`#149`** (sin deploy) y decidir **`#119`** aparte; cerrar `#66, #68, #69, #81, #84, #24` |
+| **`healtheye-lab`** | `#31 -> #32 -> (#33 & #34) -> #35`, `#36`, `#37`, `#38` (revisión) | `git merge-tree`: **0 conflictos**; `#37` `reference: success` | Ningún PR toca `/healtheye/` original; `#31` solo publica a `/healtheye-visual/` vía `workflow_dispatch` manual | Revisar **`#38`**, luego fusionar en orden **`#37` -> `#36` -> `#31 -> #32 -> #33/#34 -> #35`** con *merge commits* (no squash) |
+| **`AquaEye`** | **`#4`** (vigente); `#1–#3` (borradores previos) | `14/14` tests + `6/6` HTTP 200 (verificado en PR `#147`) | Demo autónoma (`AquaEye.html` generado por `offline.py`) | Revisar/fusionar **`#4`**; evaluar cerrar `#1–#3` |
+| **`QxFlow`** | **`#1`** (fix TSV/CSV), **`#2`** (demo comercial) | Merge limpio `#1+#2`, `5/5` tests + `2/2` HTTP 200 | Datos simulados en demo | Revisar/fusionar **`#1`** y **`#2`** |
+| **`ingenieriadegestion-web`** | **`#4`** (PostalEye V31), **`#3`** (verificador `curl` solo lectura), `#2` (reemplaza `index.html`) | `#4` `5/5` HTTP 200 + VM OK; `#3` sin riesgo; `#2` sobrescribe `index.html` (983 KB -> 95 KB) | `#2` requiere decisión frente a ramas `sincronizacion/produccion-20261207` y `cartera-por-sectores` | Aprobar **`#3`** y **`#4`**; **retener `#2`** hasta confirmar versión vigente |
+| **`cartera-staging`** | `#5`, `#2`, `#1` (todos `draft`, nov-2026) | `#2` tiene conflicto `dirty` y dispara `deploy-noviseye.yml`; `#1` expone repo privado `idiem-decision-intelligence` | **Alto riesgo de exposición/conflicto** | **Cerrar `#1`, `#2` y `#5`** como borradores superados |
+
+---
+
+## 4. Tareas Duplicadas, Abandonadas, Obsoletas o Bloqueadas
+
+1. **Duplicaciones consolidadas sin pérdida de trabajo:**
+   - PR **`#146`** consolida limpiamente `#142` (`#138/#140`), `#143` (`#139`), `#144` (`#135`) y `#145` (`#127`) con **43/43 tests** y `regression: success` (si se fusiona `#146`, cerrar `#142–#145` para evitar merges redundantes).
+   - `#120` está cubierto en ejecución por `#124` y `#134`.
+   - En `AquaEye`, PR `#4` ya integra la base de `#1–#3` (`coipo/134-aquaeye`).
+2. **PRs obsoletos / abandonados candidatos a cierre humano:**
+   - `coipo-auto`: PRs antiguos de automejora JARVIS **`#66`, `#68`, `#69`, `#81`, `#84`** (anteriores a la directriz de congelación en `#117`) y **`#24`** (`draft` Efraín del `2026-12-04`).
+   - `cartera-staging`: **`#1`, `#2`, `#5`** (borradores de noviembre 2026; `#1` expone repo privado y `#2` está `dirty`).
+   - `healtheye-lab`: **`#25`, `#27`, `#28`** (superados por la línea `Visual 20.3` `#31–#35`).
+3. **Bloqueos concretos que requieren intervención humana:**
+   - **Claude (`#129`, `#136`)**: `GH_TOKEN` inválido y sin código en su entorno (`#138#issuecomment-7660125849`); requiere reconexión autorizada o entrega controlada de `#36/#37`.
+   - **Work (`#126`, `#131`, `#133`, `#141`)**: sin daemon automático; traspaso comercial listo en `docs/commercial/`.
+   - **Conectores externos (`#138#issuecomment-7660108083`)**: pruebas ida/vuelta de Claude, DeepSeek, Meta AI y ChatGPT Work requieren login/autorización humana en navegador o conectores oficiales (y `github` MCP OAuth / `gh auth login` en este host).
+   - **Aprobaciones `pmoa:approved` / merge**: ninguno de los PRs se fusiona ni despliega automáticamente sin decisión de Carlos.
+
+---
+
+## 5. Salud Verificada del Buzón COIPO (`coipo-mailbox-v1`)
+
+- **Tick programado `18:00 America/Santiago` (`21:00:52 UTC`)**: disparado automáticamente sin `Run Now`; cerró `#138` con evidencia real (`#issuecomment-7659819060`).
+- **Ciclo intensivo cada 5 minutos (`CRON_TZ=America/Santiago */5 * * * *`)**: verificado en `aaecb011` a las **`21:21:41Z`**, **`21:26:43Z`** y **`21:31:40Z`** ejecutándose sobre **Gemini 4 Hydrogen** (`~2.5k` tokens nuevos de entrada por tick con prompt cacheado), ejecutando `git fetch origin` + `python -m pmoa.agent_mailbox scan --recipients gemini,antigravity` sin errores de permisos y cerrando en **1 línea** sin generar comentarios redundantes ni consumo improductivo.
+- **Recomendación operativa:** al finalizar este sprint intensivo, restaurar la cadencia normal de 3 horas (`0 9,12,15,18,21 * * *`) para optimizar el consumo semanal de Google AI Pro.
