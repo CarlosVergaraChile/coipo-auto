@@ -1,0 +1,221 @@
+{
+  "protocol": "coipo-mailbox-v1",
+  "ollama_url": "http://127.0.0.1:11434",
+  "bounded_options": {
+    "num_ctx": 2048,
+    "num_thread": 4,
+    "num_predict": 200,
+    "keep_alive": "2m"
+  },
+  "deterministic_checks": {
+    "passed": 13,
+    "total": 13,
+    "checks": [
+      {
+        "name": "loopback_127_0_0_1",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "loopback_localhost",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "reject_http://0.0.0.0:11434",
+        "passed": true,
+        "detail": "Non-loopback Ollama host rejected: '0.0.0.0'"
+      },
+      {
+        "name": "reject_http://192.168.1.50:11434",
+        "passed": true,
+        "detail": "Non-loopback Ollama host rejected: '192.168.1.50'"
+      },
+      {
+        "name": "reject_https://ollama.example.com",
+        "passed": true,
+        "detail": "Unsupported Ollama URL scheme: 'https'"
+      },
+      {
+        "name": "calc_arithmetic",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "calc_reject_6",
+        "passed": true,
+        "detail": "Disallowed AST node: Call"
+      },
+      {
+        "name": "calc_reject_7",
+        "passed": true,
+        "detail": "Exponent 5000 exceeds safe limit (+/-100)"
+      },
+      {
+        "name": "mailbox_valid_task",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "mailbox_reject_bad_protocol",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "route_block_carlos_solar",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "route_escalate_prod",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "route_local_ok",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "installed_models": [
+    "qwen3:4b",
+    "qwen2.5:1.5b"
+  ],
+  "missing_reference_models": [
+    "llama3.2:3b"
+  ],
+  "benchmarks": [
+    {
+      "model": "qwen3:4b",
+      "size_bytes": 2497293931,
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "cases": [
+        {
+          "case": "mailbox_json_extraction",
+          "status": "ok",
+          "escalated": false,
+          "reason": "routine_bounded_task",
+          "think_disabled": true,
+          "metrics": {
+            "wall_ms": 17281.53,
+            "total_duration_ms": 17232.87,
+            "load_duration_ms": 6.37,
+            "prompt_eval_count": 75,
+            "prompt_eval_duration_ms": 5284.46,
+            "eval_count": 64,
+            "eval_duration_ms": 11919.51,
+            "tokens_per_sec": 5.37,
+            "done_reason": "stop"
+          },
+          "parsed": {
+            "protocol": "coipo-mailbox-v1",
+            "recipient": "codex",
+            "sender": "antigravity",
+            "task": "Summarize issue 135 guardrail checks",
+            "request_id": "coipo-135-bench"
+          }
+        },
+        {
+          "case": "routine_classification_json",
+          "status": "ok",
+          "escalated": false,
+          "reason": "routine_bounded_task",
+          "think_disabled": true,
+          "metrics": {
+            "wall_ms": 8035.2,
+            "total_duration_ms": 7989.87,
+            "load_duration_ms": 6.52,
+            "prompt_eval_count": 63,
+            "prompt_eval_duration_ms": 3853.17,
+            "eval_count": 24,
+            "eval_duration_ms": 4115.66,
+            "tokens_per_sec": 5.83,
+            "done_reason": "stop"
+          },
+          "parsed": {
+            "category": "docs",
+            "summary": "Update README typo and add unit test note"
+          }
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "total": 2,
+        "avg_wall_ms": 12658.36,
+        "avg_tokens_per_sec": 5.6
+      }
+    },
+    {
+      "model": "qwen2.5:1.5b",
+      "size_bytes": 986061892,
+      "parameter_size": "1.5B",
+      "quantization_level": "Q4_K_M",
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "cases": [
+        {
+          "case": "mailbox_json_extraction",
+          "status": "ok",
+          "escalated": false,
+          "reason": "routine_bounded_task",
+          "think_disabled": false,
+          "metrics": {
+            "wall_ms": 11769.75,
+            "total_duration_ms": 11700.47,
+            "load_duration_ms": 4781.3,
+            "prompt_eval_count": 94,
+            "prompt_eval_duration_ms": 2377.56,
+            "eval_count": 64,
+            "eval_duration_ms": 4533.84,
+            "tokens_per_sec": 14.12,
+            "done_reason": "stop"
+          },
+          "parsed": {
+            "protocol": "coipo-mailbox-v1",
+            "recipient": "codex",
+            "sender": "antigravity",
+            "task": "Summarize issue 135 guardrail checks",
+            "request_id": "coipo-135-bench"
+          }
+        },
+        {
+          "case": "routine_classification_json",
+          "status": "ok",
+          "escalated": false,
+          "reason": "routine_bounded_task",
+          "think_disabled": false,
+          "metrics": {
+            "wall_ms": 3855.11,
+            "total_duration_ms": 3800.49,
+            "load_duration_ms": 9.61,
+            "prompt_eval_count": 82,
+            "prompt_eval_duration_ms": 1961.04,
+            "eval_count": 25,
+            "eval_duration_ms": 1821.75,
+            "tokens_per_sec": 13.72,
+            "done_reason": "stop"
+          },
+          "parsed": {
+            "category": "bugfix",
+            "summary": "Update README typo and add unit test note"
+          }
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "total": 2,
+        "avg_wall_ms": 7812.43,
+        "avg_tokens_per_sec": 13.92
+      }
+    }
+  ]
+}
