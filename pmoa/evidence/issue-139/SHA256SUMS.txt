@@ -1,0 +1,3 @@
+﻿02f658a72b9910940395aceddefe1168dac66749a51160291eb4a56dee856f6b  pmoa/agent_heartbeat.py
+8a6e713d7abadee9802cb20dfc96eb2fdf9aedf021b7d23dff241ab96eb28cc7  pmoa/tests/test_agent_heartbeat.py
+2026c751a1b05bdc0b7c6c71d9bbbaf64a431352cae6abff76341d3ee34ca265  pmoa/evidence/issue-139/heartbeat-verification.md
