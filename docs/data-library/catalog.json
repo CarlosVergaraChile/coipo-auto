@@ -5,7 +5,10 @@
     {
       "name": "COIPO_Biblioteca.xlsx",
       "sha256": "7fa1262caf0dd6f33047f3ac42330f0db3c536446e900167e6f8ca68029a19d9",
-      "sheets": ["Fuentes", "Contraste"]
+      "sheets": [
+        "Fuentes",
+        "Contraste"
+      ]
     },
     {
       "name": "PR #148 (origin/gemini/130-hec-official-data)",
@@ -19,13 +22,43 @@
           "sha256": "1856c82cfd0aa78a107c84861a21bf83ba3fb5a17ffc02d57f7192768a3fb313"
         }
       ]
+    },
+    {
+      "name": "COIPO_Biblioteca_Datos_Reales_Chile_v1.zip",
+      "sha256": "dbdca002d93b3e154d24cd2d02bbbc1d21ec07fffc6a24e3a32642f5cb2d939f",
+      "audit_note": "HEC canonical DEIS code is 111101 (dataset CSV erroneously lists 109101); SISS datasets belong to Sanitarias vertical rather than salmon aquaculture AquaEye."
+    },
+    {
+      "name": "Gemini_v4_reconstruido.zip",
+      "sha256": "2636a0ddff478c67bac229bbd89e3a7de3695397b3a342fd793bc27765bfa2b6",
+      "files": [
+        {
+          "file": "Gemini_v4.json",
+          "bytes": 13010,
+          "sha256": "2dfe5f4e9bfe40d5159daf61995d8d4636621d31042b034bd3fb770c651e6d50"
+        },
+        {
+          "file": "inventario_fuentes.csv",
+          "bytes": 8154,
+          "sha256": "9dec3338011f93f356f9739b01ad5ff3e5c7d892321891e37400eebf3becbe5d"
+        },
+        {
+          "file": "contraste_coipo_auto_pr148.csv",
+          "bytes": 1683,
+          "sha256": "f5961fa02be28421b8f9d7250f23be28a76982f2db1f9769296902485df5746e"
+        }
+      ],
+      "audit_note": "Correctly scopes AquaEye to Subpesca/Sernapesca/Aduana aquaculture; omits unverified GitHub live status because original generator lacked GH online access (reconciled here with merged PR #148)."
     }
   ],
   "governance": {
     "public_only_in_catalog": true,
     "reserved_client_and_clinical_data_excluded": true,
     "synthetic_data_mixing_prohibited": true,
-    "pii_prohibited_laws": ["Ley N° 20.584", "Ley N° 21.719"],
+    "pii_prohibited_laws": [
+      "Ley N° 20.584",
+      "Ley N° 21.719"
+    ],
     "metric_separation_invariants": [
       "camas_dotadas != camas_disponibles",
       "pabellones_electivos_dotados != pabellones_electivos_activos",
@@ -36,7 +69,10 @@
   "sources": [
     {
       "id": "deis-rem20-2024-2026",
-      "products": ["HealthEye", "QxFlow"],
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
       "source_name": "REM20 (Indicadores Hospitalarios)",
       "institution": "DEIS · MINSAL",
       "period": "2024-2026 parcial (ene-oct 2026)",
@@ -101,7 +137,10 @@
     },
     {
       "id": "deis-rem-a21-2024",
-      "products": ["QxFlow", "HealthEye"],
+      "products": [
+        "QxFlow",
+        "HealthEye"
+      ],
       "source_name": "REM A21 (Serie REM 2024)",
       "institution": "DEIS · MINSAL",
       "period": "2024",
@@ -127,7 +166,10 @@
     },
     {
       "id": "deis-rem-a21-2025",
-      "products": ["QxFlow", "HealthEye"],
+      "products": [
+        "QxFlow",
+        "HealthEye"
+      ],
       "source_name": "REM A21 (Serie REM 2025)",
       "institution": "DEIS · MINSAL",
       "period": "2025",
@@ -153,7 +195,10 @@
     },
     {
       "id": "deis-rem-a21-2026",
-      "products": ["QxFlow", "HealthEye"],
+      "products": [
+        "QxFlow",
+        "HealthEye"
+      ],
       "source_name": "REM A21 (Serie REM 2026 preliminar)",
       "institution": "DEIS · MINSAL",
       "period": "2026 (ene-oct preliminar)",
@@ -179,7 +224,9 @@
     },
     {
       "id": "deis-dotacion-camas-snss-2010-2025",
-      "products": ["HealthEye"],
+      "products": [
+        "HealthEye"
+      ],
       "source_name": "Dotación de camas SNSS 2010-2025",
       "institution": "DEIS · MINSAL",
       "period": "2010-2025",
@@ -204,7 +251,10 @@
     },
     {
       "id": "deis-establecimientos-vigentes",
-      "products": ["HealthEye", "QxFlow"],
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
       "source_name": "Establecimientos de salud vigentes",
       "institution": "DEIS · MINSAL",
       "period": "Corte variable (2026-12-08 verificado)",
@@ -229,7 +279,9 @@
     },
     {
       "id": "sernapesca-anuario-estadistico",
-      "products": ["AquaEye"],
+      "products": [
+        "AquaEye"
+      ],
       "source_name": "Anuario estadístico de pesca y acuicultura",
       "institution": "Sernapesca",
       "period": "Edición por confirmar",
@@ -245,7 +297,9 @@
     },
     {
       "id": "fao-fishstat-aquaculture",
-      "products": ["AquaEye"],
+      "products": [
+        "AquaEye"
+      ],
       "source_name": "Producción acuícola (FAO FishStat)",
       "institution": "FAO",
       "period": "Último año por verificar",
@@ -261,7 +315,9 @@
     },
     {
       "id": "ine-censo-2024",
-      "products": ["PostalEye"],
+      "products": [
+        "PostalEye"
+      ],
       "source_name": "Censo de Población y Vivienda 2024",
       "institution": "INE Chile",
       "period": "2024",
@@ -277,7 +333,9 @@
     },
     {
       "id": "upu-postal-statistics",
-      "products": ["PostalEye"],
+      "products": [
+        "PostalEye"
+      ],
       "source_name": "Postal Statistics",
       "institution": "Unión Postal Universal (UPU)",
       "period": "Año por confirmar",
@@ -289,6 +347,110 @@
       "verification_status": "POR VERIFICAR (descarga, licencia y SHA-256 pendientes antes de incorporar al producto)",
       "license_status": "Por confirmar antes de redistribuir",
       "portal_url": "https://www.upu.int/en/Universal-Postal-Union/Activities/Research-Publications/Postal-Statistics",
+      "artifacts": []
+    },
+    {
+      "id": "hec-cuenta-publica-2026",
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
+      "source_name": "Cuenta Pública Final Hospital El Carmen de Maipú 2026",
+      "institution": "Hospital El Carmen de Maipú (DEIS canónico 111101)",
+      "period": "2026",
+      "coverage": "HEC 111101 (nota auditoría: chile-v1 CSV asignó erróneamente 109101)",
+      "frequency": "Anual",
+      "variables_and_units": "Camas dotadas, pabellones, CMA, traslados UEH y auditoría GRD",
+      "dictionary_or_guide": "docs/data-library/chile-v1/AUDITORIA_CONTRASTE.md",
+      "limitations": "Validar glosas internas y conciliar contra series mensuales REM20/A21 (PR #148).",
+      "verification_status": "VERIFICADO_HTTP_200_TLS",
+      "license_status": "Publicación institucional pública (confirmar términos de redistribución)",
+      "portal_url": "https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2026/07/CUENTA-FINAL-2026.pdf",
+      "artifacts": [
+        {
+          "filename": "CUENTA-FINAL-2026.pdf",
+          "url": "https://www.hospitalelcarmen.cl/hec/wp-content/uploads/2026/07/CUENTA-FINAL-2026.pdf",
+          "http_status": 200,
+          "size_bytes": 21298127,
+          "sha256": "08e661891210fa7c190249d2ea33d69caf0660fc70d020f655fadeed8860593d"
+        }
+      ]
+    },
+    {
+      "id": "siss-informe-gestion-2025",
+      "products": [
+        "Sanitarias (separado de AquaEye salmonicultura)"
+      ],
+      "source_name": "Informe de Gestión del Sector Sanitario 2025",
+      "institution": "Superintendencia de Servicios Sanitarios (SISS)",
+      "period": "2025",
+      "coverage": "Chile urbano (51 concesionarias; Aguas Andinas)",
+      "frequency": "Anual",
+      "variables_and_units": "Agua no facturada (%), continuidad (%), reposición de redes (%), inversiones (MM$)",
+      "dictionary_or_guide": "docs/data-library/chile-v1/datasets/csv/02_empresas_sanitarias_siss.csv",
+      "limitations": "Aplica a vertical sanitario, no a AquaEye salmonicultura.",
+      "verification_status": "VERIFICADO_HTTP_200_TLS",
+      "license_status": "Publicación pública SISS (confirmar redistribución)",
+      "portal_url": "https://www.siss.gob.cl/589/articles-23735_recurso_1.pdf",
+      "artifacts": [
+        {
+          "filename": "articles-23735_recurso_1.pdf",
+          "url": "https://www.siss.gob.cl/589/articles-23735_recurso_1.pdf",
+          "http_status": 200,
+          "size_bytes": 15705088,
+          "sha256": "654e05eb799c7bc98d506cbc68da07bb6f47f93e680e3d40bcd9d2e447ef2604"
+        }
+      ]
+    },
+    {
+      "id": "correos-transparente-2025-2026",
+      "products": [
+        "PostalEye"
+      ],
+      "source_name": "Correos Transparente — Estados Financieros y Dotación",
+      "institution": "Empresa de Correos de Chile",
+      "period": "2025-2026",
+      "coverage": "Nacional",
+      "frequency": "Anual / Corte transparente",
+      "variables_and_units": "Ingresos, costos, margen operacional (M CLP), dotación total y carteros",
+      "dictionary_or_guide": "docs/data-library/chile-v1/datasets/csv/04_logistica_postal_correos.csv",
+      "limitations": "Valores agregados corporativos; las tarifas y SLA por ruta local requieren calibración en piloto.",
+      "verification_status": "VERIFICADO_HTTP_200_TLS",
+      "license_status": "Transparencia activa pública",
+      "portal_url": "https://www.correos.cl/web/correos-transparente/estado-financiero",
+      "artifacts": [
+        {
+          "filename": "estado-financiero.html",
+          "url": "https://www.correos.cl/web/correos-transparente/estado-financiero",
+          "http_status": 200,
+          "size_bytes": 288179,
+          "sha256": "6f291b8f2c37e6276bb5f338a55e8704d331562d67eef92d7b555196300b0261"
+        },
+        {
+          "filename": "dotacion-y-remuneraciones.html",
+          "url": "https://www.correos.cl/web/correos-transparente/dotaci%C3%B3n-y-remuneraciones",
+          "http_status": 200,
+          "size_bytes": 15091,
+          "sha256": "faf5076c52ca35adca8c0b7e8e060fbf870bdd79da91c937764d99a561c937764d99a561c9"
+        }
+      ]
+    },
+    {
+      "id": "mop-dipticos-concesiones-2026",
+      "products": [
+        "Referencia histórica vial (MOP SUSPENDIDO comercialmente)"
+      ],
+      "source_name": "Dípticos Estadísticos Concesiones SNS y SATA",
+      "institution": "Dirección General de Concesiones — MOP",
+      "period": "2026",
+      "coverage": "SNS 2026-03 y SATA 2026-01",
+      "frequency": "Mensual",
+      "variables_and_units": "Transacciones vehiculares/mes, ingresos peajes (UF), participación pesados (%)",
+      "dictionary_or_guide": "docs/data-library/chile-v1/datasets/csv/03_concesiones_viales_mop.csv",
+      "limitations": "Solo referencia estadística; acercamientos comerciales MOP SUSPENDIDOS. Error TLS en sonda directa.",
+      "verification_status": "PENDIENTE_VERIFICACION_PRIMARIA (CERTIFICATE_VERIFY_FAILED en origen)",
+      "license_status": "Por confirmar",
+      "portal_url": "https://concesiones.mop.gob.cl/",
       "artifacts": []
     }
   ]

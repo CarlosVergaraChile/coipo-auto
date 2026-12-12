@@ -1,0 +1,160 @@
+{
+  "metadata": {
+    "version": "4.0.0",
+    "fecha_generacion": "2026-12-12T21:36:07.568977+00:00",
+    "alcance": "Biblioteca de datos públicos oficiales para HealthEye, QxFlow, AquaEye y PostalEye",
+    "reglas": [
+      "Sin duplicar prospección comercial de Meta AI ni listas de contactos/mensajes.",
+      "Contraste explícito con coipo-auto PR #148 sin inventar estado de GitHub."
+    ]
+  },
+  "inventario_fuentes": [
+    {
+      "simulador": "HealthEye / QxFlow",
+      "fuente_id": "HE-01",
+      "institucion": "DEIS MINSAL — Departamento de Estadísticas e Información de Salud",
+      "url": "https://deis.minsal.cl/",
+      "fecha": "2024–2026 (series mensuales y anuales; HEC DEIS 111101: 451 camas, 11 pabellones)",
+      "cobertura": "Nacional por establecimiento DEIS y Servicio de Salud (sector público y reportantes REM)",
+      "diccionario": "Establecimiento DEIS (código/glosa), Área Funcional/Servicio, Camas en Dotación, Días Camas Ocupados, Egresos, Intervenciones Quirúrgicas (REM A21), Suspensiones.",
+      "periodicidad": "Mensual y Anual (con rezago típico de publicación abierta de 3 a 6 meses)",
+      "licencia": "Datos Públicos / Apertura Sectorial MINSAL (uso estadístico y de investigación sin datos nominados de pacientes)",
+      "limitaciones": "REM-20 y REM A21 entregan dotación y producción agregada mensual/anual; no incluyen tiempos de recambio por cirugía individual ni ocupación hora a hora.",
+      "variables_utilizables": "camas_dotacion_total, dias_cama_ocupados, pabellones_dotados, pabellones_habilitados, cirugias_mayores_programadas_y_realizadas, tasa_suspension_quirurgica"
+    },
+    {
+      "simulador": "HealthEye / QxFlow",
+      "fuente_id": "HE-02",
+      "institucion": "Portal Datos Abiertos Chile (datos.gob.cl) — Egresos Hospitalarios y REM-20",
+      "url": "https://datos.gob.cl/dataset/indicadores-hospitalarios-rem20/resource/657cc933-eac8-4bfc-b004-c4d6dcd988a8",
+      "fecha": "2021–2026 (recurso actualizado ago-2026)",
+      "cobertura": "Nacional por establecimiento hospitalario y servicio clínico",
+      "diccionario": "ID Establecimiento, Nombre Establecimiento, Camas Disponibles, Días Estada, Egresos, Índice de Ocupación (%), Promedio Días de Estada, Índice de Rotación.",
+      "periodicidad": "Anual / Mensual según dataset",
+      "licencia": "Datos Abiertos Públicos del Estado de Chile",
+      "limitaciones": "Los archivos abiertos de egresos tienen desfase anual y no contienen liquidación económica ni tiempo de espera prequirúrgico.",
+      "variables_utilizables": "indice_ocupacion_camas_pct, promedio_dias_estada, indice_rotacion_cama, volumen_egresos"
+    },
+    {
+      "simulador": "HealthEye / QxFlow",
+      "fuente_id": "HE-03",
+      "institucion": "MINSAL (SIGTE) & Biblioteca del Congreso Nacional (BCN) — Tiempos y Listas de Espera",
+      "url": "https://www.minsal.cl/listas-de-espera/",
+      "fecha": "2024-06 (Nacional: 2.555.918 consultas No GES; P75 quirúrgico: 579 días) / 2026 (HEC corte COMGES: 955 casos)",
+      "cobertura": "Nacional por Servicio de Salud y establecimiento (reportes oficiales y glosas)",
+      "diccionario": "Tipo de Prestación (Consulta Especialidad / Intervención Quirúrgica), Condición GES/No GES, Casos en Espera, Mediana y Percentil 75 de Días de Espera.",
+      "periodicidad": "Trimestral / Semestral / Glosa Presupuestaria",
+      "licencia": "Información Pública / Transparencia y Documentos Parlamentarios BCN",
+      "limitaciones": "Los listados nominados son confidenciales; los cortes parciales (ej. COMGES quirúrgico en HEC) no equivalen al stock total SIGTE.",
+      "variables_utilizables": "stock_lista_espera_no_ges, mediana_dias_espera, percentil75_dias_espera, brecha_resolucion_quirurgica"
+    },
+    {
+      "simulador": "HealthEye / QxFlow",
+      "fuente_id": "HE-04",
+      "institucion": "FONASA — Norma Técnica y Grupos Relacionados al Diagnóstico (GRD)",
+      "url": "https://www.fonasa.cl/sites/fonasa/prestadores/grd",
+      "fecha": "2024–2025 (HEC: peso medio GRD 1,34 en 2025 vs. 1,38 en 2024; discrepancia auditoría 14,6%)",
+      "cobertura": "Red Hospitalaria Pública / Prestadores GRD",
+      "diccionario": "Código IR-GRD, Peso Relativo Medio (Case Mix Index), Estancia Media Ajustada, Tasa de Reingresos/Estadía Prolongada, Tarifado/Pago por GRD.",
+      "periodicidad": "Anual / Auditorías periódicas",
+      "licencia": "Normativa y Estadísticas Públicas FONASA",
+      "limitaciones": "El peso medio GRD público no refleja en tiempo real errores de codificación clínica o administrativa previos a auditoría.",
+      "variables_utilizables": "peso_medio_grd_casemix, estancia_media_ajustada, tasa_estadia_prolongada, brecha_codificacion_grd"
+    },
+    {
+      "simulador": "AquaEye",
+      "fuente_id": "AQ-01",
+      "institucion": "SUBPESCA — Subsecretaría de Pesca y Acuicultura (Informe Sectorial)",
+      "url": "https://www.subpesca.cl/portal/617/w3-article-128831.html",
+      "fecha": "2024–2025 (publicado ene-2026: cosecha total acuicultura 1,502 millones t; peces 1,146 millones t)",
+      "cobertura": "Nacional y Regional (Los Lagos, Aysén, Magallanes y resto del país)",
+      "diccionario": "Grupo de Especies (Salmón del Atlántico, Salmón del Pacífico/Coho, Trucha Arcoíris, Mitílidos, Algas), Cosecha (t), Participación Regional (%), Valor Exportado.",
+      "periodicidad": "Mensual y Anual",
+      "licencia": "Información Pública Oficial SUBPESCA",
+      "limitaciones": "Agregado por especie y región/comuna; no entrega cosecha por centro de cultivo (CES) ni estructura de costos por jaula.",
+      "variables_utilizables": "cosecha_acuicola_toneladas, participacion_por_especie_y_region, participacion_en_exportaciones_pct"
+    },
+    {
+      "simulador": "AquaEye",
+      "fuente_id": "AQ-02",
+      "institucion": "SERNAPESCA — Servicio Nacional de Pesca y Acuicultura (Anuarios e ISAA)",
+      "url": "https://www.sernapesca.cl/informacion-utilidad/anuarios-estadisticos-de-pesca-y-acuicultura/",
+      "fecha": "2024–2026 (anuarios y reportes sanitarios/ambientales)",
+      "cobertura": "Nacional por Región y Agrupación de Concesiones de Salmónidos (ACS / barrios)",
+      "diccionario": "Centro/Barrio ACS, Especie, Cosecha (t), Mortalidad Acumulada (%), Causas de Mortalidad (Infecciosa, Ambiental, Mecánica), Uso de Antimicrobianos/Antiparasitarios.",
+      "periodicidad": "Anual (Anuarios) y Semestral/Mensual (ISAA y reportes sanitarios)",
+      "licencia": "Información Pública Oficial SERNAPESCA",
+      "limitaciones": "Los reportes públicos se entregan con desfase de meses y agregados por barrio/empresa; el FCR biológico exacto por centro requiere datos internos o FECU CMF.",
+      "variables_utilizables": "tasa_mortalidad_ciclo_pct, causas_mortalidad_desagregadas, consumo_antimicrobianos_antiparasitarios, cosecha_por_especie"
+    },
+    {
+      "simulador": "AquaEye",
+      "fuente_id": "AQ-03",
+      "institucion": "Servicio Nacional de Aduanas de Chile — Estadísticas de Comercio Exterior",
+      "url": "https://www.aduana.cl/estadisticas-comercio-exterior/aduana/2018-12-14/100353.html",
+      "fecha": "2021–2026 (series mensuales)",
+      "cobertura": "Nacional (100% de exportaciones declaradas bajo partidas arancelarias 0302/0303/0304)",
+      "diccionario": "Partida Arancelaria / Glosa Producto (Fresco, Congelado, Filete, Entero), País de Destino, Peso Neto (kg/t), Valor FOB (USD).",
+      "periodicidad": "Mensual",
+      "licencia": "Datos Abiertos / Estadísticas de Comercio Exterior Aduanas Chile",
+      "limitaciones": "El valor FOB aduanero promedia contratos de distinto plazo al momento del embarque y no captura el precio spot diario internacional.",
+      "variables_utilizables": "volumen_exportado_toneladas, valor_fob_usd, precio_fob_implicito_usd_kg, mix_presentacion_y_destino"
+    },
+    {
+      "simulador": "PostalEye",
+      "fuente_id": "PO-01",
+      "institucion": "CorreosChile — Correos Transparente (Estados Financieros)",
+      "url": "https://www.correos.cl/web/correos-transparente/estado-financiero",
+      "fecha": "2020–2026 (2025: Ingresos M$ 102.229.448, Costos M$ -104.845.170, Pérdida M$ -2.615.722; 2026 parcial: Ingresos M$ 77.970.555)",
+      "cobertura": "Nacional (Empresa de Correos de Chile)",
+      "diccionario": "Ingresos Totales (Miles CLP), Costos Totales (Miles CLP), Ganancia/Pérdida (Miles CLP), EBITDA (Miles CLP), Variación Interanual (%).",
+      "periodicidad": "Trimestral / Anual",
+      "licencia": "Transparencia Activa / Información Pública Corporativa (Ley de Transparencia / SEP)",
+      "limitaciones": "Reporta montos financieros en CLP sin desglose diario de piezas físicas ni costos unitarios por centro de distribución.",
+      "variables_utilizables": "ingresos_operacionales_m_clp, costos_totales_m_clp, margen_resultado_m_clp, ebitda_m_clp"
+    },
+    {
+      "simulador": "PostalEye",
+      "fuente_id": "PO-02",
+      "institucion": "CorreosChile — Correos Transparente (Dotación y Remuneraciones)",
+      "url": "https://www.correos.cl/web/correos-transparente/dotaci%C3%B3n-y-remuneraciones",
+      "fecha": "2025 (3.720 funcionarios; 1.723 carteros dic-2025) y 2026 (3.459 funcionarios; 1.639 carteros sep-2026)",
+      "cobertura": "Nacional y por Región (16 regiones) y Estamento",
+      "diccionario": "Estamento (Carteros, Operadores, Jefaturas, Administrativos, Analistas, etc.), Región, Dotación Contratada, Remuneraciones/Asignaciones.",
+      "periodicidad": "Mensual / Trimestral (Transparencia Activa)",
+      "licencia": "Transparencia Activa Pública",
+      "limitaciones": "No publica turnos diarios, ausentismo por planta de clasificación ni productividad medida por cartero o lectura OCR.",
+      "variables_utilizables": "dotacion_total_funcionarios, dotacion_carteros_por_region, dotacion_operadores_planta, estructura_regional_fuerza_trabajo"
+    },
+    {
+      "simulador": "PostalEye",
+      "fuente_id": "PO-03",
+      "institucion": "Diario Oficial de la República de Chile & SERNAC",
+      "url": "https://www.diariooficial.interior.gob.cl/",
+      "fecha": "2025-10-01 (Decreto tarifario postal vigente; carta <=50g $370 CLP, paquete sucursal <=0,5 kg $4.900 CLP)",
+      "cobertura": "Nacional por Tramo de Peso y Zona Tarifaria",
+      "diccionario": "Tipo de Envío (Carta Ordinaria, Certificada, Paquetería), Tramo de Peso, Zona Tarifaria, Tarifa Máxima/Oficial (CLP), Plazos/Estándares de Servicio.",
+      "periodicidad": "Según publicación de Decreto Tarifario / Actualizaciones normativas",
+      "licencia": "Normativa Pública Oficial del Estado de Chile",
+      "limitaciones": "Entrega tarifas y estándares normativos, pero no reporta tasa mensual real de entrega efectiva en primer intento ni tiempos de ciclo en ruta.",
+      "variables_utilizables": "tarifa_base_carta_clp, tarifa_paqueteria_tramo_clp, estandar_sla_normativo, reclamos_sectoriales"
+    }
+  ],
+  "contraste_coipo_auto_pr148": [
+    {
+      "aspecto": "Estado verificable de PR #148 en coipo-auto",
+      "evidencia_disponible": "No se dispone de acceso directo en línea a GitHub para inspeccionar el diff o estado de merge de `coipo-auto` PR #148 en este entorno. En la documentación maestra COIPO (corte nov-2026) y carpeta Drive `Coipo-auto` / `Setup Jarvis Gcp.sh` (dic-2026) se registra trabajo en `coipo-auto` (incluida rama `feat/jarvis-v02-gemini-live` y despliegue de `jarvis-backend` en Cloud Run).",
+      "implicacion_biblioteca_datos": "Separar estrictamente la orquestación/agentes de `coipo-auto` de la **Biblioteca de Datos Públicos** para que los datasets CSV/XLSX/JSON sean versionables, auditables y consumibles sin depender del estado de un PR específico."
+    },
+    {
+      "aspecto": "Separación entre datos públicos reales y parámetros/simulación",
+      "evidencia_disponible": "El estado maestro COIPO exige distinguir entre lo implementado, lo probado, lo publicado y lo validado comercialmente, evitando confundir simulaciones o supuestos con datos verificados.",
+      "implicacion_biblioteca_datos": "Cada registro de la biblioteca debe llevar metadatos explícitos de fuente, fecha, licencia y limitación, aislando supuestos de calibración o benchmarks externos de las series públicas oficiales."
+    },
+    {
+      "aspecto": "Enfoque de prospección comercial y competencia",
+      "evidencia_disponible": "La revisión comercial COIPO advierte que el valor diferencial reside en decisiones operativas concretas y casos acotados, evitando duplicar prospección comercial genérica o repetir análisis comerciales ya cerrados.",
+      "implicacion_biblioteca_datos": "Mantener esta entrega centrada en el **inventario técnico de fuentes públicas y variables utilizables** para los simuladores (`HealthEye`, `QxFlow`, `AquaEye` y `PostalEye`), sin generar listas de prospectos ni mensajes comerciales."
+    }
+  ]
+}

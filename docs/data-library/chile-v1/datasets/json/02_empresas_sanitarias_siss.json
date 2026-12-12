@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "dataset": "02_empresas_sanitarias_siss",
+    "generated_at": "2026-12-12T19:17:06.711016+00:00",
+    "project": "COIPO Data Intelligence Library",
+    "epistemic_policy": "Strict separation between REAL, ESTIMADO, and SINTETICO_DEMO"
+  },
+  "records": [
+    {
+      "empresa": "Sector Sanitario Urbano Chile (Consolidado 51 concesionarias)",
+      "region": "Nacional (16 regiones)",
+      "periodo": "2025",
+      "clientes_totales": 6240615,
+      "crecimiento_clientes_pct": 1.5,
+      "cobertura_agua_potable_pct": 99.94,
+      "cobertura_alcantarillado_pct": 97.54,
+      "cobertura_tratamiento_as_pct": 100.0,
+      "consumo_promedio_m3_cliente_mes": 16.63,
+      "agua_no_facturada_anf_pct": 31.1,
+      "medidores_mayores_10_anos_pct": 42.2,
+      "tasa_reposicion_red_ap_pct": 0.42,
+      "tasa_reposicion_red_as_pct": 0.4,
+      "inversiones_ejecutadas_mm_clp": 540474,
+      "cumplimiento_planes_desarrollo_pct": 80.0,
+      "subsidios_familias_beneficiadas": 722619,
+      "fuente_agua_superficial_pct": 42.1,
+      "fuente_agua_subterranea_pct": 56.1,
+      "fuente_agua_mar_pct": 1.8,
+      "tipo_dato": "REAL",
+      "fuente_primaria": "SISS - Informe de Gestión del Sector Sanitario 2025 (publicado junio 2026)",
+      "url_fuente": "https://www.siss.gob.cl/589/articles-23735_recurso_1.pdf"
+    },
+    {
+      "empresa": "Aguas Andinas S.A.",
+      "region": "Metropolitana",
+      "periodo": "2025",
+      "clientes_totales": 2218999,
+      "continuidad_agua_potable_pct": 99.88,
+      "continuidad_aguas_servidas_pct": 99.34,
+      "cumplimiento_calidad_ap_pct": 99.9991,
+      "cumplimiento_calidad_as_pct": 100.0,
+      "agua_no_facturada_anf_pct": 30.07,
+      "clientes_afectados_baja_presion_mes": 30427,
+      "clientes_corte_deuda": 24950,
+      "ebitda_mm_clp": 351155,
+      "flujo_caja_libre_mm_clp": 137791,
+      "tipo_dato": "REAL",
+      "fuente_primaria": "SISS Informe de Gestión 2025 & Reporte Sostenibilidad Aguas Andinas 2025",
+      "url_fuente": "https://sostenibilidad.aguasandinas.cl/"
+    },
+    {
+      "empresa": "ESVAL S.A.",
+      "region": "Valparaíso",
+      "periodo": "2025",
+      "clientes_totales": 722948,
+      "tipo_dato": "REAL (clientes SISS Cuadro 1.1; métricas detalladas en PDF SISS pág. 81)",
+      "fuente_primaria": "SISS - Informe de Gestión 2025 Cuadro 1.1",
+      "url_fuente": "https://www.siss.gob.cl/589/articles-23735_recurso_1.pdf"
+    },
+    {
+      "empresa": "SMAPA (Servicio Municipal de AP y Alc. de Maipú)",
+      "region": "Metropolitana",
+      "periodo": "2025",
+      "clientes_totales": 211112,
+      "tipo_dato": "REAL (clientes SISS Cuadro 1.1)",
+      "fuente_primaria": "SISS - Informe de Gestión 2025 Cuadro 1.1",
+      "url_fuente": "https://www.siss.gob.cl/589/articles-23735_recurso_1.pdf"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "json_files_valid": 9,
+  "claude_matrix_rows": 40,
+  "secrets_found": 0,
+  "emails_found": 0,
+  "fixes_proposed_status": "ALREADY_MERGED_IN_HEALTHEYE_PR_36",
+  "audit_catches": [
+    "01_hospitales_chile_hec.csv uses DEIS 109101 instead of verified HEC 111101",
+    "AquaEye salmon aquaculture separated from Sanitarias SISS hydraulic vertical",
+    "MOP rows #1, #2, #50 marked MOP SUSPENDIDO; MOP dipticos failed TLS verify (pending primary verification)",
+    "Raw matriz_pruebas_COIPO.csv OP-E1 unquoted decimal comma shifts column; normalized in Claude_matriz_40_normalizada.csv"
+  ]
+}

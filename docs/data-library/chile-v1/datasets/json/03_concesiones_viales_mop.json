@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "dataset": "03_concesiones_viales_mop",
+    "generated_at": "2026-12-12T19:17:06.711769+00:00",
+    "project": "COIPO Data Intelligence Library",
+    "epistemic_policy": "Strict separation between REAL, ESTIMADO, and SINTETICO_DEMO"
+  },
+  "records": [
+    {
+      "concesion": "Sistema Norte-Sur (Autopista Central)",
+      "codigo_mop": "SNS",
+      "longitud_km": 61.9,
+      "periodo": "2026-03",
+      "participacion_livianos_pct": 87.83,
+      "participacion_pesados_pct": 12.17,
+      "ingresos_peajes_uf": 609660,
+      "variacion_ingresos_interanual_pct": -2.1,
+      "accidentes_mes": 191,
+      "variacion_accidentes_interanual_pct": -3.5,
+      "tipo_dato": "REAL",
+      "fuente_primaria": "MOP Dirección General de Concesiones - Díptico Estadístico SNS Marzo 2026",
+      "url_fuente": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/05/Diptico_SNS_2026_03.pdf"
+    },
+    {
+      "concesion": "Ruta 5 Tramo Santiago-Talca y Acceso Sur a Santiago (Ruta del Maipo)",
+      "codigo_mop": "SATA",
+      "longitud_km": 237.0,
+      "periodo": "2026-01",
+      "transacciones_vehiculares_mes": 8666419,
+      "participacion_livianos_pct": 87.3,
+      "participacion_pesados_pct": 12.7,
+      "ingresos_peajes_uf": 550416.49,
+      "ingresos_peajes_clp": 21854875600,
+      "variacion_ingresos_interanual_pct": 3.8,
+      "tipo_dato": "REAL",
+      "fuente_primaria": "MOP Dirección General de Concesiones - Díptico Estadístico SATA Enero 2026",
+      "url_fuente": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/03/Diptico_SATA_2026_01.pdf"
+    },
+    {
+      "concesion": "Ruta 5 Tramo Santiago-Talca y Acceso Sur (Serie Histórica Enero 2022-2026)",
+      "codigo_mop": "SATA-HIST",
+      "longitud_km": 237.0,
+      "periodo": "2025-01",
+      "transacciones_vehiculares_mes": 8661009,
+      "participacion_livianos_pct": 87.3,
+      "participacion_pesados_pct": 12.7,
+      "tipo_dato": "REAL (serie completa 2022-2026 en PDF SATA 2026-01)",
+      "fuente_primaria": "MOP DGC Reporte SICE / Ruta del Maipo",
+      "url_fuente": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/03/Diptico_SATA_2026_01.pdf"
+    }
+  ]
+}

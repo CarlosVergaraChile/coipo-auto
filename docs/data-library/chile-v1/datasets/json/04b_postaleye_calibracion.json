@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "dataset": "04b_postaleye_calibracion",
+    "generated_at": "2026-12-12T19:17:06.713200+00:00",
+    "project": "COIPO Data Intelligence Library",
+    "epistemic_policy": "Strict separation between REAL, ESTIMADO, and SINTETICO_DEMO"
+  },
+  "records": [
+    {
+      "variable": "carters",
+      "valor_nacional_real": 1700,
+      "valor_demo_v31": 420,
+      "unidad": "carteros",
+      "procedencia": "REAL (1.700 nacional) / SINTETICO_DEMO (420 nodo RM)",
+      "fuente": "CorreosChile / La Tercera Pulso 2026"
+    },
+    {
+      "variable": "dotacion_total",
+      "valor_nacional_real": 3459,
+      "valor_demo_v31": null,
+      "unidad": "personas",
+      "procedencia": "REAL",
+      "fuente": "https://www.correos.cl/web/correos-transparente/dotaci%C3%B3n-y-remuneraciones"
+    },
+    {
+      "variable": "dailyVolume",
+      "valor_nacional_real": null,
+      "valor_demo_v31": 8500,
+      "unidad": "envíos/día",
+      "procedencia": "SINTETICO_DEMO (requiere Memoria Anual CorreosChile 2025 PDF)",
+      "fuente": "PostalEye V31 Baseline"
+    },
+    {
+      "variable": "precio_promedio_envio",
+      "valor_nacional_real": 4900,
+      "valor_demo_v31": 3200,
+      "unidad": "CLP",
+      "procedencia": "REAL ($370 carta a $4.900 paquete 0.5kg) / SINTETICO_DEMO ($3.200)",
+      "fuente": "Diario Oficial 01-10-2025"
+    },
+    {
+      "variable": "deliveryRate",
+      "valor_nacional_real": null,
+      "valor_demo_v31": 94.2,
+      "unidad": "porcentaje",
+      "procedencia": "SINTETICO_DEMO",
+      "fuente": "PostalEye V31 Baseline"
+    },
+    {
+      "variable": "massShare",
+      "valor_nacional_real": null,
+      "valor_demo_v31": 75.0,
+      "unidad": "porcentaje",
+      "procedencia": "SINTETICO_DEMO",
+      "fuente": "PostalEye V31 Baseline"
+    },
+    {
+      "variable": "preclassified",
+      "valor_nacional_real": null,
+      "valor_demo_v31": 60.0,
+      "unidad": "porcentaje",
+      "procedencia": "SINTETICO_DEMO",
+      "fuente": "PostalEye V31 Baseline"
+    }
+  ]
+}

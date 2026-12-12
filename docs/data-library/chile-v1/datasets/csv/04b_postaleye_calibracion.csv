@@ -1,0 +1,8 @@
+variable,valor_nacional_real,valor_demo_v31,unidad,procedencia,fuente
+carters,1700,420,carteros,REAL (1.700 nacional) / SINTETICO_DEMO (420 nodo RM),CorreosChile / La Tercera Pulso 2026
+dotacion_total,3459,,personas,REAL,https://www.correos.cl/web/correos-transparente/dotaci%C3%B3n-y-remuneraciones
+dailyVolume,,8500,envíos/día,SINTETICO_DEMO (requiere Memoria Anual CorreosChile 2025 PDF),PostalEye V31 Baseline
+precio_promedio_envio,4900,3200,CLP,REAL ($370 carta a $4.900 paquete 0.5kg) / SINTETICO_DEMO ($3.200),Diario Oficial 01-10-2025
+deliveryRate,,94.2,porcentaje,SINTETICO_DEMO,PostalEye V31 Baseline
+massShare,,75.0,porcentaje,SINTETICO_DEMO,PostalEye V31 Baseline
+preclassified,,60.0,porcentaje,SINTETICO_DEMO,PostalEye V31 Baseline

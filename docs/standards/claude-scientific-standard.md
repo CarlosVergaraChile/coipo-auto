@@ -1,9 +1,9 @@
 # Estándar Científico Transversal para Simuladores COIPO (Auditoría y Slot Normativo Claude)
 
-**Estado:** `PROPUESTA PENDIENTE DE ORIGINALES Y REVISIÓN`  
+**Estado:** `ORIGINALES BORRADOR v1.0 INGESTADOS — UMBRALES PROPUESTOS PENDIENTES DE APROBACIÓN TÉCNICA`  
 **Issues de referencia:** `#129` (`coipo-r7-independent-validation`), `#136` (`metodologia-piloto-validacion`)  
-**Alcance:** `HealthEye`, `QxFlow`, `AquaEye`, `PostalEye` y módulos de Optimización.  
-**Última actualización:** `2026-12-12` (rama `gemini/standards-library-portfolio`).
+**Alcance:** `HealthEye`, `QxFlow`, `AquaEye` (requiere separación acuícola vs. hidráulico/sanitario), `PostalEye` y módulos de Optimización.  
+**Última actualización:** `2026-12-12` (rama `gemini/ingest-bundle-20261212` tras entrega directa de originales).
 
 ---
 
@@ -19,9 +19,11 @@
 | **Sincronización local Google Drive (`02 · Validación científica · Claude`)** | `COIPO · Continuidad y traspaso · 2026-12-12\02 · Validación científica · Claude\` | Sincronizada a las `2026-12-12T18:52`: se localizaron dos borradores locales de Claude: `estandar_cientifico_simuladores_COIPO.md` (`9.512` bytes, SHA-256 `d77cfcdfdc2ff8d6305f0dc01e00c64ae41ff44fb538187476c43ec691c487b9`) y `matriz_pruebas_COIPO.csv` (`5.175` bytes, SHA-256 `9a51afeb19d2775ca8467a1d10541f35e38da9d234b966544b952c2f4240a6c9`, `40` pruebas `NO EJECUTADA`). |
 
 ### Hallazgo crítico de conciliación
-1. **Ausencia en GitHub / ZIP base y discrepancia de conteo:** Ni GitHub (`#129`, `#136`) ni `COIPO_respaldo_20261212.zip` contienen los originales de Claude. La copia sincronizada posteriormente en `02 · Validación científica · Claude\` contiene **40** filas de prueba (`matriz_pruebas_COIPO.csv`), mientras que `LEEME_COIPO.md` reporta **46 pruebas `NO EJECUTADAS`** (brecha de **6 pruebas** sin respaldo en el CSV disponible).
-2. **Sin contraste contra código real:** El propio borrador `estandar_cientifico_simuladores_COIPO.md` declara explícitamente en su encabezado y sección de limitaciones que **no hubo acceso a los repositorios de GitHub**, que **no se contrastó código**, que **no se mapearon `F1–F9` ni `PR #36/#37`**, y que **el estado inicial de todas las pruebas es `NO EJECUTADA`**.
-3. **Carácter provisional obligatorio:** Todos los umbrales numéricos siguientes constituyen una **`PROPUESTA PENDIENTE DE ORIGINALES Y REVISIÓN`** hasta completar la ingesta verificada en GitHub y contar con aprobación expresa del responsable técnico.
+1. **Ingesta directa verificada y discrepancia de conteo:** Con fecha `2026-12-12`, los archivos originales de Claude (`docs/standards/estandar_cientifico_simuladores_COIPO.md`, SHA-256 `d77cfcdfdc2ff8d6305f0dc01e00c64ae41ff44fb538187476c43ec691c487b9`, y `docs/standards/matriz_pruebas_COIPO.csv`, SHA-256 `9a51afeb19d2775ca8467a1d10541f35e38da9d234b966544b952c2f4240a6c9`) quedaron incorporados en el repositorio. Contienen exactamente **40 filas** (`HE-*`: 10, `QX-*`: 8, `AQ-*`: 8, `PE-*`: 6, `OP-*`: 8), frente a `46` mencionadas originalmente en `LEEME_COIPO.md`; la diferencia de `6` casos corresponde a los slots `SLOT-41`..`SLOT-46` preservados en `docs/standards/matriz-pruebas-claude-slot.csv`.
+2. **Desajuste de dominio en `AQ-*` y error CSV en `OP-E1`:**
+   - Las 8 pruebas `AQ-*` de `matriz_pruebas_COIPO.csv` suponen un dominio hidráulico de embalses/tuberías (`AQ-C1 Balance de masa hídrica`, `AQ-A1 Tanque`, `AQ-U1 Demanda y precipitación`), mientras que el producto `CarlosVergaraChile/AquaEye` implementa evaluación económica/operacional de **salmonicultura** (FCR, mortalidad, cosecha, EBITDA). Antes de ejecutar las pruebas `AQ-*`, debe separarse explícitamente el conjunto **AquaEye-Salmonicultura** de un eventual vertical **Sanitarias (SISS)**.
+   - En el CSV crudo `matriz_pruebas_COIPO.csv`, la fila `OP-E1` contiene `Diferencia ≤0,01 % con calculo a mano` sin comillas, desplazando `prioridad` (`bloqueante`) hacia la columna `estado`. Se acompaña `docs/standards/Claude_matriz_40_normalizada.csv` con comillas corregidas (para parsers usar siempre la versión normalizada).
+3. **Sin contraste contra código real y carácter provisional:** El propio estándar `estandar_cientifico_simuladores_COIPO.md` declara explícitamente que no hubo acceso a GitHub, no se contrastaron `F1–F9` ni `PR #36/#37` (nota: `F1, F2, F5, F6, F9` ya fueron fusionados en `healtheye-lab/main` vía PR `#36`), y todas las pruebas inician como `NO EJECUTADA`. Todos los umbrales numéricos (`1 %`, `1e-9`, `30 réplicas`, `IC 95 %`, `0,01 %` VAN, `1e-6` TIR) siguen siendo **propuestas pendientes de aprobación técnica**.
 
 ---
 
