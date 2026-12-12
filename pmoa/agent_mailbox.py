@@ -1,13 +1,27 @@
 """COIPO mailbox transport over GitHub Issues."""
 
+import argparse
 import json
+import os
 import re
+import subprocess
+import sys
 
 from pmoa import jarvis_github
 
 PROTOCOL = "coipo-mailbox-v1"
 PREFIX = "[COIPO mailbox] "
 STATUSES = {"accepted", "blocked", "completed"}
+_TITLE_DELIMITERS = (" ", ":", "-", "\u2014", "\u2013")
+
+
+def _title_matches(title, recipient):
+    if not isinstance(title, str) or not isinstance(recipient, str) or not recipient:
+        return False
+    expected = PREFIX + recipient
+    if title == expected:
+        return True
+    return title.startswith(expected) and len(title) > len(expected) and title[len(expected)] in _TITLE_DELIMITERS
 
 
 def envelope(raw):
@@ -22,7 +36,7 @@ def envelope(raw):
 
 def parse_issue(issue, recipient, owner):
     if (issue.get("state") != "open" or "pull_request" in issue
-            or issue.get("title") != PREFIX + recipient
+            or not _title_matches(issue.get("title"), recipient)
             or (issue.get("user") or {}).get("login") != owner):
         return None
     body = envelope(issue.get("body"))
@@ -98,3 +112,157 @@ class Mailbox:
                     and report.get("status") == status and report.get("evidence") == evidence):
                 return
         self.report(number, "jarvis", status, evidence)
+
+
+def _token_from_env_or_git():
+    """Resolve GitHub token from environment or Git Credential Manager without exposing it."""
+    token = jarvis_github.github_token() or os.environ.get("GH_TOKEN", "").strip()
+    if token:
+        return token
+    proc = subprocess.run(
+        ["git", "credential", "fill"],
+        input="protocol=https\nhost=github.com\n\n",
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    if proc.returncode == 0:
+        for line in proc.stdout.splitlines():
+            if line.startswith("password="):
+                value = line.split("=", 1)[1].strip()
+                if value:
+                    return value
+    raise RuntimeError("github_token_not_configured")
+
+
+def _scan_mailbox(mailbox, recipients, owner):
+    issues = list(mailbox._pages("/issues?state=open&sort=created&direction=asc"))
+    found = []
+    for issue in issues:
+        for recipient in recipients:
+            body = parse_issue(issue, recipient, owner)
+            if not body:
+                continue
+            num = issue["number"]
+            reports = list(mailbox.results(num))
+            req_id = body.get("request_id")
+            completed = any(
+                r["report"].get("agent") == recipient
+                and r["report"].get("status") == "completed"
+                and (req_id is None or (r["report"].get("evidence") or {}).get("request_id") in (None, req_id))
+                for r in reports
+            )
+            found.append({
+                "issue": num,
+                "title": issue.get("title"),
+                "url": issue.get("html_url"),
+                "recipient": recipient,
+                "sender": body.get("sender"),
+                "request_id": req_id,
+                "pending": not completed,
+                "reports": [
+                    {
+                        "author": r["author"],
+                        "agent": r["report"].get("agent"),
+                        "status": r["report"].get("status"),
+                        "request_id": (r["report"].get("evidence") or {}).get("request_id"),
+                    }
+                    for r in reports
+                ],
+            })
+    return found
+
+
+def _inspect_issues(mailbox, numbers):
+    items = []
+    for num in numbers:
+        issue = mailbox.request(f"/issues/{int(num)}")
+        comments = mailbox.request(f"/issues/{int(num)}/comments?per_page=50")
+        reports = []
+        plain_comments = 0
+        for item in comments:
+            parsed = envelope(item.get("body"))
+            if parsed:
+                reports.append({
+                    "id": item.get("id"),
+                    "author": (item.get("user") or {}).get("login"),
+                    "created_at": item.get("created_at"),
+                    "url": item.get("html_url"),
+                    "report": parsed,
+                })
+            else:
+                plain_comments += 1
+        items.append({
+            "issue": num,
+            "state": issue.get("state"),
+            "title": issue.get("title"),
+            "author": (issue.get("user") or {}).get("login"),
+            "url": issue.get("html_url"),
+            "envelope": envelope(issue.get("body")),
+            "reports": reports,
+            "plain_comments": plain_comments,
+        })
+    return items
+
+
+def _build_parser():
+    parser = argparse.ArgumentParser(description="COIPO GitHub mailbox CLI")
+    parser.add_argument("--repo", default=jarvis_github.DEFAULT_REPO)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    scan_cmd = sub.add_parser("scan", help="Scan open mailbox issues for recipients")
+    scan_cmd.add_argument("--recipients", default="gemini,antigravity")
+    scan_cmd.add_argument("--owner", default="CarlosVergaraChile")
+
+    inspect_cmd = sub.add_parser("inspect", help="Inspect specific issues and mailbox reports")
+    inspect_cmd.add_argument("--issues", required=True)
+
+    report_cmd = sub.add_parser("report", help="Post an idempotent coipo-mailbox-v1 status report")
+    report_cmd.add_argument("--issue", type=int, required=True)
+    report_cmd.add_argument("--agent", required=True)
+    report_cmd.add_argument("--status", choices=sorted(STATUSES), required=True)
+    report_cmd.add_argument("--evidence-json", required=True)
+    return parser
+
+
+def main(argv=None):
+    args = _build_parser().parse_args(argv)
+    mailbox = Mailbox(args.repo, _token_from_env_or_git())
+    if args.command == "scan":
+        recipients = [r.strip() for r in args.recipients.split(",") if r.strip()]
+        payload = _scan_mailbox(mailbox, recipients, args.owner)
+    elif args.command == "inspect":
+        numbers = [int(n.strip()) for n in args.issues.split(",") if n.strip()]
+        payload = _inspect_issues(mailbox, numbers)
+    else:
+        evidence = json.loads(args.evidence_json)
+        if not isinstance(evidence, dict):
+            raise ValueError("evidence-json must decode to a JSON object")
+        for existing in mailbox.results(args.issue):
+            rep = existing["report"]
+            if (rep.get("agent") == args.agent and rep.get("status") == args.status
+                    and rep.get("evidence") == evidence):
+                payload = {
+                    "posted": False,
+                    "duplicate": True,
+                    "issue": args.issue,
+                    "agent": args.agent,
+                    "status": args.status,
+                }
+                print(json.dumps(payload, ensure_ascii=False, indent=2))
+                return 0
+        resp = mailbox.report(args.issue, args.agent, args.status, evidence)
+        payload = {
+            "posted": True,
+            "issue": args.issue,
+            "agent": args.agent,
+            "status": args.status,
+            "comment_id": resp.get("id"),
+            "html_url": resp.get("html_url"),
+        }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

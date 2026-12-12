@@ -1,0 +1,70 @@
+{
+  "solver": "stdlib_exact_fallback",
+  "evaluated_at": "2026-12-12T19:10:00Z",
+  "eligible_agents": [
+    "antigravity",
+    "gemini"
+  ],
+  "ineligible_agents": [
+    {
+      "id": "claude",
+      "reasons": [
+        "unverified_quota_or_cost",
+        "heartbeat_missing_or_expired"
+      ]
+    },
+    {
+      "id": "codex",
+      "reasons": [
+        "heartbeat_state_busy"
+      ]
+    },
+    {
+      "id": "perplexity",
+      "reasons": [
+        "perplexity_frozen_until_2026-12-19"
+      ]
+    },
+    {
+      "id": "work",
+      "reasons": [
+        "unverified_quota_or_cost",
+        "heartbeat_missing_or_expired"
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "task_id": "issue-138",
+      "agent_id": "antigravity",
+      "score": 340,
+      "capability": "autonomy_ops",
+      "category": "p0_unblock"
+    },
+    {
+      "task_id": "issue-140",
+      "agent_id": "gemini",
+      "score": 1345,
+      "capability": "dispatch_optimization",
+      "category": "revenue_deliverable"
+    }
+  ],
+  "skipped_tasks": [
+    {
+      "id": "issue-132",
+      "reason": "no_eligible_agent_or_capacity_or_exclusion"
+    },
+    {
+      "id": "issue-139",
+      "reason": "no_eligible_agent_or_capacity_or_exclusion"
+    },
+    {
+      "id": "issue-141",
+      "reason": "no_eligible_agent_or_capacity_or_exclusion"
+    }
+  ],
+  "accepted_receipts": {
+    "issue-138": "https://github.com/CarlosVergaraChile/coipo-auto/issues/138#issuecomment-7658120805",
+    "issue-140": "https://github.com/CarlosVergaraChile/coipo-auto/issues/140#issuecomment-7658121508"
+  }
+}

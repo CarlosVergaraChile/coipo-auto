@@ -1,0 +1,4 @@
+f079be6d733f81259c45e53f174689b69d3f9a588401a3b9e99740895d5f5260  pmoa/agent_mailbox.py
+3efb4df8a79f9d44c9457324a2660ca102951f92d4c22071d9493706457d4acc  pmoa/tests/test_autonomy_p0.py
+3e3362c2525210581dd3a70bdb8b7cf554eb782e7c9fbd5b72622bb454e8a1c9  pmoa/evidence/issue-138/channel-audit.json
+b74e6c0a10a91711ef7e0ef08addc8f4d7c638ee678c668ec5527049995f1032  pmoa/evidence/issue-138/autonomy-report.md

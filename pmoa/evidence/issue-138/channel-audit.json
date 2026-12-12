@@ -1,0 +1,79 @@
+{
+  "audit_timestamp_utc": "2026-12-12T19:15:00Z",
+  "host": "Lenovo ThinkPad T495 (Windows 10 Pro 22H2)",
+  "zero_extra_cost_verified": {
+    "GEMINI_API_KEY_set": false,
+    "GOOGLE_API_KEY_set": false,
+    "OPENAI_API_KEY_set": false,
+    "ANTHROPIC_API_KEY_set": false,
+    "DEEPSEEK_API_KEY_set": false,
+    "useG1Credits": false
+  },
+  "channels": {
+    "antigravity_gemini": {
+      "classification": "available_active",
+      "evidence": [
+        "agy CLI v1.5.30 operational",
+        "Issues #138 (accepted #issuecomment-7658120805) and #140 (accepted #issuecomment-7658121508) picked up via python -m pmoa.agent_mailbox",
+        "17/17 unit tests passing locally"
+      ],
+      "remaining_verification": "Next scheduled cron tick (18:00 America/Santiago) without Run Now or global Turbo"
+    },
+    "ollama_local": {
+      "classification": "available_active",
+      "endpoint": "http://127.0.0.1:11434",
+      "models": [
+        "qwen3:4b",
+        "qwen2.5:1.5b"
+      ]
+    },
+    "github_actions": {
+      "classification": "available_active",
+      "evidence": "GitHub Actions workflows active; recent CI checks verified on #128 / PR #37"
+    },
+    "codex": {
+      "classification": "installed_authenticated_no_scheduled_daemon",
+      "cli_path": "C:\\Users\\LENOVO T495\\AppData\\Roaming\\npm\\codex.CMD",
+      "auth_status": "Logged in using ChatGPT",
+      "active_work_observed": "Completed #124, #128, #134; PR #119 open; #139 currently has 0 comments (awaiting scheduled/triggered Codex pickup)"
+    },
+    "perplexity": {
+      "classification": "frozen_by_policy",
+      "policy": "Do not reactivate until 2026-12-19 re-evaluation (#140); #122/#125 completed earlier, #132 pending"
+    },
+    "claude": {
+      "classification": "unavailable_no_local_or_free_api_channel",
+      "evidence": [
+        "No claude CLI installed locally",
+        "ANTHROPIC_API_KEY unset",
+        "Claude models inside Antigravity App available only through Antigravity quota, not as external headless Claude Code daemon; #129/#136 have no Claude mailbox report"
+      ]
+    },
+    "deepseek": {
+      "classification": "unavailable_no_local_or_free_api_channel",
+      "evidence": [
+        "No deepseek CLI installed locally",
+        "DEEPSEEK_API_KEY unset",
+        "No zero-cost API route configured; #129 comments show manual ChatGPT-mediated DeepSeek phase"
+      ]
+    },
+    "work": {
+      "classification": "unavailable_no_automated_host_daemon",
+      "evidence": [
+        "No local Work/Claude Cowork automated daemon or mailbox poller on this host",
+        "#126, #131, #133, #141 have no coipo-mailbox-v1 accepted/completed reports"
+      ]
+    },
+    "github_mcp": {
+      "classification": "blocked_human_action",
+      "server_url": "https://api.githubcopilot.com/mcp/",
+      "agy_mcp_list_status": "enabled",
+      "blocker": "Registered in mcp_config.json and enabled, but not loaded in active session toolset pending interactive OAuth Authenticate in UI"
+    },
+    "gh_cli": {
+      "classification": "blocked_human_action",
+      "binary_path": "C:\\Program Files\\GitHub CLI\\gh.exe",
+      "blocker": "Not on default PowerShell session PATH and gh auth status reports 'You are not logged into any GitHub hosts'"
+    }
+  }
+}
