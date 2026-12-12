@@ -1,8 +1,10 @@
 """COIPO mailbox transport over GitHub Issues."""
 
 import argparse
+import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -221,12 +223,40 @@ def _build_parser():
     report_cmd.add_argument("--issue", type=int, required=True)
     report_cmd.add_argument("--agent", required=True)
     report_cmd.add_argument("--status", choices=sorted(STATUSES), required=True)
-    report_cmd.add_argument("--evidence-json", required=True)
+    ev_group = report_cmd.add_mutually_exclusive_group(required=True)
+    ev_group.add_argument("--evidence-json")
+    ev_group.add_argument("--evidence-file")
+
+    sha_cmd = sub.add_parser("sha256", help="Compute SHA-256 digests and optionally write a manifest")
+    sha_cmd.add_argument("files", nargs="+")
+    sha_cmd.add_argument("--output")
     return parser
+
+
+def _sha256_manifest(files, output=None):
+    digests = {}
+    lines = []
+    for raw_path in files:
+        digest = hashlib.sha256(Path(raw_path).read_bytes()).hexdigest()
+        digests[raw_path] = digest
+        lines.append(f"{digest}  {raw_path}")
+    manifest_text = "\n".join(lines) + "\n"
+    if output:
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
+        Path(output).write_text(manifest_text, encoding="utf-8")
+    return {
+        "files": digests,
+        "output": output,
+        "manifest_sha256": hashlib.sha256(manifest_text.encode("utf-8")).hexdigest(),
+    }
 
 
 def main(argv=None):
     args = _build_parser().parse_args(argv)
+    if args.command == "sha256":
+        payload = _sha256_manifest(args.files, output=args.output)
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
     mailbox = Mailbox(args.repo, _token_from_env_or_git())
     if args.command == "scan":
         recipients = [r.strip() for r in args.recipients.split(",") if r.strip()]
@@ -235,9 +265,10 @@ def main(argv=None):
         numbers = [int(n.strip()) for n in args.issues.split(",") if n.strip()]
         payload = _inspect_issues(mailbox, numbers)
     else:
-        evidence = json.loads(args.evidence_json)
+        raw_ev = Path(args.evidence_file).read_text(encoding="utf-8") if args.evidence_file else args.evidence_json
+        evidence = json.loads(raw_ev)
         if not isinstance(evidence, dict):
-            raise ValueError("evidence-json must decode to a JSON object")
+            raise ValueError("evidence must decode to a JSON object")
         for existing in mailbox.results(args.issue):
             rep = existing["report"]
             if (rep.get("agent") == args.agent and rep.get("status") == args.status

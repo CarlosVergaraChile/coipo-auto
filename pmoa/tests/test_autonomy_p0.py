@@ -1,6 +1,8 @@
 """Tests for COIPO mailbox suffixed-title parsing (#138) and priority/quota dispatcher (#140)."""
 
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from pmoa import agent_mailbox, coipo_dispatcher
@@ -46,6 +48,21 @@ class MailboxSuffixedTitleTests(unittest.TestCase):
         self.assertIsNone(agent_mailbox.parse_issue(_issue("[COIPO mailbox] gemini", owner="other"), "gemini", "CarlosVergaraChile"))
         self.assertIsNone(agent_mailbox.parse_issue(_issue("[COIPO mailbox] gemini", state="closed"), "gemini", "CarlosVergaraChile"))
         self.assertIsNone(agent_mailbox.parse_issue(_issue("[COIPO mailbox] gemini", extra={"pull_request": {}}), "gemini", "CarlosVergaraChile"))
+
+    def test_sha256_manifest_and_evidence_file_parser(self):
+        with TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "sample.txt"
+            manifest = Path(tmp) / "SHA256SUMS.txt"
+            ev_file = Path(tmp) / "ev.json"
+            sample.write_text("coipo-ok\n", encoding="utf-8")
+            ev_file.write_text('{"request_id":"req-1"}', encoding="utf-8")
+            result = agent_mailbox._sha256_manifest([str(sample)], output=str(manifest))
+            self.assertEqual(len(result["manifest_sha256"]), 64)
+            self.assertTrue(manifest.exists())
+            parsed = agent_mailbox._build_parser().parse_args(
+                ["report", "--issue", "138", "--agent", "antigravity", "--status", "completed", "--evidence-file", str(ev_file)]
+            )
+            self.assertEqual(parsed.evidence_file, str(ev_file))
 
 
 class CoipoDispatcherTests(unittest.TestCase):

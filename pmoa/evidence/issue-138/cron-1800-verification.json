@@ -1,0 +1,35 @@
+{
+  "cron_tick_local": "2026-12-12T18:00:53-03:00",
+  "sidecar": "coipo-mailbox-coordinator",
+  "trigger_mode": "scheduled_cron_without_run_now_or_global_turbo",
+  "commands_executed_unattended": [
+    "git fetch origin",
+    "git status --short --branch",
+    "python -m pmoa.agent_mailbox scan --recipients gemini,antigravity",
+    "python -m pmoa.agent_mailbox inspect --issues 138,139,140,141",
+    "python -m pmoa.agent_mailbox inspect --issues 123,130",
+    "python -m pmoa.agent_mailbox report --issue 123 --agent antigravity --status accepted ...",
+    "python -m pmoa.agent_mailbox report --issue 123 --agent antigravity --status blocked ..."
+  ],
+  "untouched_issue_picked_up_automatically": {
+    "issue": 123,
+    "title": "[COIPO mailbox] antigravity: coipo-parallel-models",
+    "request_id": "coipo-parallel-models-20261212",
+    "accepted_comment_id": 7659788536,
+    "accepted_comment_url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/123#issuecomment-7659788536",
+    "triage_status": "blocked",
+    "triage_comment_id": 7659795592,
+    "triage_comment_url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/123#issuecomment-7659795592",
+    "triage_reason": "healtheye_lab outside coipo-auto sidecar workspace and external claude/gpt channels unavailable locally"
+  },
+  "parallel_ecosystem_verified_on_origin": {
+    "pr_142": "gemini/138-140-autonomy-p0 (#138, #140)",
+    "pr_143": "codex/139-agent-heartbeat (#139 completed by Codex CLI 0.175.0)",
+    "pr_144": "gemini/135-ollama-guardrails (#135 completed)",
+    "pr_145": "gemini/127-live-playbook (#127 completed)"
+  },
+  "human_optional_channel_blockers_remaining": [
+    "github_mcp_oauth_pending_in_ui",
+    "gh_cli_auth_pending"
+  ]
+}
