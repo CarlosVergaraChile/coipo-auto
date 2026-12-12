@@ -1,0 +1,4 @@
+50418bcd2ebe0e2f5713ca392234bc5b07df5b507f3136c568ff69dd2d753ebb  pmoa/ollama_guardrails.py
+c81401f7671684e4a7c7b48fc43dbbae1357e1ed275901d4357ab82b6a6154cf  pmoa/tests/test_ollama_guardrails.py
+610993a35ff0ed4e07e401cde0caf69289bf95d900c27d83a7c90743d927fc4e  pmoa/evidence/issue-135/live-benchmark.json
+f7c4df68f52e8246dc2ec270e086527169840b15d2063a3bbc60d1318884c346  pmoa/evidence/issue-135/ollama-report.md

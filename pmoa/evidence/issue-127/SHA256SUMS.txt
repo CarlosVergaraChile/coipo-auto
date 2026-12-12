@@ -1,0 +1,5 @@
+e36d16aebb391092017c22f6173a70c5a704931eb7b66da594ae829f4cfd2c6d  playbook/README.md
+36728b502565dcf9a0fd6c040231fef5eaff73a91294e02812e966879759f9fb  playbook/skills/coipo-mailbox-dispatch/SKILL.md
+9a40ec624061cb15f0cad9b893853b40bb350516bf859435ff65537d870d458f  playbook/skills/deterministic-ollama-guardrails/SKILL.md
+faabea0b5a0892a501eb96938c6f82366847fab2efab96b7c6ca1c2f5f33dd12  playbook/skills/multiagent-parallel-worktrees/SKILL.md
+497342dcf87bfd6e48cd0ef4fb91dcabd81c987f6a2d795b7ca8097b5302b640  pmoa/evidence/issue-127/catalog-verification.md

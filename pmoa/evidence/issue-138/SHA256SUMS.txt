@@ -1,0 +1,5 @@
+5bda845d8aef987ab74d9d6cfffcb41940c4139c72077ffdaa737a5d96fda4db  pmoa/agent_mailbox.py
+5fc93856560439b9ce3be27ce52aca9af8bf8271fb3aff6b9cc214f9aa2ac64b  pmoa/tests/test_autonomy_p0.py
+3e3362c2525210581dd3a70bdb8b7cf554eb782e7c9fbd5b72622bb454e8a1c9  pmoa/evidence/issue-138/channel-audit.json
+b74e6c0a10a91711ef7e0ef08addc8f4d7c638ee678c668ec5527049995f1032  pmoa/evidence/issue-138/autonomy-report.md
+126e71c2d80826aa44d06c10e345096a0291beae1398d7d2b070e6e67c8a87e3  pmoa/evidence/issue-138/cron-1800-verification.json
