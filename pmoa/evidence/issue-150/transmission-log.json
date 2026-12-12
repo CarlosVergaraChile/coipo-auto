@@ -1,0 +1,71 @@
+{
+  "issue": 150,
+  "request_id": "coipo-archivo-20261212-antigravity",
+  "recorded_at_utc": "2026-12-12T22:00:00Z",
+  "naming_convention": "AAAA-MM-DD_producto_agente_version",
+  "drive_archive": {
+    "file_name": "2026-12-12_coipo_antigravity_v1.md",
+    "file_id": "1Ts7iBym-A5w8POP-hktKrabGTUjlvnNY",
+    "drive_url": "https://drive.google.com/file/d/1Ts7iBym-A5w8POP-hktKrabGTUjlvnNY/view",
+    "parent_folder_id": "1lLzq-HZYceZW9SlCjMLsu8rJPkChHXNB",
+    "privacy_verified": "owner_only_carlosvergarachile"
+  },
+  "private_folders": {
+    "library_root_id": "153n0_D9FaVwqAczYdiCEXCsuL3nJKjr2",
+    "library_root_url": "https://drive.google.com/drive/folders/153n0_D9FaVwqAczYdiCEXCsuL3nJKjr2",
+    "deliverables_folder_id": "1lLzq-HZYceZW9SlCjMLsu8rJPkChHXNB",
+    "deliverables_folder_url": "https://drive.google.com/drive/folders/1lLzq-HZYceZW9SlCjMLsu8rJPkChHXNB"
+  },
+  "transmissions": [
+    {
+      "agent": "antigravity",
+      "status": "confirmed",
+      "channel": "local_coordinator_and_repo",
+      "note": "Applied in docs/COIPO-archive-guideline.md and branch gemini/150-coipo-archive-guideline"
+    },
+    {
+      "agent": "gemini",
+      "status": "confirmed",
+      "channel": "antigravity_google_ai_pro",
+      "note": "Shared Antigravity runtime confirmed receipt"
+    },
+    {
+      "agent": "ollama_local",
+      "status": "stateless_local_helper",
+      "channel": "http://127.0.0.1:11434",
+      "models": ["qwen3:4b", "qwen2.5:1.5b"],
+      "note": "Local stateless helper only; no persistent mailbox"
+    },
+    {
+      "agent": "codex",
+      "status": "pending_in_dedicated_issue",
+      "channel": "github_mailbox_issue_151",
+      "url": "https://github.com/CarlosVergaraChile/coipo-auto/issues/151",
+      "note": "Dedicated issue #151 open with 0 reports at check time; not duplicated"
+    },
+    {
+      "agent": "deepseek",
+      "status": "unavailable_locally",
+      "channel": "none",
+      "note": "No local CLI and DEEPSEEK_API_KEY unset; manual/ChatGPT relay needed"
+    },
+    {
+      "agent": "meta_ai",
+      "status": "unavailable_locally",
+      "channel": "none",
+      "note": "External web interface only; no automated local channel"
+    },
+    {
+      "agent": "claude",
+      "status": "unavailable_locally",
+      "channel": "none",
+      "note": "No local CLI and ANTHROPIC_API_KEY unset"
+    },
+    {
+      "agent": "perplexity",
+      "status": "frozen_by_policy",
+      "channel": "none",
+      "note": "Frozen until 2026-12-19 re-evaluation"
+    }
+  ]
+}

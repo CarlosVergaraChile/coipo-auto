@@ -1,0 +1,4 @@
+9dfcc71ac19c1bde24900f02073e02ab00e46f4c36dac00327c0e7f0997862fc  docs/COIPO-archive-guideline.md
+a74c1019addac7405f92b3f58542cf4f4029015eb66ae276b558dd3961b20591  pmoa/tests/test_archive_guideline.py
+cb10fe2b95c6b3685d5e9ffbb3d78f45149764c7d5c84d03f654c4ff4c224ce3  pmoa/evidence/issue-150/2026-12-12_coipo_antigravity_v1.md
+cccbe2a7076ea756634e960225babb088764540268d4fdca8f86a0f72dbea6b2  pmoa/evidence/issue-150/transmission-log.json
