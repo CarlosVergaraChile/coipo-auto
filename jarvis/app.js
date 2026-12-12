@@ -288,7 +288,7 @@ function renderResult(item) {
   meta.className = "item-meta";
   meta.textContent = item.created_at || "Ahora";
   const promptEl = document.createElement("strong");
-  promptEl.textContent = "Respuesta de JARVIS";
+  promptEl.textContent = item.prompt || "Respuesta de JARVIS";
   promptEl.title = item.prompt || "";
   const answerEl = document.createElement("p");
   answerEl.className = "item-answer";
@@ -604,6 +604,7 @@ connectBtn.addEventListener("click", async () => {
 disconnectBtn.addEventListener("click", () => {
   session.token = "";
   session.githubConnected = false;
+  pendingRequests.clear();
   passcodeInput.value = "";
   disconnectBtn.hidden = true;
   memoryPanel.hidden = true;
@@ -641,6 +642,7 @@ instruction.addEventListener("input", () => {
   updateButtons();
 });
 
+const pendingRequests = new Map();
 sendBtn.addEventListener("click", async () => {
   const prompt = instruction.value.trim();
   if (!prompt || !session.token) return;
@@ -650,10 +652,12 @@ sendBtn.addEventListener("click", async () => {
   setInstructionMessage("JARVIS está procesando tu solicitud…", false);
 
   try {
+    if (!pendingRequests.has(prompt)) pendingRequests.set(prompt, crypto.randomUUID());
     const data = await apiRequest("/api/ask", {
       method: "POST",
-      body: JSON.stringify({ prompt: "Responde en español claro, sin repetir mi pregunta ni mostrar jerga técnica innecesaria. Decide los asuntos técnicos rutinarios sin consultarme. Solo solicita decisiones de negocio, gastos, permisos sensibles o cambios irreversibles. Antes de preguntar, recupera el contexto disponible, explica el propósito, consecuencias y recomienda una opción con fundamento. No inventes contexto ni afirmes ejecutar acciones no realizadas. Entrega resultados verificables.\n\n" + prompt }),
+      body: JSON.stringify({ prompt, request_id: pendingRequests.get(prompt) }),
     });
+    if (!data.retryable) pendingRequests.delete(prompt);
     const current = Array.from(resultsList.querySelectorAll("article"));
     if (current.length === 0) resultsList.replaceChildren();
     resultsList.prepend(renderResult(data.result));
@@ -748,3 +752,11 @@ copyBtn.addEventListener("click", async () => {
 });
 
 updateButtons();
+
+document.querySelectorAll("[data-job]").forEach(button => {
+  button.addEventListener("click", () => {
+    instruction.value = button.dataset.job;
+    instruction.focus();
+    updateButtons();
+  });
+});

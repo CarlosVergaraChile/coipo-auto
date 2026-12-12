@@ -1,0 +1,9 @@
+5e68229c1d5b8d705359cb04b01396fa32e7c039
+P3: 97 unittest OK, Chromium escritorio y Pixel 7 OK, node --check y bash -n OK. Prueba independiente del transporte en #114 contra ad4264b. Revisión independiente de caché, reintentos y pruebas aplicada. Sin aprobación automática ni cierre.
+973929ece780bb5fced82c0c1879e168424f3dd9cf543ba6a7ae278bbf724a78  jarvis/app.js
+00b349d2db8a9a634ce9b14b72bea4b3218beed3b32a11844243246014131284  jarvis/index.html
+d5db298253355b9f430efd019870a1eb0ea4908cb0977b4556f4d81b1e8cec25  pmoa/jarvis_console.py
+b1e7bc16788fd16c837b8fe9ddaf14d24f49f3f4f210fd4696c64f8a154d52db  pmoa/jarvis_server.py
+ac22fdea986398f08ed876eb1edcd1c43a98a51c75270830a73f934d018705b9  pmoa/tests/browser/jarvis_smoke.py
+59f76260b5a8687f49e8413731f1d4ddc55cf547a893508457b604365319d5f3  pmoa/tests/test_jarvis_console.py
+748fe1c093d6fcd911f7781df48bd0ac8fb2881bd032ae48f8cb69a30a6803ce  pmoa/tests/test_jarvis_server.py

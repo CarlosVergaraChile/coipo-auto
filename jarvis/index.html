@@ -6,14 +6,14 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#f5f6f8">
-  <title>JARVIS v0.6</title>
+  <title>JARVIS v0.7</title>
   <link rel="stylesheet" href="./styles.css?v=060">
-  <script src="./app.js?v=063" defer></script>
+  <script src="./app.js?v=070" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <div class="identity"><h1>JARVIS</h1><span>v0.6</span></div>
+      <div class="identity"><h1>JARVIS</h1><span>v0.7</span></div>
       <p>Asistente personal estratégico</p>
       <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
     </header>
@@ -67,7 +67,13 @@
       <h2 id="instructions-title">Instrucciones</h2>
       <label for="instruction">¿Qué quieres investigar, diseñar, construir o decidir?</label>
       <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
-      <p id="instruction-help">Pide ayuda con tus proyectos, ideas o decisiones.</p>
+      <p id="instruction-help">Elige un encargo y pulsa Enviar. Para consultar el resultado escribe «estado #123» con el número recibido.</p>
+      <div class="card-actions">
+        <button type="button" class="secondary compact" data-job="Verificar repositorio">Pruebas</button>
+        <button type="button" class="secondary compact" data-job="Revisar repositorio">Revisión</button>
+        <button type="button" class="secondary compact" data-job="Probar navegador">Navegador</button>
+        <button type="button" class="secondary compact" data-job="Investigar herramientas">Herramientas</button>
+      </div>
       <div class="actions">
         <button id="send-instruction" type="button" disabled>Enviar</button>
         <button id="research-btn" type="button" class="secondary" disabled>Investigar a fondo</button>
