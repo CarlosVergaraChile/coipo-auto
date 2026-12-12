@@ -87,6 +87,14 @@ def deterministic_review(token):
             "choice": "microsoft/playwright", "license": playwright["license"]}
 
 
+def mailbox_handlers(token):
+    def research():
+        return {"catalog": research_catalog(token)}
+
+    return {"verify": verify_repository, "verify_repository": verify_repository,
+            "research": research, "research_catalog": research}
+
+
 def process_batch(worker, tasks):
     """Leave failed deliveries for the next sweep without starving later requests."""
     failed = []
@@ -122,10 +130,10 @@ def main():
         from uuid import UUID
         from pmoa.paperclip import Board
         board = Board(str(UUID(company)))
-    worker = jarvis_mailbox_worker.Worker(store, mailbox, {
-        "verify": verify_repository,
-        "research": lambda: {"catalog": research_catalog(store.token)},
-    }, board=board, routes=jarvis_agent_routes.review_routes(os.environ, lambda: deterministic_review(store.token)))
+    worker = jarvis_mailbox_worker.Worker(
+        store, mailbox, mailbox_handlers(store.token), board=board,
+        routes=jarvis_agent_routes.review_routes(os.environ, lambda: deterministic_review(store.token)),
+    )
     if board:
         board.dispatch(worker, tasks)
     else:

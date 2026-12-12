@@ -79,6 +79,11 @@ class MailboxE2E(unittest.TestCase):
     def reports(self, number):
         return [result["report"] for result in self.mailbox.results(number)]
 
+    def test_operations_from_issues_107_and_108_use_existing_handlers(self):
+        handlers = run_jarvis_mailbox.mailbox_handlers("fixture")
+        self.assertIs(handlers["verify_repository"], handlers["verify"])
+        self.assertIs(handlers["research_catalog"], handlers["research"])
+
     def test_lost_receipt_does_not_starve_later_requests(self):
         batch = [self.send("first"), self.send("second")]
         self.github.drop_report = True
