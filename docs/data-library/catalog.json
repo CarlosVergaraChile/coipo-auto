@@ -5,7 +5,10 @@
     {
       "name": "COIPO_Biblioteca.xlsx",
       "sha256": "7fa1262caf0dd6f33047f3ac42330f0db3c536446e900167e6f8ca68029a19d9",
-      "sheets": ["Fuentes", "Contraste"]
+      "sheets": [
+        "Fuentes",
+        "Contraste"
+      ]
     },
     {
       "name": "PR #148 (origin/gemini/130-hec-official-data)",
@@ -24,13 +27,38 @@
       "name": "COIPO_Biblioteca_Datos_Reales_Chile_v1.zip",
       "sha256": "dbdca002d93b3e154d24cd2d02bbbc1d21ec07fffc6a24e3a32642f5cb2d939f",
       "audit_note": "HEC canonical DEIS code is 111101 (dataset CSV erroneously lists 109101); SISS datasets belong to Sanitarias vertical rather than salmon aquaculture AquaEye."
+    },
+    {
+      "name": "Gemini_v4_reconstruido.zip",
+      "sha256": "2636a0ddff478c67bac229bbd89e3a7de3695397b3a342fd793bc27765bfa2b6",
+      "files": [
+        {
+          "file": "Gemini_v4.json",
+          "bytes": 13010,
+          "sha256": "2dfe5f4e9bfe40d5159daf61995d8d4636621d31042b034bd3fb770c651e6d50"
+        },
+        {
+          "file": "inventario_fuentes.csv",
+          "bytes": 8154,
+          "sha256": "9dec3338011f93f356f9739b01ad5ff3e5c7d892321891e37400eebf3becbe5d"
+        },
+        {
+          "file": "contraste_coipo_auto_pr148.csv",
+          "bytes": 1683,
+          "sha256": "f5961fa02be28421b8f9d7250f23be28a76982f2db1f9769296902485df5746e"
+        }
+      ],
+      "audit_note": "Correctly scopes AquaEye to Subpesca/Sernapesca/Aduana aquaculture; omits unverified GitHub live status because original generator lacked GH online access (reconciled here with merged PR #148)."
     }
   ],
   "governance": {
     "public_only_in_catalog": true,
     "reserved_client_and_clinical_data_excluded": true,
     "synthetic_data_mixing_prohibited": true,
-    "pii_prohibited_laws": ["Ley N° 20.584", "Ley N° 21.719"],
+    "pii_prohibited_laws": [
+      "Ley N° 20.584",
+      "Ley N° 21.719"
+    ],
     "metric_separation_invariants": [
       "camas_dotadas != camas_disponibles",
       "pabellones_electivos_dotados != pabellones_electivos_activos",
@@ -41,7 +69,10 @@
   "sources": [
     {
       "id": "deis-rem20-2024-2026",
-      "products": ["HealthEye", "QxFlow"],
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
       "source_name": "REM20 (Indicadores Hospitalarios)",
       "institution": "DEIS · MINSAL",
       "period": "2024-2026 parcial (ene-oct 2026)",
@@ -106,7 +137,10 @@
     },
     {
       "id": "deis-rem-a21-2024",
-      "products": ["QxFlow", "HealthEye"],
+      "products": [
+        "QxFlow",
+        "HealthEye"
+      ],
       "source_name": "REM A21 (Serie REM 2024)",
       "institution": "DEIS · MINSAL",
       "period": "2024",
@@ -132,7 +166,10 @@
     },
     {
       "id": "deis-rem-a21-2025",
-      "products": ["QxFlow", "HealthEye"],
+      "products": [
+        "QxFlow",
+        "HealthEye"
+      ],
       "source_name": "REM A21 (Serie REM 2025)",
       "institution": "DEIS · MINSAL",
       "period": "2025",
@@ -158,7 +195,10 @@
     },
     {
       "id": "deis-rem-a21-2026",
-      "products": ["QxFlow", "HealthEye"],
+      "products": [
+        "QxFlow",
+        "HealthEye"
+      ],
       "source_name": "REM A21 (Serie REM 2026 preliminar)",
       "institution": "DEIS · MINSAL",
       "period": "2026 (ene-oct preliminar)",
@@ -184,7 +224,9 @@
     },
     {
       "id": "deis-dotacion-camas-snss-2010-2025",
-      "products": ["HealthEye"],
+      "products": [
+        "HealthEye"
+      ],
       "source_name": "Dotación de camas SNSS 2010-2025",
       "institution": "DEIS · MINSAL",
       "period": "2010-2025",
@@ -209,7 +251,10 @@
     },
     {
       "id": "deis-establecimientos-vigentes",
-      "products": ["HealthEye", "QxFlow"],
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
       "source_name": "Establecimientos de salud vigentes",
       "institution": "DEIS · MINSAL",
       "period": "Corte variable (2026-12-08 verificado)",
@@ -234,7 +279,9 @@
     },
     {
       "id": "sernapesca-anuario-estadistico",
-      "products": ["AquaEye"],
+      "products": [
+        "AquaEye"
+      ],
       "source_name": "Anuario estadístico de pesca y acuicultura",
       "institution": "Sernapesca",
       "period": "Edición por confirmar",
@@ -250,7 +297,9 @@
     },
     {
       "id": "fao-fishstat-aquaculture",
-      "products": ["AquaEye"],
+      "products": [
+        "AquaEye"
+      ],
       "source_name": "Producción acuícola (FAO FishStat)",
       "institution": "FAO",
       "period": "Último año por verificar",
@@ -266,7 +315,9 @@
     },
     {
       "id": "ine-censo-2024",
-      "products": ["PostalEye"],
+      "products": [
+        "PostalEye"
+      ],
       "source_name": "Censo de Población y Vivienda 2024",
       "institution": "INE Chile",
       "period": "2024",
@@ -282,7 +333,9 @@
     },
     {
       "id": "upu-postal-statistics",
-      "products": ["PostalEye"],
+      "products": [
+        "PostalEye"
+      ],
       "source_name": "Postal Statistics",
       "institution": "Unión Postal Universal (UPU)",
       "period": "Año por confirmar",
@@ -298,7 +351,10 @@
     },
     {
       "id": "hec-cuenta-publica-2026",
-      "products": ["HealthEye", "QxFlow"],
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
       "source_name": "Cuenta Pública Final Hospital El Carmen de Maipú 2026",
       "institution": "Hospital El Carmen de Maipú (DEIS canónico 111101)",
       "period": "2026",
@@ -322,7 +378,9 @@
     },
     {
       "id": "siss-informe-gestion-2025",
-      "products": ["Sanitarias (separado de AquaEye salmonicultura)"],
+      "products": [
+        "Sanitarias (separado de AquaEye salmonicultura)"
+      ],
       "source_name": "Informe de Gestión del Sector Sanitario 2025",
       "institution": "Superintendencia de Servicios Sanitarios (SISS)",
       "period": "2025",
@@ -346,7 +404,9 @@
     },
     {
       "id": "correos-transparente-2025-2026",
-      "products": ["PostalEye"],
+      "products": [
+        "PostalEye"
+      ],
       "source_name": "Correos Transparente — Estados Financieros y Dotación",
       "institution": "Empresa de Correos de Chile",
       "period": "2025-2026",
@@ -377,7 +437,9 @@
     },
     {
       "id": "mop-dipticos-concesiones-2026",
-      "products": ["Referencia histórica vial (MOP SUSPENDIDO comercialmente)"],
+      "products": [
+        "Referencia histórica vial (MOP SUSPENDIDO comercialmente)"
+      ],
       "source_name": "Dípticos Estadísticos Concesiones SNS y SATA",
       "institution": "Dirección General de Concesiones — MOP",
       "period": "2026",
