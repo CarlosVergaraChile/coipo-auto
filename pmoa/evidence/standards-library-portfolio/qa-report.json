@@ -1,0 +1,133 @@
+{
+  "schema_version": "coipo-standards-library-portfolio-qa-v1",
+  "generated_at_utc": "2026-12-12T21:57:12.629267+00:00",
+  "branch": "gemini/standards-library-portfolio",
+  "deterministic_checks": {
+    "all_deliverables_present": true,
+    "zero_emails_and_zero_secrets": true,
+    "deepseek_manual_exact_sha256_verified": "9a57fdc96417b767cda306257b48de815548f62a97afd31ae36257b550579b46",
+    "claude_slot_csv_valid": {
+      "header": [
+        "id",
+        "ambito",
+        "criterio",
+        "umbral_propuesto",
+        "estado",
+        "observacion"
+      ],
+      "total_rows": 46,
+      "no_ejecutada_sin_originales_rows": 6,
+      "no_ejecutada_pendiente_revision_rows": 40
+    },
+    "data_library_catalog_json_valid": {
+      "sources_count": 10,
+      "por_verificar_sources": [
+        "sernapesca-anuario-estadistico",
+        "fao-fishstat-aquaculture",
+        "ine-censo-2024",
+        "upu-postal-statistics"
+      ]
+    },
+    "cartera_20_pilotos_json_valid": {
+      "banner_verified": true,
+      "tranches_count": 4,
+      "total_uf_referential": 5020,
+      "pilot_count_referential": 20
+    }
+  },
+  "security_scan": {
+    "docs/standards/claude-scientific-standard.md": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/standards/matriz-pruebas-claude-slot.csv": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/standards/deepseek-manual-metodologico-coipo-v1.md": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/standards/deepseek-contraste-auditoria.md": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/data-library/README.md": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/data-library/catalog.json": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/commercial/cartera-20-pilotos-5020uf.md": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    },
+    "docs/commercial/cartera-20-pilotos.json": {
+      "emails_found": [],
+      "secrets_found": [],
+      "clean": true
+    }
+  },
+  "deliverable_hashes": {
+    "docs/standards/claude-scientific-standard.md": {
+      "sha256": "dc0460a089fca6ef918c3075b0054b76b5c040cdaadf2e54630084dd7fc9008d",
+      "bytes": 11347
+    },
+    "docs/standards/matriz-pruebas-claude-slot.csv": {
+      "sha256": "1bb09f36190cabb2ed67c26239c9a5aa0229b050c841e519908c37b5b61b6109",
+      "bytes": 15274
+    },
+    "docs/standards/deepseek-manual-metodologico-coipo-v1.md": {
+      "sha256": "9a57fdc96417b767cda306257b48de815548f62a97afd31ae36257b550579b46",
+      "bytes": 18689
+    },
+    "docs/standards/deepseek-contraste-auditoria.md": {
+      "sha256": "89019d823df138c52fb6c29b7f5a177bc5bee60353ef014524ad33f2f36e3a8a",
+      "bytes": 11372
+    },
+    "docs/data-library/README.md": {
+      "sha256": "20ff4853fd2ca32c50bb7a370d54fd8567a8671acf30caa316afa8829168af4f",
+      "bytes": 7786
+    },
+    "docs/data-library/catalog.json": {
+      "sha256": "ae43428b894abed18ddaacc77af15315a5470b9a34b747e82c80329a65793507",
+      "bytes": 14757
+    },
+    "docs/commercial/cartera-20-pilotos-5020uf.md": {
+      "sha256": "e2b51bd93fd5507d1c2954ec0bd50185f99a8c5de9cdfe1f043ca60e97d913fc",
+      "bytes": 8497
+    },
+    "docs/commercial/cartera-20-pilotos.json": {
+      "sha256": "df7b9ffaa02c6e687fde2758fb80eece67b7e96124f71961115492b8dbe8f3ba",
+      "bytes": 5602
+    }
+  },
+  "unit_tests": {
+    "windows_compatible_10_modules": {
+      "returncode": 0,
+      "status": "PASS",
+      "summary_lines": [
+        "Ran 43 tests in 0.078s",
+        "",
+        "OK"
+      ]
+    },
+    "full_discover_on_windows_host": {
+      "returncode": 1,
+      "summary_lines": [
+        "Ran 71 tests in 1.039s",
+        "FAILED (errors=19)"
+      ],
+      "note": "6 test modules require POSIX fcntl (test_approvals, test_auditor_p3, test_cockpit, test_codex_executor, test_e2e_acceptance, test_orchestrator), plus POSIX sh/socket tests (test_hostinger_deploy, test_jarvis_deploy, test_jarvis_server); full suite runs on ubuntu-latest in GitHub Actions regression workflow."
+    }
+  }
+}

@@ -1,0 +1,2 @@
+8d6b79b0fe5346db34cbde6c47e19acb03de690dcc73ce94a3afb5f8e9edfd93  docs/demos/demo-readiness-pack.md
+1bd699c91f8f3e6c0d750fff24aaf29de5575076ce5001d08125fee9c9f4dac0  pmoa/evidence/demos-134/verification-log.md
