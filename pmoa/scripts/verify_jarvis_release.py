@@ -42,6 +42,13 @@ def verify(url, passcode):
         orchestra = request("GET", "/api/orchestra", 200, token=login["token"])["orchestra"]
         if orchestra["status"] != "available" or not orchestra["agents"] or not isinstance(orchestra["queue"], list):
             raise RuntimeError("Coordination response is unavailable or malformed")
+        if health.get("pending_query") is not True:
+            raise RuntimeError("Deterministic pending query unavailable")
+        result = request("POST", "/api/ask", 200, token=login["token"],
+                         body=json.dumps({"prompt": "¿Qué encargos tienes pendientes?"}))["result"]
+        if result.get("github_live") is not True or not result.get("answer"):
+            raise RuntimeError("Pending jobs query did not reach GitHub")
+        print("Verified live GitHub pending jobs query")
         print("JARVIS verified: health, Hostinger CORS, private login and durable coordination read")
     finally:
         conn.close()

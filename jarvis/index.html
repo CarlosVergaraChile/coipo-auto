@@ -8,14 +8,14 @@
   <meta name="theme-color" content="#f5f6f8">
   <title>JARVIS v0.7</title>
   <link rel="stylesheet" href="./styles.css?v=060">
-  <script src="./app.js?v=070" defer></script>
+  <script src="./app.js?v=071" defer></script>
 </head>
 <body>
   <main>
     <header>
       <div class="identity"><h1>JARVIS</h1><span>v0.7</span></div>
       <p>Asistente personal estratégico</p>
-      <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
+      <p id="connection-status" class="availability">Inicia sesión para consultar el buzón privado.</p>
     </header>
 
     <details id="auth-panel" class="auth-panel">
@@ -30,6 +30,7 @@
           <input id="access-passcode" type="password" autocomplete="off" placeholder="Tu clave privada">
         </div>
         <div class="actions">
+          <label for="remember-session"><input id="remember-session" type="checkbox" autocomplete="off"> Mantener la sesión hasta 12 horas en este dispositivo privado</label>
           <button id="connect-btn" type="button">Conectar</button>
           <button id="disconnect-btn" type="button" class="secondary" hidden>Desconectar</button>
         </div>

@@ -3,6 +3,7 @@
 from datetime import datetime, timezone, timedelta
 import hashlib
 import hmac
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
@@ -250,14 +251,14 @@ class JarvisApp:
         sig = hmac.new(self.signing_secret, payload, hashlib.sha256).hexdigest()
         return f"{exp}.{nonce}.{sig}"
 
-    def verify_bearer(self, header_value):
+    def verify_bearer(self, header_value, *, allow_master=True):
         if not header_value or not header_value.startswith("Bearer "):
             return False
         token = header_value[7:].strip()
         if not token:
             return False
         master = self.access_token()
-        if master and hmac.compare_digest(token, master):
+        if allow_master and master and hmac.compare_digest(token, master):
             return True
         parts = token.split(".")
         if len(parts) != 3:
@@ -279,11 +280,11 @@ class JarvisApp:
         if self.github_configured():
             try:
                 overview = self.github_overview_fn(self.env)
-                if isinstance(overview, dict):
-                    if isinstance(overview.get("decisions"), list):
-                        decisions = overview["decisions"]
-                    if isinstance(overview.get("work_items"), list):
-                        work_items = overview["work_items"]
+                if not isinstance(overview, dict) or not isinstance(overview.get("work_items"), list):
+                    raise ValueError("Missing GitHub work items")
+                if isinstance(overview.get("decisions"), list):
+                    decisions = overview["decisions"]
+                work_items = overview["work_items"]
             except Exception as exc:
                 github_error = str(exc)
         return decisions, work_items, github_error
@@ -479,6 +480,14 @@ class JarvisApp:
             }
         state = load_json(self.state_file, default_state)
         decisions, work_items, error = self._live_github_state(state)
+        if jarvis_console.pending_query(prompt):
+            live = self.github_configured() and error is None
+            answer = (jarvis_console.pending_answer(decisions, work_items, self.coordination_store)
+                      if live else jarvis_console.local_answer(prompt, decisions, work_items, False))
+            return 200, {"ok": True, "result": {
+                "id": f"RES-{secrets.token_hex(4)}", "prompt": prompt, "answer": answer,
+                "mode": "local", "created_at": utc_now(), "github_live": live},
+                "decisions": decisions, "work_items": work_items}
         memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         learned_pairs = []
         mode = "local"
@@ -635,19 +644,32 @@ def make_handler(app):
         def log_message(self, format, *args):
             return
 
+        def _session_origin(self):
+            origin = self.headers.get("Origin")
+            return origin in ALLOWED_ORIGINS or (
+                self.server.server_address[0] == "127.0.0.1"
+                and origin == f"http://127.0.0.1:{self.server.server_port}"
+            )
+
         def _send_cors(self):
             origin = self.headers.get("Origin", "")
             if is_allowed_origin(origin):
                 self.send_header("Access-Control-Allow-Origin", origin)
+                if self._session_origin():
+                    self.send_header("Access-Control-Allow-Credentials", "true")
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
-        def _send_json(self, status, payload):
+        def _send_json(self, status, payload, session_cookie=None):
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self._send_cors()
             self.send_header("Content-Type", "application/json; charset=utf-8")
+            if session_cookie is not None:
+                age = 43200 if session_cookie else 0
+                self.send_header("Set-Cookie", f"__Host-jarvis={session_cookie}; Path=/; "
+                                 f"Max-Age={age}; HttpOnly; Secure; SameSite=None; Partitioned")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
@@ -676,6 +698,7 @@ def make_handler(app):
                 return self._send_json(200, {
                     "ok": True,
                     "service": "jarvis-v0.2",
+                    "pending_query": True,
                     "gemini_configured": app.gemini_configured(),
                     "auth_configured": bool(app.access_token()),
                     "github_connected": app.github_configured(),
@@ -718,7 +741,21 @@ def make_handler(app):
                 return self._send_json(400, {"ok": False, "error": "invalid_json"})
             if path == "/api/login":
                 status, payload = app.handle_login(body)
-                return self._send_json(status, payload)
+                cookie = None
+                if status == 200 and self._session_origin():
+                    cookie = payload["token"] if body.get("remember") is True else ""
+                return self._send_json(status, payload, cookie)
+            if path in {"/api/resume", "/api/logout"}:
+                if not self._session_origin() or self.headers.get_content_type() != "application/json":
+                    return self._send_json(403, {"ok": False, "error": "invalid_origin"})
+                if path == "/api/logout":
+                    return self._send_json(200, {"ok": True}, "")
+                cookies = SimpleCookie(self.headers.get("Cookie", ""))
+                value = cookies.get("__Host-jarvis")
+                if (not value or not re.fullmatch(r"[0-9]+[.][0-9a-f]{16}[.][0-9a-f]{64}", value.value)
+                        or not app.verify_bearer("Bearer " + value.value, allow_master=False)):
+                    return self._send_json(401, {"ok": False, "error": "session_expired"})
+                return self._send_json(200, {"ok": True, "token": value.value})
             if not app.verify_bearer(self.headers.get("Authorization")):
                 return self._send_json(401, {"ok": False, "error": "unauthorized"})
             if path == "/api/ask":

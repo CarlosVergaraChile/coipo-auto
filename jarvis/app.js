@@ -66,7 +66,8 @@ backendUrlInput.value = defaultBaseUrl();
 function updateButtons() {
   const hasText = Boolean(instruction.value.trim());
   copyBtn.disabled = !hasText;
-  sendBtn.disabled = !hasText || !session.token || session.busy;
+  sendBtn.disabled = !hasText || session.busy;
+  sendBtn.textContent = hasText && !session.token ? "Iniciar sesión para enviar" : "Enviar";
   if (researchBtn) researchBtn.disabled = !hasText || !session.token || session.busy;
   improveBtn.disabled = !hasText || !session.token || session.busy;
 }
@@ -552,14 +553,20 @@ async function refreshOrchestra(action) {
 
 orchestraVerify.addEventListener("click", () => refreshOrchestra());
 
-connectBtn.addEventListener("click", async () => {
+const rememberSession = document.getElementById("remember-session");
+passcodeInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") connectBtn.click();
+});
+connectBtn.addEventListener("click", () => connect(false));
+
+async function connect(resume) {
   const baseUrl = backendUrlInput.value.trim();
   const passcode = passcodeInput.value;
   if (!isValidBackendUrl(baseUrl)) {
     setAuthMessage("Ingresa una URL HTTPS válida del servidor privado.", true);
     return;
   }
-  if (!passcode) {
+  if (!resume && !passcode) {
     setAuthMessage("Ingresa tu clave de acceso.", true);
     return;
   }
@@ -570,15 +577,22 @@ connectBtn.addEventListener("click", async () => {
   session.token = "";
 
   try {
-    const login = await apiRequest("/api/login", {
+    const login = await apiRequest(resume ? "/api/resume" : "/api/login", {
+      credentials: baseUrl === defaultBaseUrl() ? "include" : "omit",
       method: "POST",
-      body: JSON.stringify({ passcode }),
+      body: JSON.stringify(resume ? {} : { passcode, remember: rememberSession.checked }),
     });
+    if (!login.token) throw new Error("El servidor no confirmó la sesión.");
     passcodeInput.value = "";
     session.token = login.token;
     session.githubConnected = Boolean(login.github_connected);
-    const state = await apiRequest("/api/state", { method: "GET" });
-    applyServerState(state);
+    try {
+      applyServerState(await apiRequest("/api/state", { method: "GET" }));
+      setAuthMessage("Sesión activa.", false);
+    } catch (err) {
+      if (err.status === 401) throw err;
+      setAuthMessage("Sesión activa. No pude cargar el panel inicial.", true);
+    }
 
     connectionStatus.textContent = "Conectado al servidor privado.";
     connectionStatus.className = "availability connected";
@@ -588,9 +602,13 @@ connectBtn.addEventListener("click", async () => {
     orchestraVerify.disabled = false;
     refreshOrchestra();
     authPanel.open = false;
-    setAuthMessage("Sesión activa.", false);
+    if (instruction.value.trim()) {
+      setInstructionMessage("Tu texto está listo. Pulsa Enviar para confirmarlo.", false);
+      instruction.focus();
+    }
   } catch (err) {
     session.token = "";
+    if (resume && [401, 404].includes(err.status)) return;
     connectionStatus.textContent = "Sin conexión al servidor privado.";
     connectionStatus.className = "availability";
     memoryPanel.hidden = true;
@@ -599,9 +617,10 @@ connectBtn.addEventListener("click", async () => {
     connectBtn.disabled = false;
     updateButtons();
   }
-});
+}
 
-disconnectBtn.addEventListener("click", () => {
+disconnectBtn.addEventListener("click", async () => {
+  const logout = apiRequest("/api/logout", {method: "POST", credentials: "include", body: "{}"});
   session.token = "";
   session.githubConnected = false;
   pendingRequests.clear();
@@ -614,7 +633,16 @@ disconnectBtn.addEventListener("click", () => {
   orchestraStatus.textContent = "";
   connectionStatus.textContent = "Sesión cerrada.";
   connectionStatus.className = "availability";
-  setAuthMessage("Desconectado.", false);
+  applyServerState({decisions: [], results: [], work_items: []});
+  connectBtn.disabled = true;
+  try {
+    await logout;
+    setAuthMessage("Desconectado.", false);
+  } catch {
+    connectionStatus.textContent = "Sesión local cerrada. No pude borrar la sesión del servidor. Borra las cookies antes de salir.";
+  } finally {
+    connectBtn.disabled = false;
+  }
   updateButtons();
 });
 
@@ -645,7 +673,13 @@ instruction.addEventListener("input", () => {
 const pendingRequests = new Map();
 sendBtn.addEventListener("click", async () => {
   const prompt = instruction.value.trim();
-  if (!prompt || !session.token) return;
+  if (!prompt) return;
+  if (!session.token) {
+    authPanel.open = true;
+    passcodeInput.focus();
+    setAuthMessage("Ingresa tu clave. Tu texto se conservará.", false);
+    return;
+  }
 
   session.busy = true;
   updateButtons();
@@ -760,3 +794,5 @@ document.querySelectorAll("[data-job]").forEach(button => {
     updateButtons();
   });
 });
+
+if (defaultBaseUrl()) connect(true);

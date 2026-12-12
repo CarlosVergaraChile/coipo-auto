@@ -46,12 +46,21 @@ def run(chromium_path):
                                 expect(page.get_by_role("button", name="Enviar", exact=True)).to_be_disabled()
                                 assert context.request.get(base_url + "/api/state").status == 401
                                 assert context.request.get(base_url + "/api/orchestra").status == 401
-                                page.locator("#auth-panel summary").click()
+                                question = "¿Qué encargos tienes pendientes?"
+                                page.locator("#instruction").fill(question)
+                                page.get_by_role("button", name="Iniciar sesión para enviar").click()
+                                expect(page.locator("#access-passcode")).to_be_focused()
                                 page.locator("#access-passcode").fill("incorrecto")
                                 page.get_by_role("button", name="Conectar", exact=True).click()
                                 expect(page.locator("#auth-status")).to_contain_text("Error de conexión")
+                                page.locator("#remember-session").check()
                                 page.locator("#access-passcode").fill(PASSCODE)
                                 page.get_by_role("button", name="Conectar", exact=True).click()
+                                expect(page.locator("#connection-status")).to_contain_text("Conectado")
+                                expect(page.locator("#instruction")).to_have_value(question)
+                                page.get_by_role("button", name="Enviar", exact=True).click()
+                                expect(page.locator("#results-list")).to_contain_text("sin verificación en GitHub")
+                                page.reload()
                                 expect(page.locator("#connection-status")).to_contain_text("Conectado")
                                 page.locator("#orchestra-panel summary").click()
                                 expect(page.locator("#orchestra-status")).to_contain_text(
@@ -64,6 +73,12 @@ def run(chromium_path):
                                 page.get_by_role("button", name="Enviar", exact=True).click()
                                 expect(page.locator("#results-list")).to_contain_text("Buzón COIPO sin configurar")
                                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                                page.locator("#auth-panel summary").click()
+                                page.locator("#disconnect-btn").click()
+                                expect(page.locator("#auth-status")).to_contain_text("Desconectado")
+                                page.reload()
+                                expect(page.locator("#connect-btn")).to_be_enabled()
+                                expect(page.locator("#connection-status")).to_contain_text("Inicia sesión")
                                 print(f"JARVIS navegador OK ({label})")
                     finally:
                         browser.close()

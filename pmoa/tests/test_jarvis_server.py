@@ -122,8 +122,10 @@ class JarvisServerTest(unittest.TestCase):
         thread.start()
         self.base = f"http://127.0.0.1:{self.server.server_port}"
 
-    def request_json(self, method, path, body=None, token=None, origin=None):
+    def request_json(self, method, path, body=None, token=None, origin=None, cookie=None):
         headers = {"Content-Type": "application/json"}
+        if cookie:
+            headers["Cookie"] = cookie
         if token:
             headers["Authorization"] = f"Bearer {token}"
         if origin:
@@ -158,6 +160,34 @@ class JarvisServerTest(unittest.TestCase):
         unexpected_call.assert_not_called()
         self.assertEqual(data["result"]["mode"], "local")
         self.assertIn("verificar repositorio", data["result"]["answer"])
+
+    def test_pending_query_uses_live_github_without_provider(self):
+        question = {"prompt": "¿Qué encargos tienes pendientes?"}
+        _, data = self.app.handle_ask(question)
+        self.assertTrue(data["result"]["github_live"])
+        self.assertIn("ISSUE-53", data["result"]["answer"])
+        self.app.github_overview_fn = lambda env: None
+        _, data = self.app.handle_ask(question)
+        self.assertFalse(data["result"]["github_live"])
+        self.assertIn("sin verificación", data["result"]["answer"])
+        self.assertFalse(self.prompts)
+
+    def test_session_resume_requires_origin_and_signed_cookie(self):
+        origin = "https://carlosvergaradelrio.online"
+        _, headers, login = self.request_json("POST", "/api/login",
+            {"passcode": "clave-prueba-segura", "remember": True}, origin=origin)
+        self.assertEqual(headers["Access-Control-Allow-Credentials"], "true")
+        for attr in ("HttpOnly", "Secure", "Partitioned", "SameSite=None", "Max-Age=43200"):
+            self.assertIn(attr, headers["Set-Cookie"])
+        cookie = headers["Set-Cookie"].split(";")[0]
+        def resume(site, value):
+            return self.request_json("POST", "/api/resume", {}, origin=site, cookie=value)
+        self.assertEqual(resume(origin, cookie)[2]["token"], login["token"])
+        self.assertEqual(resume("https://example.org", cookie)[0], 403)
+        self.assertEqual(resume(None, cookie)[0], 403)
+        self.assertEqual(resume(origin, cookie + "a")[0], 401)
+        self.assertEqual(resume(origin, "__Host-jarvis=clave-prueba-segura")[0], 401)
+        self.assertEqual(self.request_json("GET", "/api/state", cookie=cookie)[0], 401)
 
     def test_provider_failure(self):
         self.app.ask_fn = lambda *a, **kw: 1 / 0
