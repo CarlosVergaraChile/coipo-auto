@@ -1,0 +1,34 @@
+{
+  "added": [
+    "docs/COIPO-tablero-operativo.md",
+    "pmoa/continuity.py",
+    "pmoa/state/continuity_registry.json"
+  ],
+  "created_at_utc": "2026-12-12T21:59:45.277914Z",
+  "file_count": 3,
+  "files": [
+    {
+      "delta": "added",
+      "path": "docs/COIPO-tablero-operativo.md",
+      "sha256": "7f75469e03b50c85e677f25955e4c0530f0b464a6159e80953ffa509e23e99f1",
+      "size_bytes": 18033
+    },
+    {
+      "delta": "added",
+      "path": "pmoa/continuity.py",
+      "sha256": "74a8164790eeae2a15e056c9af166f53df88730cb203db23780453d9e73bb6f4",
+      "size_bytes": 27180
+    },
+    {
+      "delta": "added",
+      "path": "pmoa/state/continuity_registry.json",
+      "sha256": "fef142ecf712a33d9eb7e808b065c73df1364b3fd18181c565c1786b10aeb0be",
+      "size_bytes": 13400
+    }
+  ],
+  "modified": [],
+  "parent_version": null,
+  "schema_version": "coipo-backup-v1",
+  "unchanged": [],
+  "version": "cut-20261212-01"
+}

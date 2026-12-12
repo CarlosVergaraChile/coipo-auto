@@ -1,0 +1,3 @@
+7f75469e03b50c85e677f25955e4c0530f0b464a6159e80953ffa509e23e99f1  files/docs/COIPO-tablero-operativo.md
+74a8164790eeae2a15e056c9af166f53df88730cb203db23780453d9e73bb6f4  files/pmoa/continuity.py
+fef142ecf712a33d9eb7e808b065c73df1364b3fd18181c565c1786b10aeb0be  files/pmoa/state/continuity_registry.json
