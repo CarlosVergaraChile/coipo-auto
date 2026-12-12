@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -24,14 +25,14 @@ class MailboxTests(unittest.TestCase):
     @patch("pmoa.agent_mailbox.Mailbox")
     def test_only_trusted_reports(self, factory):
         box = factory.return_value
-        box.receive.side_effect = lambda *a, **kw: iter([(120, {})])
+        box.request.return_value = self.issue("jarvis")
         box.results.return_value = [
             {"author": "github-actions[bot]", "report": {"agent": "jarvis", "status": "accepted"}},
             {"author": "other", "report": {"agent": "jarvis", "status": "completed"}},
         ]
         self.assertIn("aceptado", console.dispatch("estado #120", None, self.env))
         box.results.return_value[1]["author"] = "github-actions[bot]"
-        self.assertIn("completado", console.dispatch("estado #120", None, self.env))
+        self.assertIn("sin evidencia verificable", console.dispatch("estado #120", None, self.env))
 
     @patch("pmoa.agent_mailbox.Mailbox")
     def test_natural_orders_only(self, factory):
@@ -44,8 +45,41 @@ class MailboxTests(unittest.TestCase):
             self.assertIsNone(console.dispatch(prompt, "request-123", self.env))
         self.assertEqual(box.send.call_count, 1)
 
+    def issue(self, recipient):
+        return {"state": "open", "user": {"login": "CarlosVergaraChile"},
+                "title": "[COIPO mailbox] " + recipient,
+                "body": json.dumps({"protocol": "coipo-mailbox-v1", "recipient": recipient,
+                                    "sender": "chatgpt", "task": "Comprobar"})}
+
+    @patch("pmoa.agent_mailbox.Mailbox")
+    def test_status_only_trusts_addressed_agent_and_owner(self, factory):
+        box = factory.return_value
+        box.request.return_value = self.issue("codex")
+        box.results.return_value = [
+            {"author": "CarlosVergaraChile", "report": {"agent": "codex", "status": "blocked",
+             "evidence": {"resultado": "Revisión pendiente."}}},
+            {"author": "CarlosVergaraChile", "report": {"agent": "chatgpt", "status": "completed"}},
+            {"author": "other", "report": {"agent": "codex", "status": "completed"}}]
+        for question in ("¿Cómo va el encargo #117?", "¿Qué pasó con #117?", "Estado #117"):
+            reply = console.dispatch(question, None, self.env)
+            self.assertIn("bloqueado según codex", reply)
+            self.assertIn("Revisión pendiente", reply)
+            self.assertIn("/issues/117", reply)
+        box.request.return_value["user"]["login"] = "other"
+        self.assertIn("No encontré", console.dispatch("estado #117", None, self.env))
+        box.send.assert_not_called()
+
+    @patch("pmoa.agent_mailbox.Mailbox")
+    def test_explain_block_without_executing(self, factory):
+        box = factory.return_value
+        box.request.return_value = self.issue("jarvis")
+        box.results.return_value = [{"author": "github-actions[bot]", "report": {
+            "agent": "jarvis", "status": "blocked", "evidence": {"reason": "unsupported_operation"}}}]
+        reply = console.dispatch("¿Por qué está bloqueado #107?", None, self.env)
+        self.assertIn("no reconoció", reply)
+        box.send.assert_not_called()
+
     def test_matching_completed_jobs_are_excluded(self):
-        import json
         from unittest.mock import Mock
         from pmoa.jarvis_mailbox_worker import fingerprint
         job = {"protocol": "coipo-mailbox-v1", "task": "Pruebas", "recipient": "jarvis"}

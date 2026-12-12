@@ -1,5 +1,4 @@
 """Fixed operations only. Never publish the user's conversation."""
-import json
 import re
 from pmoa import agent_mailbox, jarvis_github
 
@@ -26,8 +25,56 @@ def pending_query(prompt):
         r"|(?:mis )?(?:encargos )?pendientes)(?:,? por favor)?", query))
 
 
+def mailbox_status(box, repo, number):
+    owner = repo.split("/")[0]
+    issue = box.request(f"/issues/{number}")
+    recipient = (agent_mailbox.envelope(issue.get("body")) or {}).get("recipient")
+    if recipient not in ("jarvis", "codex", "chatgpt", "work", "mobile") or not (
+            agent_mailbox.parse_issue(issue, recipient, owner)):
+        return "No encontré ese encargo abierto en el buzón COIPO."
+    author = "github-actions[bot]" if recipient == "jarvis" else owner
+    latest = None
+    for result in box.results(number):
+        report = result["report"]
+        if (result["author"] == author and report.get("agent") == recipient
+                and report.get("status") in agent_mailbox.STATUSES):
+            latest = report
+    link = f"https://github.com/{repo}/issues/{number}"
+    if latest is None:
+        return f"#{number} registrado para {recipient}, sin acuse de recibo. {link}"
+    status = {"accepted": "aceptado", "completed": "completado", "blocked": "bloqueado"}
+    evidence = latest.get("evidence")
+    if not isinstance(evidence, dict):
+        evidence = {}
+    label = status[latest["status"]]
+    if latest["status"] == "completed" and not evidence:
+        label = "informado como completado, sin evidencia verificable"
+    reason = {
+        "verified_free_tier_credential_missing": "Falta una credencial con gratuidad verificada.",
+        "unsupported_operation": "El ejecutor no reconoció la operación.",
+        "verification_failed": "Falló la verificación.",
+        "reservation_expired": "Venció la reserva de ejecución.",
+    }.get(str(evidence.get("reason")), "")
+    details = [reason] if reason else []
+    sha = evidence.get("sha")
+    if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{7,64}", sha):
+        details.append(f"Revisión {sha}.")
+    checks = evidence.get("checks")
+    if isinstance(checks, list) and all(isinstance(c, str) for c in checks):
+        details.append("Controles: " + ", ".join(checks)[:250])
+    catalog = evidence.get("catalog")
+    if isinstance(catalog, dict):
+        details.append("Catálogo consultado: " + ", ".join(catalog)[:350])
+    summary = evidence.get("resultado")
+    if isinstance(summary, str):
+        details.append(summary[:450])
+    if not details and evidence:
+        details.append("El informe está disponible en el hilo.")
+    return " ".join([f"#{number} {label} según {recipient}.", *details, link])
+
+
 def dispatch(prompt, request_id, env):
-    command = prompt.casefold().strip(" ¿?!.")
+    command = " ".join(prompt.casefold().strip(" ¿?!.").split())
     command = re.sub(r"^(?:jarvis[, ]+)?(?:por favor[, ]+)?", "", command)
     command = re.sub(r",? por favor$", "", command)
     operation = None
@@ -37,7 +84,11 @@ def dispatch(prompt, request_id, env):
             "prueba el navegador": "browser", "investiga las herramientas": "research",
             "revisa el repositorio": "review",
         }.get(command)
-    match = re.fullmatch(r"(?:estado|c[oó]mo va el encargo|c[oó]mo va) #([1-9][0-9]{0,9})", command)
+    match = re.fullmatch(
+        r"(?:estado(?: del encargo)?|c[oó]mo (?:va|est[aá])(?: el encargo)?|"
+        r"qu[eé] (?:pas[oó] con|resultado tuvo)(?: el encargo)?|"
+        r"qu[eé] (?:bloquea|impide completar)(?: el encargo)?|por qu[eé] est[aá] bloqueado)"
+        r" #([1-9][0-9]{0,9})", command)
     if not operation and not match:
         return None
     token = jarvis_github.github_token(env)
@@ -47,17 +98,7 @@ def dispatch(prompt, request_id, env):
     box = agent_mailbox.Mailbox(repo, token)
     try:
         if match:
-            number = int(match[1])
-            if not next(box.receive("jarvis", issue_number=number), None):
-                return "No encontré ese encargo abierto de JARVIS."
-            reports = [r["report"] for r in box.results(number)
-                       if r["author"] == "github-actions[bot]" and r["report"].get("agent") == "jarvis"
-                       and r["report"].get("status") in agent_mailbox.STATUSES]
-            if not reports:
-                return f"#{number} registrado, sin acuse de recibo."
-            last = reports[-1]
-            status = {"accepted": "aceptado", "completed": "completado", "blocked": "bloqueado"}
-            return f"#{number} {status[last['status']]} · " + json.dumps(last.get("evidence"), ensure_ascii=False)[:3000]
+            return mailbox_status(box, repo, int(match[1]))
         if not isinstance(request_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{8,48}", request_id):
             return "Falta un identificador válido. Actualiza el panel antes de enviar."
         issue = box.send("jarvis", TASKS[operation], "jarvis-ui", operation=operation,
