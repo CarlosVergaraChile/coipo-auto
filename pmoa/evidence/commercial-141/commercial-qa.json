@@ -1,0 +1,129 @@
+{
+  "issue_scope": [
+    "#141",
+    "#131",
+    "#133",
+    "#126",
+    "#134"
+  ],
+  "branch": "gemini/commercial-packages-141",
+  "authority": "deterministic_checks_authoritative",
+  "ollama_config": {
+    "endpoint": "http://127.0.0.1:11434/api/generate",
+    "model": "qwen3:4b",
+    "think": false,
+    "num_ctx": 2048,
+    "format": "json_schema"
+  },
+  "overall_status": "PASS",
+  "deterministic_pass": true,
+  "ollama_pass": true,
+  "deterministic_audits": [
+    {
+      "file": "docs/commercial/README.md",
+      "sha256": "ab1744fba2824b0f45f811a8a025a18c54bd0e553c986459c9653a1616e6d6b3",
+      "bytes": 12373,
+      "lines": 83,
+      "checks": {
+        "zero_secrets_tokens": true,
+        "secret_hits": [],
+        "simulated_vs_real_disclaimer": true,
+        "no_send_draft_marker": true,
+        "non_approved_pricing_warning": true,
+        "mentions_work_no_daemon_141": true,
+        "mentions_all_4_products": true,
+        "mentions_milestone_cadence": true,
+        "mentions_external_verification_gate": true
+      },
+      "deterministic_pass": true
+    },
+    {
+      "file": "docs/commercial/healtheye-qxflow-pilot-pack.md",
+      "sha256": "c93c2a159c23c05b3b8725ee9157d949375d63dd56e4f0c288e915be42878a4f",
+      "bytes": 13833,
+      "lines": 115,
+      "checks": {
+        "zero_secrets_tokens": true,
+        "secret_hits": [],
+        "simulated_vs_real_disclaimer": true,
+        "no_send_draft_marker": true,
+        "non_approved_pricing_warning": true,
+        "mentions_hec_instituto_protocol": true,
+        "mentions_retrospective_validation": true,
+        "mentions_success_gates": true,
+        "mentions_no_pii_laws": true
+      },
+      "deterministic_pass": true
+    },
+    {
+      "file": "docs/commercial/aquaeye-postaleye-commercial-sheets.md",
+      "sha256": "108eaa5937fc0765c936f705bcf8af96bae0a488791783e1200d500791f0ae02",
+      "bytes": 10602,
+      "lines": 110,
+      "checks": {
+        "zero_secrets_tokens": true,
+        "secret_hits": [],
+        "simulated_vs_real_disclaimer": true,
+        "no_send_draft_marker": true,
+        "non_approved_pricing_warning": true,
+        "mentions_aquaeye_pr4": true,
+        "mentions_postaleye_pr4": true,
+        "draft_count_markers": 2
+      },
+      "deterministic_pass": true
+    }
+  ],
+  "ollama_audits": [
+    {
+      "file": "docs/commercial/README.md",
+      "model": "qwen3:4b",
+      "elapsed_ms": 24448.41,
+      "excerpt_chars": 1200,
+      "eval_count": 87,
+      "prompt_eval_count": 568,
+      "result": {
+        "file": "Audit docs/commercial/README.md",
+        "zero_secrets_detected": true,
+        "simulated_vs_real_disclaimer_present": true,
+        "no_send_draft_marker_present": true,
+        "non_approved_pricing_warning_present": true,
+        "overall_pass": true,
+        "brief_note": "Todos los elementos cumplen con los criterios de seguridad y transparencia."
+      }
+    },
+    {
+      "file": "docs/commercial/healtheye-qxflow-pilot-pack.md",
+      "model": "qwen3:4b",
+      "elapsed_ms": 31551.23,
+      "excerpt_chars": 910,
+      "eval_count": 108,
+      "prompt_eval_count": 508,
+      "result": {
+        "file": "healtheye-qxflow-pilot-pack.md",
+        "zero_secrets_detected": true,
+        "simulated_vs_real_disclaimer_present": true,
+        "no_send_draft_marker_present": true,
+        "non_approved_pricing_warning_present": true,
+        "overall_pass": true,
+        "brief_note": "Los rangos comerciales de referencia son hipótesis no aprobadas y no deben citarse como tarifas oficiales hasta aprobación de Carlos."
+      }
+    },
+    {
+      "file": "docs/commercial/aquaeye-postaleye-commercial-sheets.md",
+      "model": "qwen3:4b",
+      "elapsed_ms": 28125.17,
+      "excerpt_chars": 1200,
+      "eval_count": 98,
+      "prompt_eval_count": 601,
+      "result": {
+        "file": "aquaeye-postaleye-commercial-sheets.md",
+        "zero_secrets_detected": true,
+        "simulated_vs_real_disclaimer_present": true,
+        "no_send_draft_marker_present": true,
+        "non_approved_pricing_warning_present": true,
+        "overall_pass": true,
+        "brief_note": "Las hipótesis comerciales presentadas son no aprobadas y no constituyen ofertas autorizadas."
+      }
+    }
+  ]
+}
