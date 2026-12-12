@@ -87,6 +87,18 @@ def deterministic_review(token):
             "choice": "microsoft/playwright", "license": playwright["license"]}
 
 
+def process_batch(worker, tasks):
+    """Leave failed deliveries for the next sweep without starving later requests."""
+    failed = []
+    for number, body in tasks:
+        try:
+            worker.process(number, body)
+        except (RuntimeError, OSError, ValueError):
+            failed.append(number)
+    if failed:
+        raise RuntimeError(f"Mailbox delivery pending for issues {failed}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--issue", type=int)
@@ -117,8 +129,7 @@ def main():
     if board:
         board.dispatch(worker, tasks)
     else:
-        for number, body in tasks:
-            worker.process(number, body)
+        process_batch(worker, tasks)
     if args.review:
         result = periodic_review(store)
         if result:

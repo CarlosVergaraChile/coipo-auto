@@ -79,6 +79,27 @@ class MailboxE2E(unittest.TestCase):
     def reports(self, number):
         return [result["report"] for result in self.mailbox.results(number)]
 
+    def test_lost_receipt_does_not_starve_later_requests(self):
+        batch = [self.send("first"), self.send("second")]
+        self.github.drop_report = True
+        with self.assertRaisesRegex(RuntimeError, "issues .86."):
+            run_jarvis_mailbox.process_batch(self.worker(), iter(batch))
+        self.assertEqual(self.reports(87)[-1]["status"], "completed")
+        self.now += jarvis_mailbox_worker.LEASE_SECONDS + 1
+        run_jarvis_mailbox.process_batch(self.worker(), batch)
+        for number, _ in batch:
+            self.assertEqual([r["status"] for r in self.reports(number)], ["accepted", "completed"])
+        self.assertEqual(self.calls, 2)
+
+    def test_snapshot_checks_each_reservation_and_fence(self):
+        state = {"queue": [], "modes": {}, "mailbox": {}, "mailbox_reservations": {}}
+        for number, fence, until in [(1, "valid", 10**12), (2, "old", 10**12), (3, "valid", 1)]:
+            key = str(number)
+            state["mailbox"][key] = {"issue_number": number, "fence": "valid"}
+            state["mailbox_reservations"][key] = {"fence": fence, "until": until}
+        queue = jarvis_coordination.snapshot(state)["queue"]
+        self.assertEqual([row["status"] for row in queue], ["running", "queued", "queued"])
+
     def test_receive_dispatch_and_return_with_idempotency(self):
         first = self.send("same")
         second = self.send("same")

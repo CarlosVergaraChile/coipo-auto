@@ -99,9 +99,11 @@ class CoordinationStore:
 
 def snapshot(state):
     queue = {issue: "queued" for issue in state["queue"]}
-    active = state.get("mailbox_reservation") or {}
+    legacy = state.get("mailbox_reservation") or {}
+    reservations = state.get("mailbox_reservations", {})
     verified_agents = set()
-    for record in state.get("mailbox", {}).values():
+    for key, record in state.get("mailbox", {}).items():
+        active = reservations.get(key, legacy)
         result = record.get("result")
         if result and result["status"] == "completed" and record.get("agent"):
             verified_agents.add(record["agent"])
