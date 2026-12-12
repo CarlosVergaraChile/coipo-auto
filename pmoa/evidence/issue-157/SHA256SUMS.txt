@@ -1,0 +1,2 @@
+02580f54d3ef5d39107f965f07e5813f179e37a01c586361e604e45ae4985d65  docs/COIPO-antigravity-role-and-architecture.md
+4d0f3af7795911029af867cc5ee51d5f6467cdac0515bc1ba1c494ef4e5ad6aa  pmoa/evidence/issue-157/health-and-permissions.json

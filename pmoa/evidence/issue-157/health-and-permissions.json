@@ -1,0 +1,46 @@
+{
+  "schema_version": "coipo-issue-157-health-v1",
+  "checked_at_utc": "2026-12-12T23:31:00Z",
+  "request_id": "coipo-antigravity-role-20261212",
+  "agent": "antigravity",
+  "jarvis_frontend": {
+    "url": "https://carlosvergaradelrio.online/jarvis/",
+    "http_status": 200,
+    "content_type": "text/html",
+    "bytes": 5635
+  },
+  "jarvis_backend_cloud_run": {
+    "url": "https://jarvis-backend-3x2dlbf2pa-uc.a.run.app/health",
+    "region": "us-central1",
+    "http_status": 200,
+    "health_payload": {
+      "ok": true,
+      "service": "jarvis-v0.2",
+      "gemini_configured": true,
+      "auth_configured": true,
+      "github_connected": true,
+      "capabilities": {
+        "web_search": true,
+        "claude": true,
+        "openai": true,
+        "deepseek": true,
+        "perplexity": false,
+        "google_drive": true,
+        "onedrive": false,
+        "dropbox": false
+      }
+    }
+  },
+  "local_tools_and_auth": {
+    "agy_cli": "1.5.30",
+    "git_credential_manager": "verified_ok",
+    "gh_cli": "installed_not_logged_in",
+    "gcloud_cli": "not_installed_on_host",
+    "ollama_loopback": {
+      "url": "http://127.0.0.1:11434",
+      "models": ["qwen3:4b", "qwen2.5:1.5b"]
+    },
+    "plugins_oauth": ["gdrive", "gmail", "gdocs", "gsheets", "gslides"]
+  },
+  "secret_values_exposed": 0
+}
