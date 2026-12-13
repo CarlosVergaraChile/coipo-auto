@@ -445,15 +445,17 @@ class LocalTaskExecutor:
                 timeout=min(timeout_s, 150),
                 env=sanitized_subprocess_env(),
             )
-            status = "completed" if proc.returncode == 0 else "failed"
             out = (proc.stdout or "").strip()
+            stderr = (proc.stderr or "").strip()
+            denied = not out or "auto-denied" in stderr.lower() or "permission denied" in stderr.lower()
+            status = "completed" if proc.returncode == 0 and not denied else "failed"
             return {
                 "status": status,
                 "executor_used": f"{agent}:{model_id}",
                 "exit_code": proc.returncode,
                 "output": out,
                 "stderr": (proc.stderr or "").strip(),
-                "error": None if status == "completed" else f"agy_exit={proc.returncode}",
+                "error": None if status == "completed" else ("agy_no_output_or_permission_denied" if denied else f"agy_exit={proc.returncode}"),
                 "result_sha256": _sha256_result(task_id, status, out),
             }
         except Exception as exc:
