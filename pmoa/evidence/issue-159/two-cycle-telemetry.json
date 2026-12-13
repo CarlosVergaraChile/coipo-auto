@@ -1,0 +1,662 @@
+{
+  "cycle_1": {
+    "last_run_id": "capataz-cycle-1-active",
+    "active_tasks": [
+      {
+        "id": "159-162-capataz",
+        "project": "CarlosVergaraChile/coipo-auto",
+        "title": "159-162-capataz",
+        "assigned_agent": "antigravity",
+        "status": "in_progress",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z",
+          "elapsed_seconds": 0
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": [],
+        "lease_id": "be2f3a35e4705802bc9b39092cea6962"
+      },
+      {
+        "id": "129-claude-audit",
+        "project": "CarlosVergaraChile/coipo-auto",
+        "title": "129-claude-audit",
+        "assigned_agent": "claude",
+        "status": "in_progress",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z",
+          "elapsed_seconds": 0
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": [],
+        "lease_id": "fc798e460e1f06f66ed4ba0b2649de3f"
+      },
+      {
+        "id": "151-codex-archive",
+        "project": "CarlosVergaraChile/coipo-auto",
+        "title": "151-codex-archive",
+        "assigned_agent": "codex",
+        "status": "in_progress",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z",
+          "elapsed_seconds": 0
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": [],
+        "lease_id": "0f4466ba0ab7266ba3f0f1ed372d88e7"
+      },
+      {
+        "id": "159-ollama-qa",
+        "project": "CarlosVergaraChile/coipo-auto",
+        "title": "159-ollama-qa",
+        "assigned_agent": "ollama_local",
+        "status": "in_progress",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z",
+          "elapsed_seconds": 0
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": [],
+        "lease_id": "9c638ccecbaf50f11cc37950c5725bde"
+      },
+      {
+        "id": "129",
+        "project": "HealthEye R7",
+        "title": "Validacion cientifica R7 y matriz 46 pruebas",
+        "assigned_agent": "claude",
+        "status": "blocked",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z"
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": []
+      },
+      {
+        "id": "136",
+        "project": "COIPO Metodologia",
+        "title": "Estandar estadistico 30 replicas e IC 95%",
+        "assigned_agent": "claude",
+        "status": "blocked",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z"
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": []
+      },
+      {
+        "id": "coipo-continuity-engine",
+        "project": "COIPO Core",
+        "title": "Continuidad permanente entre agentes y verificacion de respaldos",
+        "assigned_agent": "antigravity",
+        "status": "in_progress",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:19:19.792701Z"
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": []
+      }
+    ],
+    "pending_approvals": [],
+    "evidence": [],
+    "telemetry_updated_at_utc": "2026-12-13T01:19:19.792701Z",
+    "capataz_cycle": 1,
+    "agent_gauges": [
+      {
+        "agent_id": "antigravity",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 3,
+        "effective_capacity": 3,
+        "wip_count": 1,
+        "queued_count": 3,
+        "blocked_count": 0,
+        "effective_state": "busy",
+        "load_pct": 33.3,
+        "last_heartbeat_utc": "2026-12-13T01:19:19.792701Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 900,
+        "active_tasks": [
+          {
+            "task_id": "159-162-capataz",
+            "request_id": "coipo-capataz-p0-20261212",
+            "lease_id": "be2f3a35e4705802bc9b39092cea6962",
+            "fence": 1,
+            "elapsed_seconds": 0,
+            "expires_in_seconds": 900
+          }
+        ],
+        "quota": {
+          "pool": "Gemini Models",
+          "weekly_remaining_pct": 62,
+          "weekly_reset_utc": "2026-12-19T16:47:40Z",
+          "five_hour_remaining_pct": 22,
+          "five_hour_reset_utc": "2026-12-13T02:47:40Z",
+          "source": "agy usage",
+          "verified_at_utc": "2026-12-13T01:19:26.617904Z"
+        },
+        "blocker_reason": null,
+        "last_evidence": "14/14 pruebas PASS, capturas 1440px/390px y ficha tecnica comercial (PR #5)"
+      },
+      {
+        "agent_id": "claude",
+        "classification": "on_demand_verified",
+        "nominal_capacity": 1,
+        "effective_capacity": 1,
+        "wip_count": 1,
+        "queued_count": 0,
+        "blocked_count": 2,
+        "effective_state": "busy",
+        "load_pct": 100.0,
+        "last_heartbeat_utc": "2026-12-13T01:19:19.792701Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 600,
+        "active_tasks": [
+          {
+            "task_id": "129-claude-audit",
+            "request_id": "capataz-129-claude",
+            "lease_id": "fc798e460e1f06f66ed4ba0b2649de3f",
+            "fence": 1,
+            "elapsed_seconds": 0,
+            "expires_in_seconds": 600
+          }
+        ],
+        "quota": {
+          "pool": "Claude and GPT models",
+          "weekly_remaining_pct": 97,
+          "weekly_reset_utc": "2026-12-20T01:17:09Z",
+          "five_hour_remaining_pct": 94,
+          "five_hour_reset_utc": "2026-12-13T06:17:09Z",
+          "source": "agy usage",
+          "verified_at_utc": "2026-12-13T01:19:26.617904Z"
+        },
+        "blocker_reason": null,
+        "last_evidence": null
+      },
+      {
+        "agent_id": "codex",
+        "classification": "on_demand_verified",
+        "nominal_capacity": 2,
+        "effective_capacity": 2,
+        "wip_count": 1,
+        "queued_count": 1,
+        "blocked_count": 0,
+        "effective_state": "busy",
+        "load_pct": 50.0,
+        "last_heartbeat_utc": "2026-12-13T01:19:19.792701Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 600,
+        "active_tasks": [
+          {
+            "task_id": "151-codex-archive",
+            "request_id": "capataz-151-codex",
+            "lease_id": "0f4466ba0ab7266ba3f0f1ed372d88e7",
+            "fence": 1,
+            "elapsed_seconds": 0,
+            "expires_in_seconds": 600
+          }
+        ],
+        "quota": {
+          "status": "verified_available",
+          "source": "ChatGPT subscription codex-cli 0.175.0",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": null,
+        "last_evidence": null
+      },
+      {
+        "agent_id": "deepseek",
+        "classification": "manual_only",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": "2026-12-12T21:59:45.242910Z",
+        "heartbeat_age_seconds": 11975,
+        "heartbeat_ttl_seconds": 900,
+        "active_tasks": [],
+        "quota": {
+          "status": "unknown",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "no_local_cli_and_DEEPSEEK_API_KEY_unset",
+        "last_evidence": null
+      },
+      {
+        "agent_id": "gemini",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 2,
+        "effective_capacity": 2,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "available",
+        "load_pct": 0.0,
+        "last_heartbeat_utc": "2026-12-13T01:19:19.792701Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 1200,
+        "active_tasks": [],
+        "quota": {
+          "pool": "Gemini Models",
+          "weekly_remaining_pct": 62,
+          "weekly_reset_utc": "2026-12-19T16:47:40Z",
+          "five_hour_remaining_pct": 22,
+          "five_hour_reset_utc": "2026-12-13T02:47:40Z",
+          "source": "agy usage",
+          "verified_at_utc": "2026-12-13T01:19:26.617904Z"
+        },
+        "blocker_reason": null,
+        "last_evidence": null
+      },
+      {
+        "agent_id": "meta_ai",
+        "classification": "manual_only",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": null,
+        "heartbeat_age_seconds": null,
+        "heartbeat_ttl_seconds": null,
+        "active_tasks": [],
+        "quota": {
+          "status": "unknown",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "external_web_only_no_authorized_cli_or_api",
+        "last_evidence": null
+      },
+      {
+        "agent_id": "ollama_local",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 2,
+        "effective_capacity": 2,
+        "wip_count": 1,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "busy",
+        "load_pct": 50.0,
+        "last_heartbeat_utc": "2026-12-13T01:19:19.792701Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 600,
+        "active_tasks": [
+          {
+            "task_id": "159-ollama-qa",
+            "request_id": "capataz-159-ollama",
+            "lease_id": "9c638ccecbaf50f11cc37950c5725bde",
+            "fence": 1,
+            "elapsed_seconds": 0,
+            "expires_in_seconds": 600
+          }
+        ],
+        "quota": {
+          "status": "verified_available",
+          "source": "Local Lenovo T495 loopback-only",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": null,
+        "last_evidence": null
+      },
+      {
+        "agent_id": "perplexity",
+        "classification": "frozen_by_policy",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 2,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": "2026-12-12T21:59:45.244913Z",
+        "heartbeat_age_seconds": 11975,
+        "heartbeat_ttl_seconds": 900,
+        "active_tasks": [],
+        "quota": {
+          "status": "verified_available",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "frozen_until_2026-12-19",
+        "last_evidence": null
+      },
+      {
+        "agent_id": "work",
+        "classification": "manual_only",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 4,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": null,
+        "heartbeat_age_seconds": null,
+        "heartbeat_ttl_seconds": null,
+        "active_tasks": [],
+        "quota": {
+          "status": "unknown",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "no_local_work_daemon_on_host",
+        "last_evidence": null
+      }
+    ],
+    "board_summary": {
+      "total_wip": 4,
+      "agents_ready": 5,
+      "agents_unknown": 4,
+      "agents_blocked": 0
+    }
+  },
+  "cycle_2": {
+    "last_run_id": "capataz-cycle-2-completed",
+    "active_tasks": [
+      {
+        "id": "129",
+        "project": "HealthEye R7",
+        "title": "Validacion cientifica R7 y matriz 46 pruebas",
+        "assigned_agent": "claude",
+        "status": "blocked",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:21:36.986398Z"
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": []
+      },
+      {
+        "id": "136",
+        "project": "COIPO Metodologia",
+        "title": "Estandar estadistico 30 replicas e IC 95%",
+        "assigned_agent": "claude",
+        "status": "blocked",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:21:36.986398Z"
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": []
+      },
+      {
+        "id": "coipo-continuity-engine",
+        "project": "COIPO Core",
+        "title": "Continuidad permanente entre agentes y verificacion de respaldos",
+        "assigned_agent": "antigravity",
+        "status": "in_progress",
+        "blocked_by": [],
+        "timestamps": {
+          "updated_at": "2026-12-13T01:21:36.986398Z"
+        },
+        "attempt_count": 1,
+        "max_attempts": 3,
+        "correction_cycles": 0,
+        "approval_history": []
+      }
+    ],
+    "pending_approvals": [],
+    "evidence": [],
+    "telemetry_updated_at_utc": "2026-12-13T01:21:36.986398Z",
+    "capataz_cycle": 2,
+    "agent_gauges": [
+      {
+        "agent_id": "antigravity",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 3,
+        "effective_capacity": 3,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "available",
+        "load_pct": 0.0,
+        "last_heartbeat_utc": "2026-12-13T01:21:34.986398Z",
+        "heartbeat_age_seconds": 2,
+        "heartbeat_ttl_seconds": 900,
+        "active_tasks": [],
+        "quota": {
+          "pool": "Gemini Models",
+          "weekly_remaining_pct": 61,
+          "weekly_reset_utc": "2026-12-19T16:47:40Z",
+          "five_hour_remaining_pct": 21,
+          "five_hour_reset_utc": "2026-12-13T02:47:40Z",
+          "source": "agy usage",
+          "verified_at_utc": "2026-12-13T01:21:41.289764Z"
+        },
+        "blocker_reason": null,
+        "last_evidence": "Motor Capataz, relojitos cockpit, manual institucional y auditoria #162 entregados"
+      },
+      {
+        "agent_id": "claude",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 1,
+        "effective_capacity": 1,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 2,
+        "effective_state": "available",
+        "load_pct": 0.0,
+        "last_heartbeat_utc": "2026-12-13T01:21:36.986398Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 1200,
+        "active_tasks": [],
+        "quota": {
+          "pool": "Claude and GPT models",
+          "weekly_remaining_pct": 94,
+          "weekly_reset_utc": "2026-12-20T01:17:09Z",
+          "five_hour_remaining_pct": 87,
+          "five_hour_reset_utc": "2026-12-13T06:17:09Z",
+          "source": "agy usage",
+          "verified_at_utc": "2026-12-13T01:21:41.289764Z"
+        },
+        "blocker_reason": null,
+        "last_evidence": "Protocolo validacion #129 generado y guardado en pmoa/evidence/issue-129/claude-audit-20261212.md"
+      },
+      {
+        "agent_id": "codex",
+        "classification": "on_demand_verified",
+        "nominal_capacity": 2,
+        "effective_capacity": 2,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "available",
+        "load_pct": 0.0,
+        "last_heartbeat_utc": "2026-12-13T01:21:36.986398Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 1200,
+        "active_tasks": [],
+        "quota": {
+          "status": "verified_available",
+          "source": "ChatGPT subscription codex-cli 0.175.0",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": null,
+        "last_evidence": "Codex confirmo pauta archivo #150/#151 (AAAA-MM-DD_producto_agente_version, carpetas Drive privadas)"
+      },
+      {
+        "agent_id": "deepseek",
+        "classification": "manual_only",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": "2026-12-12T21:59:45.242910Z",
+        "heartbeat_age_seconds": 12112,
+        "heartbeat_ttl_seconds": 900,
+        "active_tasks": [],
+        "quota": {
+          "status": "unknown",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "no_local_cli_and_DEEPSEEK_API_KEY_unset",
+        "last_evidence": null
+      },
+      {
+        "agent_id": "gemini",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 2,
+        "effective_capacity": 2,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "available",
+        "load_pct": 0.0,
+        "last_heartbeat_utc": "2026-12-13T01:21:36.986398Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 1200,
+        "active_tasks": [],
+        "quota": {
+          "pool": "Gemini Models",
+          "weekly_remaining_pct": 61,
+          "weekly_reset_utc": "2026-12-19T16:47:40Z",
+          "five_hour_remaining_pct": 21,
+          "five_hour_reset_utc": "2026-12-13T02:47:40Z",
+          "source": "agy usage",
+          "verified_at_utc": "2026-12-13T01:21:41.289764Z"
+        },
+        "blocker_reason": null,
+        "last_evidence": null
+      },
+      {
+        "agent_id": "meta_ai",
+        "classification": "manual_only",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": null,
+        "heartbeat_age_seconds": null,
+        "heartbeat_ttl_seconds": null,
+        "active_tasks": [],
+        "quota": {
+          "status": "unknown",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "external_web_only_no_authorized_cli_or_api",
+        "last_evidence": null
+      },
+      {
+        "agent_id": "ollama_local",
+        "classification": "autonomous_verified",
+        "nominal_capacity": 2,
+        "effective_capacity": 2,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "available",
+        "load_pct": 0.0,
+        "last_heartbeat_utc": "2026-12-13T01:21:36.986398Z",
+        "heartbeat_age_seconds": 0,
+        "heartbeat_ttl_seconds": 1200,
+        "active_tasks": [],
+        "quota": {
+          "status": "verified_available",
+          "source": "Local Lenovo T495 loopback-only",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": null,
+        "last_evidence": "Validacion JSON cockpit_summary OK (unknown_agents_count=4, wip_total=4, 11.65 tok/s)"
+      },
+      {
+        "agent_id": "perplexity",
+        "classification": "frozen_by_policy",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": "2026-12-12T21:59:45.244913Z",
+        "heartbeat_age_seconds": 12112,
+        "heartbeat_ttl_seconds": 900,
+        "active_tasks": [],
+        "quota": {
+          "status": "verified_available",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "frozen_until_2026-12-19",
+        "last_evidence": null
+      },
+      {
+        "agent_id": "work",
+        "classification": "manual_only",
+        "nominal_capacity": 1,
+        "effective_capacity": 0,
+        "wip_count": 0,
+        "queued_count": 0,
+        "blocked_count": 0,
+        "effective_state": "DESCONOCIDO",
+        "load_pct": null,
+        "last_heartbeat_utc": null,
+        "heartbeat_age_seconds": null,
+        "heartbeat_ttl_seconds": null,
+        "active_tasks": [],
+        "quota": {
+          "status": "unknown",
+          "source": "unknown",
+          "weekly_remaining_pct": null,
+          "five_hour_remaining_pct": null
+        },
+        "blocker_reason": "no_local_work_daemon_on_host",
+        "last_evidence": null
+      }
+    ],
+    "board_summary": {
+      "total_wip": 0,
+      "agents_ready": 5,
+      "agents_unknown": 4,
+      "agents_blocked": 0
+    }
+  }
+}

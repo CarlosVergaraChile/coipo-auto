@@ -101,3 +101,17 @@
   - **AquaEye (`AquaEye`):** [PR #5](https://github.com/CarlosVergaraChile/AquaEye/pull/5) sobre PR `#4` (`51052ea`) — `14/14` tests + capturas `1440px`/`390px` + `docs/FICHA_TECNICA.md`.
   - **HealthEye (`healtheye-lab`):** [PR #39](https://github.com/CarlosVergaraChile/healtheye-lab/pull/39) (`gemini/healtheye-candidate-verification` @ `12bfb514`) sobre `main` sin modificar `codex/portfolio-20261212-candidate` (`428f154`). **HALLAZGO CRÍTICO (`NO FUSIONAR 428f154 TAL CUAL`)**: el merge pulpo `428f154` revirtió los **7 archivos `r7_2a2/` de PR #36** a `origin/main` (7/15 fallos en `issue-128/SHA256SUMS`; defectos F1/F2/F8/F9 reproducidos), omite PR `#33` (`crosscheck_visual203.js`) y falla `tests/verify_mejoras.js` (`15/17` Node PASS Windows, `16/17` LF). Confirmada identidad SHA-256 REM20 de PR `#148`.
 
+---
+
+## 7. Activación P0 Capataz Operativo (`#159`, `#162`, `#164` · `2026-12-13T01:20Z`)
+
+- **Motor y relojitos activos:** `pmoa/capataz.py` alimenta `pmoa/state/continuity_registry.json`, `pmoa/state/cockpit_summary.json` (dos ciclos consecutivos verificados: `capataz-cycle-1-active` con `WIP=4` -> `capataz-cycle-2-completed` con `WIP=0`) y la vista de relojitos SVG en `docs/index.html` (mostrando `DESCONOCIDO` ante heartbeat expirado).
+- **Ejecución individual comprobada en vivo (cero gasto adicional):**
+  - **Gemini (`agy.exe --model gemini-4-hydrogen-low`):** `autonomous_verified` (27s, `agy usage`: `63%` semanal / `26%` 5h).
+  - **Claude (`agy.exe --model claude-sonnet-5-5-low`):** `on_demand_verified` (26s, `agy usage`: `100%` semanal / `100%` 5h) — ejecutado protocolo de validación `#129` (`pmoa/evidence/issue-129/claude-audit-20261212.md`).
+  - **Codex (`codex.CMD 0.175.0`, `gpt-6-luna`):** `on_demand_verified` (17s, `Logged in using ChatGPT`) — verificada pauta de archivo `#151` (`pmoa/evidence/issue-151/codex-archive-ack.json`).
+  - **Ollama local (`127.0.0.1:11434`, `qwen2.5:1.5b`):** `autonomous_verified` (2.98s / 7.89s QA `cockpit_summary`).
+  - **Paperclip RC1 (`#164`):** PR `#167` (`gemini/paperclip-verification`) con correcciones y `23/23` pruebas loopback; binario Linux `paperclipai@2026.1207.0` pendiente de runner `ubuntu-24.04`.
+  - **Manual / congelados (`DESCONOCIDO` en relojitos):** `DeepSeek`, `Meta AI`, `Work` (`manual_only`, sin CLI/API autorizada local) y `Perplexity` (`frozen_until_2026-12-19`).
+
+

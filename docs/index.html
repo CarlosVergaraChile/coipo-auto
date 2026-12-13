@@ -7,7 +7,7 @@
 <title>PMO Cockpit</title>
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#18342f;background:#f2f6f2;--green:#075c49;--line:#d5e0da}
-*{box-sizing:border-box}body{margin:0}header{padding:2rem 1rem;background:#103b35;color:#f2fff7}header,main{padding-inline:max(1rem,calc((100vw - 1100px)/2))}header a{color:#a9e9cb}h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.05;margin:.4rem 0}h2{line-height:1.2}main{display:grid;gap:1rem;padding-block:1rem}.cols{display:grid;gap:1rem}section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;min-width:0}label{font-weight:700}textarea,input{width:100%;padding:.8rem;border:1px solid #94aaa1;border-radius:9px;font:inherit;color:inherit;background:#fcfefc}textarea{resize:vertical}button,.button{display:inline-flex;justify-content:center;align-items:center;min-height:50px;padding:.7rem 1rem;border:1px solid #b7c8bf;border-radius:9px;background:#fff;color:#173c34;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}button:hover,.button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #16856b;outline-offset:2px}.primary{background:var(--green);color:white;border-color:var(--green)}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}.actions>*{flex:1 1 180px}.muted,.status{color:#4d6560;font-size:.92rem}.status:empty{display:none}.rules{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border-radius:9px;background:#eef4ef;font-size:.92rem}.queue{padding:0;list-style:none}.queue li{border-top:1px solid var(--line);padding:.8rem 0}.queue p{margin:.3rem 0}.yes{color:#075c3c;background:#e5f5eb}.no{color:#8a2e24;background:#fff0ed}@media(min-width:850px){.cols{grid-template-columns:1.2fr .8fr}main{grid-template-columns:1.35fr 1fr;align-items:start}main>.cols{grid-column:1}main>section{grid-column:2;grid-row:1}}
+*{box-sizing:border-box}body{margin:0}header{padding:2rem 1rem;background:#103b35;color:#f2fff7}header,main{padding-inline:max(1rem,calc((100vw - 1100px)/2))}header a{color:#a9e9cb}h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.05;margin:.4rem 0}h2{line-height:1.2}main{display:grid;gap:1rem;padding-block:1rem}.cols{display:grid;gap:1rem}section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;min-width:0}label{font-weight:700}textarea,input{width:100%;padding:.8rem;border:1px solid #94aaa1;border-radius:9px;font:inherit;color:inherit;background:#fcfefc}textarea{resize:vertical}button,.button{display:inline-flex;justify-content:center;align-items:center;min-height:50px;padding:.7rem 1rem;border:1px solid #b7c8bf;border-radius:9px;background:#fff;color:#173c34;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}button:hover,.button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #16856b;outline-offset:2px}.primary{background:var(--green);color:white;border-color:var(--green)}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}.actions>*{flex:1 1 180px}.muted,.status{color:#4d6560;font-size:.92rem}.status:empty{display:none}.rules{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border-radius:9px;background:#eef4ef;font-size:.92rem}.queue{padding:0;list-style:none}.queue li{border-top:1px solid var(--line);padding:.8rem 0}.queue p{margin:.3rem 0}.yes{color:#075c3c;background:#e5f5eb}.no{color:#8a2e24;background:#fff0ed}.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin-top:.8rem}.gauge-card{border:1px solid var(--line);border-radius:10px;padding:.8rem;background:#fbfdfb;display:grid;gap:.35rem}.gauge-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.gauge-ring{width:54px;height:54px;flex:0 0 auto}.badge{font-size:.78rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:#e8efec;color:#18342f}.badge.unknown{background:#fff4db;color:#7a4f01}.badge.blocked{background:#fff0ed;color:#8a2e24}@media(min-width:850px){.cols{grid-template-columns:1.2fr .8fr}main{grid-template-columns:1.35fr 1fr;align-items:start}main>.cols{grid-column:1}main>section{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
@@ -39,6 +39,11 @@
 <pre class="rules" id="rules">Cargando reglas operativas…</pre>
 <div class="actions"><button id="copy-rules" type="button">Copiar regla en 1 clic</button><a class="button" href="rules.txt">Abrir texto plano</a></div>
 <p class="status" id="rules-status" role="status"></p>
+</section>
+<section style="grid-column:1 / -1">
+<h2>Carga y relojitos por agente (Capataz COIPO)</h2>
+<p class="muted" id="capataz-meta">Cargando telemetría de agentes…</p>
+<div class="gauges" id="capataz-gauges"></div>
 </section>
 </main>
 <script>
@@ -94,6 +99,48 @@ function render(){
 $("add-issue").addEventListener("click",()=>{const number=$("issue-number").value.trim();if(!validNumber.test(number)){$("queue-status").textContent="Escribe un número de Issue válido.";return}if(items.some(x=>x.number===number)){$("queue-status").textContent="Ese Issue ya está en la bandeja.";return}items.unshift({number,label:null});save();$("issue-number").value="";$("queue-status").textContent="Issue añadido a la bandeja local.";render()});
 $("copy-rules").addEventListener("click",()=>{if(ruleText)void copy(ruleText,$("rules-status"),"Regla operativa copiada.")});
 fetch("rules.txt").then(r=>{if(!r.ok)throw Error("No se pudo leer rules.txt");return r.text()}).then(text=>{ruleText=text;$("rules").textContent=text}).catch(()=>{$("rules").textContent="Consulta el archivo rules.txt del repositorio."});
+function renderGauges(data){
+ const meta=$("capataz-meta"),box=$("capataz-gauges");
+ box.replaceChildren();
+ const gauges=Array.isArray(data&&data.agent_gauges)?data.agent_gauges:[];
+ meta.textContent=data?"Run "+(data.last_run_id||"DESCONOCIDO")+" · Ciclo "+(data.capataz_cycle??"—")+" · Actualizado "+(data.telemetry_updated_at_utc||"—"):"Telemetría no disponible.";
+ if(!gauges.length){const p=document.createElement("p");p.className="muted";p.textContent="Sin datos de agentes verificados.";box.append(p);return}
+ for(const g of gauges){
+  const unknown=g.load_pct===null||g.load_pct===undefined||g.effective_state==="DESCONOCIDO";
+  const pct=unknown?0:Math.max(0,Math.min(100,Number(g.load_pct)));
+  const r=20,c=2*Math.PI*r,off=c*(1-pct/100);
+  const card=document.createElement("article");card.className="gauge-card";
+  const head=document.createElement("div");head.className="gauge-head";
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 54 54");svg.setAttribute("class","gauge-ring");svg.setAttribute("aria-hidden","true");
+  const bg=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  bg.setAttribute("cx","27");bg.setAttribute("cy","27");bg.setAttribute("r",String(r));bg.setAttribute("fill","none");bg.setAttribute("stroke","#dce6e0");bg.setAttribute("stroke-width","6");
+  const fg=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  fg.setAttribute("cx","27");fg.setAttribute("cy","27");fg.setAttribute("r",String(r));fg.setAttribute("fill","none");
+  fg.setAttribute("stroke",unknown?"#b58105":(g.effective_state==="blocked"?"#8a2e24":"#075c49"));
+  fg.setAttribute("stroke-width","6");fg.setAttribute("stroke-dasharray",c.toFixed(1));fg.setAttribute("stroke-dashoffset",off.toFixed(1));
+  fg.setAttribute("transform","rotate(-90 27 27)");
+  const txt=document.createElementNS("http://www.w3.org/2000/svg","text");
+  txt.setAttribute("x","27");txt.setAttribute("y","31");txt.setAttribute("text-anchor","middle");txt.setAttribute("font-size","11");txt.setAttribute("font-weight","700");txt.setAttribute("fill","#18342f");
+  txt.textContent=unknown?"?":Math.round(pct)+"%";
+  svg.append(bg,fg,txt);
+  const titleBox=document.createElement("div");
+  const name=document.createElement("strong");name.textContent=g.agent_id;
+  const badge=document.createElement("span");badge.className="badge"+(unknown?" unknown":(g.effective_state==="blocked"?" blocked":""));
+  badge.textContent=unknown?"DESCONOCIDO":g.effective_state;
+  titleBox.append(name,document.createElement("br"),badge);
+  head.append(titleBox,svg);
+  const info=document.createElement("div");info.className="muted";
+  const wipLine="WIP "+g.wip_count+" / cap ef. "+g.effective_capacity+" (nom "+g.nominal_capacity+") · cola "+(g.queued_count||0);
+  const hbLine="HB: "+(g.heartbeat_age_seconds!==null&&g.heartbeat_age_seconds!==undefined?g.heartbeat_age_seconds+"s":"DESCONOCIDO");
+  const q=g.quota||{};
+  const qLine="Cuota: "+(q.five_hour_remaining_pct!==null&&q.five_hour_remaining_pct!==undefined?("5h "+q.five_hour_remaining_pct+"% / sem "+(q.weekly_remaining_pct??"—")+"%"):"desconocida");
+  const tLine=Array.isArray(g.active_tasks)&&g.active_tasks.length?("En curso: "+g.active_tasks.map(t=>t.task_id+" ("+t.elapsed_seconds+"s)").join(", ")):(g.blocker_reason?"Bloqueo: "+g.blocker_reason:"Sin tarea activa");
+  info.append(wipLine,document.createElement("br"),hbLine," · ",qLine,document.createElement("br"),tLine);
+  card.append(head,info);box.append(card);
+ }
+}
+fetch("../pmoa/state/cockpit_summary.json").then(r=>{if(!r.ok)throw Error("Sin snapshot");return r.json()}).then(renderGauges).catch(()=>{renderGauges(null)});
 render();refresh();
 </script>
 </body>
