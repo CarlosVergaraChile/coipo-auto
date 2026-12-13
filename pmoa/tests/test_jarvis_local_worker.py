@@ -231,7 +231,7 @@ class JarvisLocalWorkerTest(unittest.TestCase):
         self.assertTrue(client.check_watchdog(now_ts=client._last_loop_ts + 0.5))
         self.assertFalse(client.check_watchdog(now_ts=client._last_loop_ts + 2.0))
 
-    def _start_test_server(self):
+    def _start_test_server(self, *, mcp_clock=None):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         tmp_path = Path(tmp.name)
@@ -241,11 +241,15 @@ class JarvisLocalWorkerTest(unittest.TestCase):
             "JARVIS_WORKER_TOKEN": "wrk-tok-182",
             "JARVIS_SIGNING_SECRET": "sig-secret-182-1234567890",
         }
+        app_kwargs = {}
+        if mcp_clock is not None:
+            app_kwargs["mcp_clock"] = mcp_clock
         app = jarvis_server.JarvisApp(
             env=env,
             state_file=tmp_path / "state.json",
             memory_file=tmp_path / "memory.json",
             relay_file=tmp_path / "relay.json",
+            **app_kwargs,
         )
         server = ThreadingHTTPServer(("127.0.0.1", 0), jarvis_server.make_handler(app))
         self.addCleanup(server.server_close)
@@ -483,6 +487,133 @@ class JarvisLocalWorkerTest(unittest.TestCase):
         res = slot2.run_once()
         self.assertTrue(res["memory_guarded"])
         self.assertFalse(res["polled"])
+
+    def test_keepalive_advances_heartbeat_and_lease_during_long_running_task(self):
+        import time
+
+        clock_now = [1000.0]
+        env, base, opener = self._start_test_server(mcp_clock=lambda: clock_now[0])
+        long_entered = threading.Event()
+        release_long = threading.Event()
+
+        class BlockingExecutor(worker.LocalTaskExecutor):
+            def execute(self, task):
+                if task["prompt"] == "long-ka":
+                    long_entered.set()
+                    release_long.wait(timeout=6.0)
+                    return {
+                        "status": "completed",
+                        "executor_used": "system_info",
+                        "exit_code": 0,
+                        "output": "long-ka-done",
+                        "stderr": "",
+                        "error": None,
+                        "result_sha256": "sha-long-ka",
+                    }
+                return {
+                    "status": "completed",
+                    "executor_used": "system_info",
+                    "exit_code": 0,
+                    "output": "other-done",
+                    "stderr": "",
+                    "error": None,
+                    "result_sha256": "sha-other",
+                }
+
+        pool = worker.MultiSlotWorkerPool(
+            base,
+            env["JARVIS_WORKER_TOKEN"],
+            base_worker_id="lenovo-ka",
+            max_slots=2,
+            executor_factory=lambda: BlockingExecutor(loopback_opener=FakeLoopbackOpener()),
+            opener_factory=lambda: build_opener(ProxyHandler({})),
+            idle_interval=0.04,
+            burst_interval=0.04,
+            keepalive_interval=0.04,
+            min_free_ram_mb=2048,
+            memory_probe=lambda: 5000,
+        )
+
+        # Record baseline heartbeats for both slots before starting the long blocking task.
+        pool.send_heartbeats("idle")
+        pre_workers = {
+            w["worker_id"]: w
+            for w in self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_list_workers", {})["workers"]
+        }
+        self.assertEqual(pre_workers["lenovo-ka-slot-1"]["last_heartbeat_ts"], 1000.0)
+        self.assertEqual(pre_workers["lenovo-ka-slot-2"]["last_heartbeat_ts"], 1000.0)
+
+        clock_now[0] = 1010.0
+        t_long = self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_dispatch_task", {
+            "agent": "system_info",
+            "prompt": "long-ka",
+            "timeout_seconds": 30,
+            "wait_seconds": 0,
+        })["task"]["task_id"]
+
+        pool_thread = threading.Thread(target=pool.run_forever, daemon=True)
+        pool_thread.start()
+        try:
+            self.assertTrue(long_entered.wait(timeout=4.0))
+            cur_task = self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_get_task", {"task_id": t_long})["task"]
+            self.assertEqual(cur_task["status"], "running")
+            owner = cur_task["worker_id"]
+            self.assertIn(owner, ("lenovo-ka-slot-1", "lenovo-ka-slot-2"))
+            workers = {
+                w["worker_id"]: w
+                for w in self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_list_workers", {})["workers"]
+            }
+            prev_hb = workers[owner]["last_heartbeat_ts"]
+            prev_lease = cur_task["leased_until_ts"]
+            self.assertGreater(prev_hb, pre_workers[owner]["last_heartbeat_ts"])
+            self.assertEqual(prev_lease, 1130.0)
+
+            # Advance controlled server clock across 3 keepalive renewals (1150s > initial 1130s lease).
+            for target_ts in (1060.0, 1105.0, 1150.0):
+                clock_now[0] = target_ts
+                deadline = time.time() + 2.0
+                cur_hb = prev_hb
+                cur_lease = prev_lease
+                cur_worker = workers[owner]
+                while time.time() < deadline:
+                    cur_task = self._mcp_call(
+                        base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_get_task", {"task_id": t_long}
+                    )["task"]
+                    workers = {
+                        w["worker_id"]: w
+                        for w in self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_list_workers", {})["workers"]
+                    }
+                    cur_worker = workers[owner]
+                    cur_hb = cur_worker["last_heartbeat_ts"]
+                    cur_lease = cur_task["leased_until_ts"]
+                    if cur_hb >= target_ts and cur_lease >= target_ts + 90.0:
+                        break
+                    time.sleep(0.02)
+
+                self.assertEqual(cur_task["status"], "running")
+                self.assertEqual(cur_task["worker_id"], owner)
+                self.assertTrue(cur_worker["online"])
+                self.assertEqual(cur_worker["status"], f"running:{t_long}")
+                self.assertGreater(cur_hb, prev_hb)
+                self.assertGreater(cur_lease, prev_lease)
+                prev_hb = cur_hb
+                prev_lease = cur_lease
+
+            release_long.set()
+            deadline = time.time() + 4.0
+            while time.time() < deadline:
+                done_task = self._mcp_call(
+                    base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_get_task", {"task_id": t_long}
+                )["task"]
+                if done_task["status"] == "completed":
+                    break
+                time.sleep(0.03)
+            self.assertEqual(done_task["status"], "completed")
+            self.assertEqual(done_task["output"], "long-ka-done")
+        finally:
+            release_long.set()
+            pool.stop()
+            pool_thread.join(timeout=2.0)
 
 
 if __name__ == "__main__":
