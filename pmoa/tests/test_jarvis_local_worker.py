@@ -343,7 +343,7 @@ class JarvisLocalWorkerTest(unittest.TestCase):
                     self.assert_true = release_long.wait(timeout=5.0)
                     return {
                         "status": "completed",
-                        "executor_used": "codex",
+                        "executor_used": "system_info",
                         "exit_code": 0,
                         "output": "long-done",
                         "stderr": "",
@@ -374,7 +374,7 @@ class JarvisLocalWorkerTest(unittest.TestCase):
             memory_probe=lambda: 5000,
         )
         t_long = self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_dispatch_task", {
-            "agent": "codex", "prompt": "long-job", "wait_seconds": 0,
+            "agent": "system_info", "prompt": "long-job", "wait_seconds": 0,
         })["task"]["task_id"]
 
         pool_thread = threading.Thread(target=pool.run_forever, daemon=True)
