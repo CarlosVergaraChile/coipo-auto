@@ -114,4 +114,23 @@
   - **Paperclip RC1 (`#164`):** PR `#167` (`gemini/paperclip-verification`) con correcciones y `23/23` pruebas loopback; binario Linux `paperclipai@2026.1207.0` pendiente de runner `ubuntu-24.04`.
   - **Manual / congelados (`DESCONOCIDO` en relojitos):** `DeepSeek`, `Meta AI`, `Work` (`manual_only`, sin CLI/API autorizada local) y `Perplexity` (`frozen_until_2026-12-19`).
 
+---
+
+## 8. Corte de Integración Unificada (`2026-12-13`)
+
+- **Ya integrado en `main` sin despliegues productivos:**
+  - Continuidad, estándares y biblioteca: `#153`, `#154`, `#155` (`6be0fd88`), `#156` (`8793587f`), `#158` (`pmoa/bibliotecaria.py`), `#161` (`af5592b7`, rol permanente Antigravity).
+  - Capataz, Lean y Playbook operativo: `05a31062` (`pmoa/capataz.py`, telemetría `#159`/`#162`, relojitos SVG), `#166` (`39022038`, mandato permanente Lean/TPS/Six Sigma), `#137` (`78611ab7`, `docs/COIPO-antigravity-playbook.md`), `#169` (`668545ff`, evaluación conversores MarkItDown/Docling), `#172` (`4a9d50d0`, aprendizajes diarios `playbook/README.md`), `#174` (`99649caf`, `playbook/collaboration-candidates.json`), más la matriz funcional de 10 dominios `#162` (`playbook/functional-capability-registry.json`).
+- **Frentes activos en paralelo (sin duplicación ni colisión de worktrees):**
+  - `.worktrees/issue-182` (`gemini/182-worker-two-slots`, sesion paralela `COIPO mailbox operational...`): concurrencia de 2 slots en worker local (`#182`).
+  - `.worktrees/issue-181` (`codex/181-commitment-management`, Codex draft `PR #183`): gestión autónoma de compromisos en espera de verificación live de worker.
+  - `coipo-auto#163`: verificación pública web de cargos y canales delegada a Perplexity sin PII (Gmail privado resumido localmente en Drive `05_Correo_y_Evidencia`).
+- **PRs listos retenidos por compuerta de despliegue productivo (`jarvis-cloudrun-deploy.yml` / `pmoa-jarvis-deploy.yml`):**
+  - `PR #167` (`#164` verificación Paperclip RC1, toca `pmoa/jarvis_mailbox_worker.py`).
+  - `PR #179` (`#177` recuperación worker/RelayStore + Telegram institucional, que ya consolida `PR #176` y `PR #178`; toca `pmoa/jarvis_*.py`).
+  - `PR #119` (`#117` consola JARVIS, toca `jarvis/*` y `pmoa/jarvis_server.py`).
+  - Requieren autorización humana expresa antes de fusionar a `main` porque disparan despliegue automático en Cloud Run / Hostinger.
+- **Siguiente cola cloud sin dependencia del worker Lenovo:** `#168` (Finanzas / Fintoc / SII Chile), `#170` (Beneficios académicos), `#171` (Memoria histórica NotebookLM) y `#173` (Capital social / Gmail + WhatsApp sintético).
+
+
 

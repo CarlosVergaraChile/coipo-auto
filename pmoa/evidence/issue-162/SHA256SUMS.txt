@@ -1,2 +1,4 @@
 8a2dfee037ff54342a640f1c18ece4e156efcd5706f8fc4cd092b6fd829e8e1d  pmoa/capataz.py
 4cdddf0846657fd0d604e79a26d97bdd5c0a0f83a04e1f964383e11b44a9ccbd  pmoa/evidence/issue-162/candidate-audit-and-router.json
+02612e09f32602e28b393f462a0785d20491c0b73c46d33f229db1efbdf24c89  playbook/functional-capability-registry.json
+448efd75f4044fce8c78afa8a1499f1a96cdcf6584fe60127d76709e358eadd0  pmoa/evidence/issue-162/functional-registry-expansion.md
