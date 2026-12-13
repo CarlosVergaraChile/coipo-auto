@@ -1,0 +1,27 @@
+{
+  "status": "ok",
+  "decision": "local_ok",
+  "escalated": false,
+  "target": "ollama_local",
+  "reason": "routine_bounded_task",
+  "route": {
+    "decision": "local_ok",
+    "target": "ollama_local",
+    "reason": "routine_bounded_task",
+    "matched_rules": []
+  },
+  "model": "qwen2.5:1.5b",
+  "output": "```json\n{\n  \"valid_schema\": true,\n  \"unknown_agents_count\": 4,\n  \"wip_total\": 4\n}\n```",
+  "parsed": null,
+  "metrics": {
+    "wall_ms": 7886.52,
+    "total_duration_ms": 7840.08,
+    "load_duration_ms": 2543.15,
+    "prompt_eval_count": 97,
+    "prompt_eval_duration_ms": 2544.14,
+    "eval_count": 32,
+    "eval_duration_ms": 2746.19,
+    "tokens_per_sec": 11.65,
+    "done_reason": "stop"
+  }
+}
