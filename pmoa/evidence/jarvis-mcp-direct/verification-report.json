@@ -1,0 +1,113 @@
+{
+  "endpoint_mcp": "https://jarvis-backend-3x2dlbf2pa-uc.a.run.app/mcp",
+  "cloud_run_service": "jarvis-backend (lithe-catbird-498815-t0, us-central1)",
+  "scheduled_task": "COIPO-Jarvis-Worker",
+  "worker_pid_verified": 2996,
+  "listening_ports_count": 0,
+  "verified_at_utc": "2026-12-13T02:08:40Z",
+  "checks": {
+    "unauthenticated_mcp_challenge": {
+      "status": 401,
+      "www_authenticate": "Bearer resource_metadata=\"https://jarvis-backend-3x2dlbf2pa-uc.a.run.app/.well-known/oauth-protected-resource\""
+    },
+    "oauth_discovery_and_dcr": {
+      "protected_resource_status": 200,
+      "authorization_server_status": 200,
+      "dcr_register_status": 201,
+      "dcr_client_id": "mcp_client_e9da32322235cd4c1eee",
+      "authorize_screen_status": 200
+    },
+    "mcp_handshake": {
+      "initialize_status": 200,
+      "protocol_version": "2025-06-18",
+      "session_id": "jarvis-mcp-76868ce52b269d01",
+      "initialized_notification_status": 202,
+      "tools_list_count": 9,
+      "tools": [
+        "jarvis_status",
+        "jarvis_list_workers",
+        "jarvis_dispatch_task",
+        "jarvis_get_task",
+        "jarvis_list_tasks",
+        "jarvis_memory_read",
+        "jarvis_memory_add",
+        "search",
+        "fetch"
+      ]
+    },
+    "worker_registration": {
+      "workers_online": [
+        {
+          "worker_id": "lenovo-cvergara-lenovo",
+          "host": "CVergara-Lenovo",
+          "executors": [
+            "auto",
+            "system_info",
+            "repo_readonly",
+            "ollama",
+            "codex",
+            "gemini",
+            "claude"
+          ],
+          "capabilities": {
+            "host": "CVergara-Lenovo",
+            "os": "Windows 10",
+            "python": "3.12.10",
+            "outbound_only": true,
+            "listening_ports": 0,
+            "zero_extra_cost": true,
+            "repo_root": "C:\\Users\\LENOVO T495\\.gemini\\antigravity\\scratch\\coipo-auto",
+            "repo_readonly_commands": [
+              "branch_list",
+              "capataz_status",
+              "git_log",
+              "git_status",
+              "mailbox_scan"
+            ],
+            "ollama_models": [
+              "qwen3:4b",
+              "qwen2.5:1.5b"
+            ],
+            "agy_path": "C:\\Users\\LENOVO T495\\AppData\\Local\\agy\\bin\\agy.EXE",
+            "codex_path": "C:\\Users\\LENOVO T495\\AppData\\Roaming\\npm\\codex.CMD"
+          },
+          "status": "starting",
+          "outbound_only": true,
+          "listening_ports": 0,
+          "last_heartbeat_ts": 1797127695.8554132,
+          "last_heartbeat_utc": "2026-12-13T02:08:15Z",
+          "heartbeat_age_seconds": 26,
+          "online": true,
+          "effective_status": "starting"
+        }
+      ]
+    },
+    "roundtrip_system_info": {
+      "task_id": "TASK-20261213020843-564870",
+      "worker_id": "lenovo-cvergara-lenovo",
+      "executor_used": "system_info",
+      "status": "completed",
+      "elapsed_seconds": 6.251,
+      "result_sha256": "3b88901c1e90eb4a848246aa1893a05de2c24bbecec34ba4f0eede08e6573625",
+      "output_preview": "{\n  \"ok\": true,\n  \"worker_host\": \"CVergara-Lenovo\",\n  \"os\": \"Windows 10\",\n  \"python\": \"3.12.10\",\n  \"outbound_only\": true,\n  \"listening_ports\": 0,\n  \"zero_extra_cost\": true,\n  \"executors\": [\n    \"auto\",\n    \"system_info\",\n    \"repo_readonly\",\n    \"ollama\",\n    \"codex\",\n    \"gemini\",\n    \"claude\"\n  ],\n  \"ollama_models\": [\n    \"qwen3:4b\",\n    \"qwen2.5:1.5b\"\n  ],\n  \"repo_root\": \"C:\\\\Users\\\\LENOVO T495"
+    },
+    "roundtrip_ollama": {
+      "task_id": "TASK-20261213020853-9cc84d",
+      "worker_id": "lenovo-cvergara-lenovo",
+      "executor_used": "ollama:qwen2.5:1.5b",
+      "status": "completed",
+      "elapsed_seconds": 6.324,
+      "result_sha256": "4949f3744f4a45ba40154f88a8edf86030eb15cabc0b98d5293b8c037d15cd04",
+      "output": "{\n  \"bridge\": \"ok\",\n  \"host\": \"lenovo\"\n}"
+    },
+    "roundtrip_codex": {
+      "task_id": "TASK-20261213020900-c09a70",
+      "worker_id": "lenovo-cvergara-lenovo",
+      "executor_used": "codex",
+      "status": "completed",
+      "elapsed_seconds": 9.151,
+      "result_sha256": "dafbf33d2bdff1380947b374283fe3c6b7ba2e5e5e8b8a2a8a38e7ea10027986",
+      "output": "CODEX_DIRECT_OK"
+    }
+  }
+}
