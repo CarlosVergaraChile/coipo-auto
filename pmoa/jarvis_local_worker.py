@@ -237,10 +237,81 @@ def _sha256_result(task_id, status, output):
 class LocalTaskExecutor:
     """Executes outbound tasks using local zero-extra-cost CLIs/loopback Ollama."""
 
-    def __init__(self, *, repo_root=REPO_ROOT, loopback_opener=None, runner=subprocess.run):
+    def __init__(self, *, repo_root=REPO_ROOT, loopback_opener=None, runner=subprocess.run, executor_cache_ttl=30.0):
         self.repo_root = Path(repo_root)
         self.loopback_opener = loopback_opener or build_opener(ProxyHandler({}))
         self.runner = runner
+        self.executor_cache_ttl = max(0.0, float(executor_cache_ttl))
+        self._exec_cache_lock = threading.Lock()
+        self._exec_cache = None
+
+    def get_executors(self, *, force_refresh=False):
+        now = time.monotonic()
+        with self._exec_cache_lock:
+            if (
+                not force_refresh
+                and self.executor_cache_ttl > 0.0
+                and self._exec_cache is not None
+                and (now - self._exec_cache[2]) < self.executor_cache_ttl
+            ):
+                ex, caps, _ = self._exec_cache
+                return list(ex), dict(caps)
+            ex, caps = detect_executors(loopback_opener=self.loopback_opener)
+            self._exec_cache = (list(ex), dict(caps), now)
+            return list(ex), dict(caps)
+
+    def invalidate_executor_cache(self):
+        with self._exec_cache_lock:
+            self._exec_cache = None
+
+    def _run_subprocess_bounded(self, cmd, *, input_text=None, cwd=None, timeout=90, env=None):
+        if self.runner is not subprocess.run:
+            kwargs = {
+                "cwd": str(cwd) if cwd else None,
+                "capture_output": True,
+                "text": True,
+                "encoding": "utf-8",
+                "errors": "replace",
+                "timeout": timeout,
+                "env": env,
+            }
+            if input_text is not None:
+                kwargs["input"] = input_text
+            return self.runner(cmd, **kwargs)
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE if input_text is not None else subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=str(cwd) if cwd else None,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+        )
+        try:
+            stdout, stderr = proc.communicate(input=input_text, timeout=timeout)
+            return subprocess.CompletedProcess(cmd, proc.returncode, stdout=stdout, stderr=stderr)
+        except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                try:
+                    subprocess.run(
+                        ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                        capture_output=True,
+                        timeout=10,
+                        check=False,
+                    )
+                except Exception:
+                    pass
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            try:
+                proc.communicate(timeout=3)
+            except Exception:
+                pass
+            raise subprocess.TimeoutExpired(cmd, timeout)
 
     def execute(self, task: dict) -> dict:
         task_id = str(task.get("task_id") or "")
@@ -262,31 +333,34 @@ class LocalTaskExecutor:
                 "result_sha256": _sha256_result(task_id, "failed", ""),
             }
 
-        executors, caps = detect_executors(loopback_opener=self.loopback_opener)
+        executors, caps = self.get_executors()
         selected = agent
         if agent == "auto":
             selected = self._choose_auto_executor(prompt, executors)
 
         if selected == "system_info":
-            return self._run_system_info(task_id, executors, caps)
-        if selected == "repo_readonly":
-            return self._run_repo_readonly(task_id, prompt, cwd, timeout_s)
-        if selected == "ollama":
-            return self._run_ollama(task_id, prompt, caps.get("ollama_models") or [], timeout_s)
-        if selected == "codex":
-            return self._run_codex(task_id, prompt, caps.get("codex_path"), cwd, timeout_s)
-        if selected in ("gemini", "claude"):
-            return self._run_agy(task_id, selected, prompt, caps.get("agy_path"), cwd, timeout_s)
-
-        return {
-            "status": "failed",
-            "executor_used": selected,
-            "exit_code": 1,
-            "output": "",
-            "stderr": "",
-            "error": f"unsupported_executor: {selected}",
-            "result_sha256": _sha256_result(task_id, "failed", ""),
-        }
+            result = self._run_system_info(task_id, executors, caps)
+        elif selected == "repo_readonly":
+            result = self._run_repo_readonly(task_id, prompt, cwd, timeout_s)
+        elif selected == "ollama":
+            result = self._run_ollama(task_id, prompt, caps.get("ollama_models") or [], timeout_s)
+        elif selected == "codex":
+            result = self._run_codex(task_id, prompt, caps.get("codex_path"), cwd, timeout_s)
+        elif selected in ("gemini", "claude"):
+            result = self._run_agy(task_id, selected, prompt, caps.get("agy_path"), cwd, timeout_s)
+        else:
+            result = {
+                "status": "failed",
+                "executor_used": selected,
+                "exit_code": 1,
+                "output": "",
+                "stderr": "",
+                "error": f"unsupported_executor: {selected}",
+                "result_sha256": _sha256_result(task_id, "failed", ""),
+            }
+        if result.get("status") == "failed":
+            self.invalidate_executor_cache()
+        return result
 
     def _choose_auto_executor(self, prompt: str, executors: list) -> str:
         low = prompt.lower().strip()
@@ -441,14 +515,10 @@ class LocalTaskExecutor:
                 "result_sha256": _sha256_result(task_id, "failed", ""),
             }
         try:
-            proc = self.runner(
+            proc = self._run_subprocess_bounded(
                 [codex_path, "exec", "-s", "read-only", "--ephemeral", "-"],
-                input=prompt,
-                cwd=str(cwd),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
+                input_text=prompt,
+                cwd=cwd,
                 timeout=min(timeout_s, 180),
                 env=sanitized_subprocess_env(),
             )
@@ -498,13 +568,9 @@ class LocalTaskExecutor:
             f"-p={prompt}",
         ]
         try:
-            proc = self.runner(
+            proc = self._run_subprocess_bounded(
                 cmd,
-                cwd=str(cwd),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
+                cwd=cwd,
                 timeout=min(timeout_s, 150),
                 env=sanitized_subprocess_env(),
             )
@@ -560,6 +626,7 @@ class OutboundWorkerClient:
         parent_worker_id=None,
         min_free_ram_mb=DEFAULT_MIN_FREE_RAM_MB,
         memory_probe=get_available_memory_mb,
+        on_activity=None,
     ):
         self.cloud_url = cloud_url.rstrip("/")
         self.worker_token = worker_token
@@ -580,10 +647,21 @@ class OutboundWorkerClient:
         self.parent_worker_id = parent_worker_id
         self.min_free_ram_mb = int(min_free_ram_mb)
         self.memory_probe = memory_probe
+        self._on_activity = on_activity
+        self._wakeup_event = threading.Event()
         self._last_activity_ts = 0.0
         self._last_loop_ts = time.time()
         self._consecutive_failures = 0
         self._stop_requested = False
+
+    def notify_activity(self, now_ts=None):
+        self._last_activity_ts = float(now_ts) if now_ts is not None else time.time()
+        self._wakeup_event.set()
+
+    def _get_executors(self):
+        if hasattr(self.executor, "get_executors"):
+            return self.executor.get_executors()
+        return detect_executors(loopback_opener=self.executor.loopback_opener)
 
     def _capabilities_payload(self, caps: dict, *, memory_guard_active=False, available_ram_mb=None) -> dict:
         enriched = dict(caps)
@@ -610,7 +688,7 @@ class OutboundWorkerClient:
             return json.loads(resp.read().decode("utf-8"))
 
     def send_heartbeat(self, status="idle", *, memory_guard_active=False, available_ram_mb=None):
-        executors, caps = detect_executors(loopback_opener=self.executor.loopback_opener)
+        executors, caps = self._get_executors()
         if available_ram_mb is None and callable(self.memory_probe):
             available_ram_mb = self.memory_probe()
         return self._post_json(
@@ -627,6 +705,38 @@ class OutboundWorkerClient:
                 ),
             },
         )
+
+    def _post_result_with_retry(self, report: dict, *, max_attempts=3, base_delay=0.5) -> dict:
+        last_exc = None
+        attempts = max(1, int(max_attempts))
+        for attempt in range(1, attempts + 1):
+            try:
+                return self._post_json("/api/worker/result", report, timeout=20.0)
+            except HTTPError as exc:
+                if exc.code == 409:
+                    logging.warning(
+                        "Result conflict (HTTP 409) for task %s on %s; skipping retry",
+                        report.get("task_id"),
+                        self.worker_id,
+                    )
+                    return {"ok": False, "conflict": True, "status_code": 409}
+                if exc.code in (400, 401, 403, 404):
+                    raise
+                last_exc = exc
+            except (URLError, OSError) as exc:
+                last_exc = exc
+            if attempt < attempts:
+                delay = float(base_delay) * (2 ** (attempt - 1))
+                logging.warning(
+                    "Result delivery attempt %d/%d failed for %s (%s); retrying in %.2fs",
+                    attempt,
+                    attempts,
+                    report.get("task_id"),
+                    last_exc,
+                    delay,
+                )
+                time.sleep(delay)
+        raise last_exc
 
     def _run_with_keepalive(self, task: dict) -> dict:
         done = threading.Event()
@@ -675,7 +785,7 @@ class OutboundWorkerClient:
                 "available_ram_mb": avail_mb,
             }
 
-        executors, caps = detect_executors(loopback_opener=self.executor.loopback_opener)
+        executors, caps = self._get_executors()
         poll_res = self._post_json(
             "/api/worker/poll",
             {
@@ -693,7 +803,10 @@ class OutboundWorkerClient:
         if not task:
             return {"polled": True, "task_id": None}
 
-        self._last_activity_ts = time.time()
+        now_act = time.time()
+        self._last_activity_ts = now_act
+        if callable(self._on_activity):
+            self._on_activity(self.worker_id, now_act)
         logging.info("Worker %s claimed task %s (agent=%s)", self.worker_id, task.get("task_id"), task.get("agent"))
         outcome = self._run_with_keepalive(task)
         report = {
@@ -702,7 +815,7 @@ class OutboundWorkerClient:
             "lease_id": task.get("lease_id"),
             **outcome,
         }
-        ack = self._post_json("/api/worker/result", report, timeout=20.0)
+        ack = self._post_result_with_retry(report)
         self._last_activity_ts = time.time()
         self._last_loop_ts = time.time()
         logging.info(
@@ -727,6 +840,7 @@ class OutboundWorkerClient:
 
     def stop(self, *_args):
         self._stop_requested = True
+        self._wakeup_event.set()
 
     def run_forever(self, *, start_watchdog=True):
         self._last_loop_ts = time.time()
@@ -768,7 +882,10 @@ class OutboundWorkerClient:
             deadline = time.time() + sleep_for
             while not self._stop_requested and time.time() < deadline:
                 self._last_loop_ts = time.time()
-                time.sleep(min(0.5, max(0.0, deadline - time.time())))
+                wait_slice = min(0.5, max(0.0, deadline - time.time()))
+                if self._wakeup_event.wait(timeout=wait_slice):
+                    self._wakeup_event.clear()
+                    break
 
 
 class MultiSlotWorkerPool:
@@ -795,6 +912,7 @@ class MultiSlotWorkerPool:
         self.max_slots = max(1, min(MAX_ALLOWED_SLOTS, int(max_slots)))
         self.watchdog_timeout = float(watchdog_timeout)
         self._stop_requested = False
+        self._stop_event = threading.Event()
         self.clients = []
         for idx in range(1, self.max_slots + 1):
             slot_worker_id = self.base_worker_id if self.max_slots == 1 else f"{self.base_worker_id}-slot-{idx}"
@@ -813,8 +931,14 @@ class MultiSlotWorkerPool:
                 parent_worker_id=self.base_worker_id if self.max_slots > 1 else None,
                 min_free_ram_mb=min_free_ram_mb,
                 memory_probe=memory_probe,
+                on_activity=self._broadcast_activity,
             )
             self.clients.append(client)
+
+    def _broadcast_activity(self, source_worker_id, now_ts):
+        for client in self.clients:
+            if client.worker_id != source_worker_id:
+                client.notify_activity(now_ts)
 
     def send_heartbeats(self, status="idle"):
         return {c.worker_id: c.send_heartbeat(status=status) for c in self.clients}
@@ -827,6 +951,7 @@ class MultiSlotWorkerPool:
 
     def stop(self, *_args):
         self._stop_requested = True
+        self._stop_event.set()
         for client in self.clients:
             client.stop()
 
@@ -844,8 +969,7 @@ class MultiSlotWorkerPool:
             t.start()
 
         while not self._stop_requested:
-            time.sleep(min(30.0, max(5.0, self.watchdog_timeout / 6.0)))
-            if self._stop_requested:
+            if self._stop_event.wait(timeout=min(30.0, max(5.0, self.watchdog_timeout / 6.0))):
                 break
             stalled = [c.worker_id for c in self.clients if not c.check_watchdog()]
             if stalled:

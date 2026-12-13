@@ -540,6 +540,181 @@ class JarvisMcpGatewayTest(unittest.TestCase):
         self.assertEqual(st_bad, 409)
         self.assertEqual(json.loads(bad_raw)["error"], "worker_mismatch")
 
+    def test_volatile_ram_telemetry_does_not_trigger_gcs_writes(self):
+        clock_now = [1000.0]
+        app = jarvis_server.JarvisApp(
+            env=self.env,
+            state_file=self.tmp_path / "gcs_vol_state.json",
+            memory_file=self.tmp_path / "gcs_vol_memory.json",
+            relay_file=self.tmp_path / "gcs_vol_relay.json",
+            mcp_clock=lambda: clock_now[0],
+        )
+        relay = app.mcp_gateway.relay
+        relay.bucket = "fake-bucket"
+        stored = {"snapshot": None}
+        gcs_writes = []
+
+        def fake_read():
+            if stored["snapshot"] is None:
+                from pmoa.jarvis_mcp import _default_relay_state
+                return _default_relay_state(), 0
+            return json.loads(json.dumps(stored["snapshot"])), len(gcs_writes)
+
+        def fake_write(st, _gen):
+            gcs_writes.append(json.loads(json.dumps(st)))
+            stored["snapshot"] = json.loads(json.dumps(st))
+            return len(gcs_writes)
+
+        relay._gcs_read = fake_read
+        relay._gcs_write = fake_write
+
+        # Initial registration persists once
+        app.mcp_gateway.handle_worker_poll({
+            "worker_id": "lenovo-vol-slot-1",
+            "host": "LENOVO",
+            "executors": ["auto", "system_info"],
+            "capabilities": {"slot_index": 1, "min_free_ram_mb": 2048, "available_ram_mb": 4096},
+        })
+        self.assertEqual(len(gcs_writes), 1)
+
+        # Volatile RAM changes must NOT trigger extra GCS writes on poll or heartbeat
+        for delta, ram_val in ((15, 3910), (30, 4125), (45, 3840), (60, 4010)):
+            clock_now[0] = 1000.0 + delta
+            app.mcp_gateway.handle_worker_poll({
+                "worker_id": "lenovo-vol-slot-1",
+                "host": "LENOVO",
+                "executors": ["auto", "system_info"],
+                "capabilities": {"slot_index": 1, "min_free_ram_mb": 2048, "available_ram_mb": ram_val},
+            })
+            app.mcp_gateway.handle_worker_heartbeat({
+                "worker_id": "lenovo-vol-slot-1",
+                "host": "LENOVO",
+                "status": "idle",
+                "executors": ["auto", "system_info"],
+                "capabilities": {"slot_index": 1, "min_free_ram_mb": 2048, "available_ram_mb": ram_val},
+            })
+
+        self.assertEqual(len(gcs_writes), 1)
+        workers = app.mcp_gateway._call_tool("jarvis_list_workers", {})["structuredContent"]["workers"]
+        self.assertEqual(workers[0]["capabilities"]["available_ram_mb"], 4010)
+        status = app.mcp_gateway._call_tool("jarvis_status", {})["structuredContent"]
+        self.assertEqual(status["flow_metrics"]["gcs_writes"], 1)
+        self.assertGreaterEqual(status["flow_metrics"]["gcs_writes_skipped"], 4)
+
+    def test_business_priority_and_idle_improvement_gating(self):
+        mcp_tok = self.env["JARVIS_MCP_TOKEN"]
+        wrk_tok = self.env["JARVIS_WORKER_TOKEN"]
+
+        # Reject invalid work_class
+        st_bad, _, bad_raw = self._req(
+            "POST",
+            "/mcp",
+            token=mcp_tok,
+            json_body={
+                "jsonrpc": "2.0",
+                "id": 20,
+                "method": "tools/call",
+                "params": {"name": "jarvis_dispatch_task", "arguments": {"agent": "system_info", "prompt": "bad", "work_class": "invalid", "wait_seconds": 0}},
+            },
+        )
+        self.assertEqual(st_bad, 200)
+        self.assertTrue(json.loads(bad_raw)["result"]["isError"])
+
+        ids = {}
+        for idx, (wc, prompt) in enumerate([
+            ("idle_improvement", "idle-1"),
+            ("idle_improvement", "idle-2"),
+            ("ops", "ops-1"),
+            ("business", "biz-1"),
+        ], start=1):
+            _, _, raw = self._req(
+                "POST",
+                "/mcp",
+                token=mcp_tok,
+                json_body={
+                    "jsonrpc": "2.0",
+                    "id": 20 + idx,
+                    "method": "tools/call",
+                    "params": {"name": "jarvis_dispatch_task", "arguments": {"agent": "system_info", "prompt": prompt, "work_class": wc, "wait_seconds": 0}},
+                },
+            )
+            ids[prompt] = json.loads(raw)["result"]["structuredContent"]["task"]["task_id"]
+
+        # Slot 1 gets business even though idle_improvement was queued first
+        _, _, p1 = self._req("POST", "/api/worker/poll", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-1", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 1, "min_free_ram_mb": 2048, "available_ram_mb": 5000},
+        })
+        self.assertEqual(json.loads(p1)["task"]["task_id"], ids["biz-1"])
+
+        # Slot 2 gets ops next
+        _, _, p2 = self._req("POST", "/api/worker/poll", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-2", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 2, "min_free_ram_mb": 2048, "available_ram_mb": 5000},
+        })
+        self.assertEqual(json.loads(p2)["task"]["task_id"], ids["ops-1"])
+
+        # Finish ops-1 on slot 2
+        self._req("POST", "/api/worker/result", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-2", "task_id": ids["ops-1"], "lease_id": json.loads(p2)["task"]["lease_id"], "status": "completed", "output": "ok",
+        })
+
+        # Slot 2 with low RAM (< 2048) is blocked from idle_improvement
+        _, _, p_low = self._req("POST", "/api/worker/poll", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-2", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 2, "min_free_ram_mb": 2048, "available_ram_mb": 1500},
+        })
+        self.assertIsNone(json.loads(p_low)["task"])
+
+        # With healthy RAM and no priority work queued, slot 2 claims idle-1
+        _, _, p_idle1 = self._req("POST", "/api/worker/poll", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-2", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 2, "min_free_ram_mb": 2048, "available_ram_mb": 5000},
+        })
+        self.assertEqual(json.loads(p_idle1)["task"]["task_id"], ids["idle-1"])
+
+        # Finish biz-1 on slot 1, then poll slot 1 -> idle-2 must NOT start concurrently with idle-1
+        self._req("POST", "/api/worker/result", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-1", "task_id": ids["biz-1"], "lease_id": json.loads(p1)["task"]["lease_id"], "status": "completed", "output": "ok",
+        })
+        _, _, p_idle2_blocked = self._req("POST", "/api/worker/poll", token=wrk_tok, json_body={
+            "worker_id": "lenovo-p-slot-1", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 1, "min_free_ram_mb": 2048, "available_ram_mb": 5000},
+        })
+        self.assertIsNone(json.loads(p_idle2_blocked)["task"])
+
+    def test_bounded_poison_pill_requeue_on_lease_expiry(self):
+        clock_now = [2000.0]
+        app = jarvis_server.JarvisApp(
+            env=self.env,
+            state_file=self.tmp_path / "lease_state.json",
+            memory_file=self.tmp_path / "lease_memory.json",
+            relay_file=self.tmp_path / "lease_relay.json",
+            mcp_clock=lambda: clock_now[0],
+        )
+        gw = app.mcp_gateway
+        tid = gw._call_tool("jarvis_dispatch_task", {
+            "agent": "system_info", "prompt": "flaky", "timeout_seconds": 10, "max_attempts": 2, "wait_seconds": 0,
+        })["structuredContent"]["task"]["task_id"]
+
+        # Attempt 1 claimed at t=2000
+        _, p1 = gw.handle_worker_poll({"worker_id": "w-1", "host": "H", "executors": ["system_info"], "capabilities": {}})
+        self.assertEqual(p1["task"]["task_id"], tid)
+        self.assertEqual(p1["task"]["attempt"], 1)
+
+        # Lease TTL is max(10+30, 120) = 120 -> expires after 2121
+        clock_now[0] = 2125.0
+        _, p2 = gw.handle_worker_poll({"worker_id": "w-2", "host": "H", "executors": ["system_info"], "capabilities": {}})
+        self.assertEqual(p2["task"]["task_id"], tid)
+        self.assertEqual(p2["task"]["attempt"], 2)
+        self.assertEqual(p2["task"]["requeue_count"], 1)
+
+        # Second expiry exceeds max_attempts=2 -> poison pill fails deterministically
+        clock_now[0] = 2250.0
+        _, p3 = gw.handle_worker_poll({"worker_id": "w-1", "host": "H", "executors": ["system_info"], "capabilities": {}})
+        self.assertIsNone(p3["task"])
+
+        task_rec = gw._call_tool("jarvis_get_task", {"task_id": tid})["structuredContent"]["task"]
+        self.assertEqual(task_rec["status"], "failed")
+        self.assertEqual(task_rec["error"], "lease_expired_max_attempts")
+        status = gw._call_tool("jarvis_status", {})["structuredContent"]
+        self.assertEqual(status["flow_metrics"]["requeued_tasks"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
