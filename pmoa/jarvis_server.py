@@ -10,11 +10,13 @@ import os
 from pathlib import Path
 import re
 import secrets
-from urllib.parse import urlparse
+import time
+from urllib.parse import parse_qsl, urlparse
 
 from pmoa import jarvis_console, jarvis_coordination
 from pmoa import jarvis_gemini
 from pmoa import jarvis_github
+from pmoa import jarvis_mcp
 from pmoa import jarvis_orchestrator
 from pmoa import jarvis_sources
 
@@ -25,6 +27,11 @@ DEFAULT_MEMORY_FILE = REPO_ROOT / "pmoa/state/jarvis_memory.json"
 ALLOWED_ORIGINS = {
     "https://carlosvergaradelrio.online",
     "https://www.carlosvergaradelrio.online",
+}
+MCP_ALLOWED_ORIGINS = ALLOWED_ORIGINS | {
+    "https://chatgpt.com",
+    "https://chat.openai.com",
+    "https://platform.openai.com",
 }
 SAFE_IMPROVE_FILES = [
     "jarvis/index.html",
@@ -216,6 +223,8 @@ class JarvisApp:
         github_action_fn=None,
         research_fn=None,
         coordination_store=None,
+        relay_file=None,
+        mcp_clock=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -233,6 +242,11 @@ class JarvisApp:
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
+        self.mcp_gateway = jarvis_mcp.McpGateway(
+            self,
+            relay_file=relay_file,
+            clock=mcp_clock or time.time,
+        )
 
     def access_token(self):
         return (self.env.get("JARVIS_ACCESS_TOKEN") or "").strip()
@@ -630,45 +644,129 @@ def is_allowed_origin(origin):
     return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
 
 
+def is_allowed_mcp_origin(origin):
+    if is_allowed_origin(origin):
+        return True
+    return origin in MCP_ALLOWED_ORIGINS
+
+
+def _is_mcp_path(path):
+    return (
+        path == "/mcp"
+        or path.startswith("/.well-known/")
+        or path.startswith("/oauth/")
+    )
+
+
 def make_handler(app):
     class JarvisHandler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
             return
 
-        def _send_cors(self):
+        def _send_cors(self, *, mcp_cors=False):
             origin = self.headers.get("Origin", "")
-            if is_allowed_origin(origin):
+            allowed = is_allowed_mcp_origin(origin) if mcp_cors else is_allowed_origin(origin)
+            if allowed:
                 self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Vary", "Origin")
-                self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                if mcp_cors:
+                    self.send_header(
+                        "Access-Control-Allow-Headers",
+                        "Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+                    )
+                    self.send_header("Access-Control-Expose-Headers", "Mcp-Session-Id")
+                    self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+                else:
+                    self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+                    self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
-        def _send_json(self, status, payload):
+        def _send_json(self, status, payload, *, extra_headers=None, mcp_cors=False):
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
-            self._send_cors()
+            self._send_cors(mcp_cors=mcp_cors)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(raw)))
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
             self.end_headers()
             self.wfile.write(raw)
 
-        def _read_json(self):
+        def _send_text(self, status, content_type, text, *, extra_headers=None, mcp_cors=False):
+            raw = (text or "").encode("utf-8")
+            self.send_response(status)
+            self._send_cors(mcp_cors=mcp_cors)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(raw)))
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_empty(self, status, *, extra_headers=None, mcp_cors=False):
+            self.send_response(status)
+            self._send_cors(mcp_cors=mcp_cors)
+            self.send_header("Cache-Control", "no-store")
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
+            self.end_headers()
+
+        def _read_raw_body(self, max_bytes=262144):
             try:
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 return None
-            if length <= 0 or length > 65536:
+            if length < 0 or length > max_bytes:
+                return None
+            if length == 0:
+                return b""
+            return self.rfile.read(length)
+
+        def _read_json(self):
+            raw = self._read_raw_body()
+            if not raw:
                 return None
             try:
-                return json.loads(self.rfile.read(length).decode("utf-8"))
+                return json.loads(raw.decode("utf-8"))
             except Exception:
                 return None
 
+        def _read_form_or_json(self):
+            raw = self._read_raw_body()
+            if raw is None:
+                return None
+            ctype = (self.headers.get("Content-Type") or "").lower()
+            text = raw.decode("utf-8", errors="replace")
+            if "application/json" in ctype or text.lstrip().startswith("{"):
+                try:
+                    data = json.loads(text)
+                    return data if isinstance(data, dict) else None
+                except Exception:
+                    return None
+            return dict(parse_qsl(text, keep_blank_values=True))
+
         def do_OPTIONS(self):
+            path = urlparse(self.path).path
             self.send_response(204)
-            self._send_cors()
+            self._send_cors(mcp_cors=_is_mcp_path(path))
             self.end_headers()
+
+        def do_DELETE(self):
+            path = urlparse(self.path).path
+            if path != "/mcp":
+                return self._send_json(404, {"ok": False, "error": "not_found"})
+            if not app.mcp_gateway.verify_mcp_bearer(self.headers.get("Authorization")):
+                return self._send_json(
+                    401,
+                    {"ok": False, "error": "unauthorized"},
+                    extra_headers={"WWW-Authenticate": app.mcp_gateway.www_authenticate_header(self.headers)},
+                    mcp_cors=True,
+                )
+            return self._send_empty(204, mcp_cors=True)
 
         def do_GET(self):
             path = urlparse(self.path).path
@@ -676,11 +774,29 @@ def make_handler(app):
                 return self._send_json(200, {
                     "ok": True,
                     "service": "jarvis-v0.2",
+                    "mcp_enabled": True,
                     "gemini_configured": app.gemini_configured(),
                     "auth_configured": bool(app.access_token()),
                     "github_connected": app.github_configured(),
                     "capabilities": jarvis_sources.capabilities(app.env),
                 })
+            if path in {"/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"}:
+                status, payload = app.mcp_gateway.oauth.protected_resource_metadata(self.headers)
+                return self._send_json(status, payload, mcp_cors=True)
+            if path in {"/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"}:
+                status, payload = app.mcp_gateway.oauth.authorization_server_metadata(self.headers)
+                return self._send_json(status, payload, mcp_cors=True)
+            if path == "/oauth/authorize":
+                q = dict(parse_qsl(urlparse(self.path).query, keep_blank_values=True))
+                status, ctype, text = app.mcp_gateway.oauth.handle_authorize_get(q)
+                return self._send_text(status, ctype, text, mcp_cors=True)
+            if path == "/mcp":
+                return self._send_json(
+                    405,
+                    {"ok": False, "error": "method_not_allowed", "detail": "Use POST /mcp for Streamable HTTP"},
+                    extra_headers={"Allow": "POST, DELETE, OPTIONS"},
+                    mcp_cors=True,
+                )
             if path == "/api/state":
                 if not app.verify_bearer(self.headers.get("Authorization")):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
@@ -713,9 +829,61 @@ def make_handler(app):
 
         def do_POST(self):
             path = urlparse(self.path).path
+            if path == "/oauth/register":
+                body = self._read_json()
+                status, payload = app.mcp_gateway.oauth.handle_register(body)
+                return self._send_json(status, payload, mcp_cors=True)
+            if path == "/oauth/authorize":
+                params = self._read_form_or_json()
+                if not isinstance(params, dict):
+                    return self._send_text(400, "text/plain; charset=utf-8", "invalid_request", mcp_cors=True)
+                status, ctype, result = app.mcp_gateway.oauth.handle_authorize_post(params)
+                if status == 302 and result.get("location"):
+                    return self._send_empty(302, extra_headers={"Location": result["location"]}, mcp_cors=True)
+                return self._send_text(status, ctype, result.get("body", ""), mcp_cors=True)
+            if path == "/oauth/token":
+                params = self._read_form_or_json()
+                if not isinstance(params, dict):
+                    return self._send_json(400, {"error": "invalid_request"}, mcp_cors=True)
+                status, payload = app.mcp_gateway.oauth.handle_token(params)
+                return self._send_json(status, payload, extra_headers={"Pragma": "no-cache"}, mcp_cors=True)
+            if path == "/mcp":
+                if not app.mcp_gateway.verify_mcp_bearer(self.headers.get("Authorization")):
+                    return self._send_json(
+                        401,
+                        {"ok": False, "error": "unauthorized"},
+                        extra_headers={"WWW-Authenticate": app.mcp_gateway.www_authenticate_header(self.headers)},
+                        mcp_cors=True,
+                    )
+                body = self._read_json()
+                if not isinstance(body, dict):
+                    return self._send_json(
+                        400,
+                        {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}},
+                        mcp_cors=True,
+                    )
+                status, extra_headers, payload = app.mcp_gateway.handle_mcp_post(body, self.headers)
+                if status == 202 or payload is None:
+                    return self._send_empty(status, extra_headers=extra_headers, mcp_cors=True)
+                return self._send_json(status, payload, extra_headers=extra_headers, mcp_cors=True)
+
             body = self._read_json()
             if not isinstance(body, dict):
                 return self._send_json(400, {"ok": False, "error": "invalid_json"})
+            if path.startswith("/api/worker/"):
+                if not app.mcp_gateway.verify_worker_bearer(self.headers.get("Authorization")):
+                    return self._send_json(401, {"ok": False, "error": "unauthorized_worker"})
+                if path == "/api/worker/heartbeat":
+                    status, payload = app.mcp_gateway.handle_worker_heartbeat(body)
+                    return self._send_json(status, payload)
+                if path == "/api/worker/poll":
+                    status, payload = app.mcp_gateway.handle_worker_poll(body)
+                    return self._send_json(status, payload)
+                if path == "/api/worker/result":
+                    status, payload = app.mcp_gateway.handle_worker_result(body)
+                    return self._send_json(status, payload)
+                return self._send_json(404, {"ok": False, "error": "not_found"})
+
             if path == "/api/login":
                 status, payload = app.handle_login(body)
                 return self._send_json(status, payload)
