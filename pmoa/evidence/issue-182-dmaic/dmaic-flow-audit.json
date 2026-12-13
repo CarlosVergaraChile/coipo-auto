@@ -1,0 +1,81 @@
+{
+  "schema_version": "coipo-dmaic-audit-v1",
+  "generated_at_utc": "2026-12-13T15:27:30Z",
+  "scope": "Audit and bottleneck elimination across JARVIS MCP dispatch, Cloud Run RelayStore persistence, local MultiSlotWorkerPool execution, heartbeat, and recovery",
+  "branch": "gemini/182-dmaic-flow-bottlenecks",
+  "base_branch": "gemini/182-worker-two-slots",
+  "paused_business_fronts": [168, 170, 171, 173],
+  "define": {
+    "objective": "Eliminate measurable throughput, cost-quota, and recovery bottlenecks in the COIPO dispatch -> execution -> heartbeat -> recovery loop without extra spend, merges, or production deploys.",
+    "constraints": [
+      "Zero additional billing/spend (Always Free GCS/Cloud Run, no paid API keys)",
+      "RAM guard >= 2048 MiB preserved for slot > 1 and idle improvements",
+      "Business-first scheduling; idle_improvement runs only when idle and priority queue empty",
+      "Zero disruption to active root checkout or sibling worktrees"
+    ]
+  },
+  "measure": {
+    "observed_host_ram_available_mib": 5987,
+    "observed_worker_log_tasks": 42,
+    "baseline_bottlenecks": [
+      {
+        "id": "B1-gcs-write-storm",
+        "component": "pmoa/jarvis_mcp.py (handle_worker_heartbeat, handle_worker_poll)",
+        "baseline": "Volatile capabilities.available_ram_mb triggered info_changed=True on nearly every heartbeat/poll, bypassing DEFAULT_HEARTBEAT_PERSIST_S=1800s and causing ~480 GCS Class A writes/hour on 2 idle slots (exhausting 5,000/month Always Free quota in ~10h + adding GCS roundtrip latency).",
+        "target": "0 extra GCS writes when only volatile telemetry (available_ram_mb, memory_probe_ts) changes"
+      },
+      {
+        "id": "B2-fifo-and-wake-latency",
+        "component": "pmoa/jarvis_mcp.py (handle_worker_poll) & pmoa/jarvis_local_worker.py (MultiSlotWorkerPool, LocalTaskExecutor)",
+        "baseline": "Strict FIFO queue allowed idle background tasks to compete with business tasks; idle sibling slot slept up to 15.0s after slot-1 claimed work; detect_executors() ran synchronous loopback /api/tags + CLI discovery on every poll, keepalive, and execution.",
+        "target": "Deterministic business > ops > idle_improvement priority, single-slot idle gating, <2.5s sibling wakeup (verified with 10s sleep), and 30s TTL executor cache"
+      },
+      {
+        "id": "B3-result-drop-poison-pill-timeout-overrun",
+        "component": "pmoa/jarvis_mcp.py & pmoa/jarvis_local_worker.py",
+        "baseline": "Single-shot /api/worker/result POST lost outcomes on transient 502/503; expired leases requeued infinitely; live codex task TASK-20261213144710-baf481 timed out at 180s but ran 225.81s (+45.8s child-process hang overrun).",
+        "target": "3-attempt result retry (skipping 409/4xx), bounded max_attempts=2 poison-pill fail-fast, and Windows/POSIX process-tree cleanup on timeout"
+      }
+    ]
+  },
+  "analyze": {
+    "root_causes": [
+      "Volatile available_ram_mb included in dict equality comparison for durable persistence gate",
+      "Lack of work_class scheduling priority and cross-slot activity wakeup event",
+      "Unbounded requeue loop and un-retried result ACK + default subprocess.run orphan child pipes on Windows .CMD wrappers"
+    ]
+  },
+  "improve": {
+    "changes": [
+      {
+        "id": "A",
+        "file": "pmoa/jarvis_mcp.py",
+        "summary": "Added _stable_capabilities() excluding available_ram_mb/memory_probe_ts from persistence dirty checks and added RelayStore GCS write/skip counters + stats()"
+      },
+      {
+        "id": "B",
+        "file": "pmoa/jarvis_mcp.py, pmoa/jarvis_local_worker.py",
+        "summary": "Added work_class (business > ops > idle_improvement) scheduling with RAM/priority/concurrency gating for idle_improvement, queue_wait_seconds + flow_metrics in jarvis_status, 30s LocalTaskExecutor.get_executors() cache with failure invalidation, and MultiSlotWorkerPool cross-slot _broadcast_activity wakeup"
+      },
+      {
+        "id": "C",
+        "file": "pmoa/jarvis_mcp.py, pmoa/jarvis_local_worker.py",
+        "summary": "Added bounded lease expiry requeue (lease_expired_max_attempts), OutboundWorkerClient._post_result_with_retry (3 attempts, 409-safe), and LocalTaskExecutor._run_subprocess_bounded process-tree timeout cleanup"
+      }
+    ]
+  },
+  "control": {
+    "verified_suite": "python -m unittest pmoa.tests.test_jarvis_local_worker pmoa.tests.test_jarvis_mcp pmoa.tests.test_jarvis_telegram pmoa.tests.test_jarvis_server pmoa.tests.test_jarvis_coordination pmoa.tests.test_jarvis_console pmoa.tests.test_jarvis_static pmoa.tests.test_jarvis_orchestrator pmoa.tests.test_jarvis_research_cost pmoa.tests.test_capataz pmoa.tests.test_continuity -v",
+    "tests_passed": 64,
+    "tests_failed": 0,
+    "syntax_checks": ["node --check jarvis/app.js (exit 0)"],
+    "new_regression_tests": [
+      "test_volatile_ram_telemetry_does_not_trigger_gcs_writes (1 GCS write vs 8 poll/hb operations)",
+      "test_business_priority_and_idle_improvement_gating",
+      "test_bounded_poison_pill_requeue_on_lease_expiry",
+      "test_post_result_retry_on_transient_errors_and_no_retry_on_409",
+      "test_shared_pool_burst_wakeup_wakes_idle_slot_immediately",
+      "test_executor_cache_reuses_probe_and_invalidates_on_failure"
+    ]
+  }
+}

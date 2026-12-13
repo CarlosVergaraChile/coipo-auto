@@ -29,6 +29,14 @@ DEFAULT_GCS_READ_CACHE_S = 120.0
 DEFAULT_HEARTBEAT_PERSIST_S = 1800.0
 MAX_STORED_TASKS = 200
 MAX_WAIT_SECONDS = 25.0
+VOLATILE_CAPABILITY_KEYS = ("available_ram_mb", "memory_probe_ts")
+WORK_CLASS_PRIORITY = {"business": 0, "ops": 1, "idle_improvement": 2}
+
+
+def _stable_capabilities(capabilities):
+    if not isinstance(capabilities, dict):
+        return {}
+    return {k: v for k, v in capabilities.items() if k not in VOLATILE_CAPABILITY_KEYS}
 
 
 def utc_now():
@@ -150,8 +158,17 @@ class RelayStore:
         self._cache_fetched_ts = 0.0
         self._live_heartbeats = {}
         self._last_durable_heartbeat_ts = 0.0
+        self._gcs_writes = 0
+        self._gcs_writes_skipped = 0
         self._gcs_token = None
         self._gcs_token_exp = 0.0
+
+    def stats(self):
+        with self._lock:
+            return {
+                "gcs_writes": int(self._gcs_writes),
+                "gcs_writes_skipped": int(self._gcs_writes_skipped),
+            }
 
     def _merge_live_heartbeats(self, state):
         workers = state.setdefault("workers", {})
@@ -287,10 +304,12 @@ class RelayStore:
                 self._cache_state = state
                 self._cache_fetched_ts = now
                 if not persist:
+                    self._gcs_writes_skipped += 1
                     self._cond.notify_all()
                     return result
                 try:
                     new_gen = self._gcs_write(state, gen)
+                    self._gcs_writes += 1
                     self._cache_generation = new_gen
                     self._cond.notify_all()
                     return result
@@ -691,6 +710,19 @@ MCP_TOOLS = [
                     "type": "string",
                     "description": "Clave opcional de idempotencia para evitar duplicar una tarea activa o en cola.",
                 },
+                "work_class": {
+                    "type": "string",
+                    "enum": ["business", "ops", "idle_improvement"],
+                    "default": "ops",
+                    "description": "Prioridad Lean de cola: business > ops > idle_improvement (solo capacidad ociosa).",
+                },
+                "max_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "default": 2,
+                    "description": "Máximo de intentos antes de marcar lease_expired_max_attempts.",
+                },
             },
             "required": ["prompt"],
             "additionalProperties": False,
@@ -859,16 +891,6 @@ class McpGateway:
 
         def check_and_update(state, now_ts):
             workers = state.setdefault("workers", {})
-            prev = workers.get(worker_id)
-            existed = prev is not None
-            info_changed = (
-                not existed
-                or prev.get("executors") != executors
-                or prev.get("host") != host
-                or prev.get("status") != status
-                or prev.get("capabilities") != capabilities
-            )
-            info_holder["persist"] = self.relay.should_persist_heartbeat(existed, info_changed, now_ts)
             worker_rec = {
                 "worker_id": worker_id,
                 "host": host,
@@ -895,7 +917,7 @@ class McpGateway:
             queued = sum(1 for t in state.get("tasks", {}).values() if t.get("status") == "queued")
             return {"ok": True, "queued_count": queued, "server_time_utc": utc_now()}, True
 
-        # Fast-path: write-through only when new/changed or every DEFAULT_HEARTBEAT_PERSIST_S
+        # Fast-path: write-through only when stable metadata changes or every DEFAULT_HEARTBEAT_PERSIST_S
         state_preview = self.relay.read(max_age=DEFAULT_GCS_READ_CACHE_S)
         prev = state_preview.get("workers", {}).get(worker_id)
         now_preview = float(self.clock())
@@ -904,7 +926,7 @@ class McpGateway:
             or prev.get("executors") != executors
             or prev.get("host") != host
             or prev.get("status") != status
-            or prev.get("capabilities") != capabilities
+            or _stable_capabilities(prev.get("capabilities")) != _stable_capabilities(capabilities)
         )
         should_persist = self.relay.should_persist_heartbeat(prev is not None, info_changed, now_preview)
         res = self.relay.mutate(check_and_update, persist=should_persist)
@@ -920,13 +942,45 @@ class McpGateway:
         host = str(body.get("host") or "unknown")[:80]
         capabilities = body.get("capabilities") if isinstance(body.get("capabilities"), dict) else {}
 
+        def _is_idle_ram_blocked():
+            if capabilities.get("memory_guard_active"):
+                return True
+            avail_ram = capabilities.get("available_ram_mb")
+            min_ram = capabilities.get("min_free_ram_mb")
+            return (
+                isinstance(avail_ram, (int, float))
+                and isinstance(min_ram, (int, float))
+                and float(avail_ram) < float(min_ram)
+            )
+
         # Read cached state first to avoid GCS Class A/B ops on empty queues.
         cached = self.relay.read(max_age=DEFAULT_GCS_READ_CACHE_S)
         now_ts = float(self.clock())
         tasks_map = cached.get("tasks", {})
-        has_claimable = any(
+        cached_idle_running = any(
+            t.get("status") == "running" and (t.get("work_class") or "ops") == "idle_improvement"
+            for t in tasks_map.values()
+        )
+        cached_prio_queued = any(
             t.get("status") == "queued"
-            or (t.get("status") == "running" and float(t.get("leased_until_ts") or 0.0) < now_ts)
+            and (t.get("work_class") or "ops") in ("business", "ops")
+            and (t.get("agent") == "auto" or t.get("agent") in executors)
+            for t in tasks_map.values()
+        )
+        cached_ram_blocked = _is_idle_ram_blocked()
+        has_claimable = any(
+            (
+                t.get("status") == "running"
+                and float(t.get("leased_until_ts") or 0.0) < now_ts
+            )
+            or (
+                t.get("status") == "queued"
+                and (t.get("agent") == "auto" or t.get("agent") in executors)
+                and (
+                    (t.get("work_class") or "ops") != "idle_improvement"
+                    or (not cached_prio_queued and not cached_idle_running and not cached_ram_blocked)
+                )
+            )
             for t in tasks_map.values()
         )
         prev_w = cached.get("workers", {}).get(worker_id)
@@ -934,7 +988,7 @@ class McpGateway:
             prev_w is None
             or prev_w.get("executors") != executors
             or prev_w.get("host") != host
-            or prev_w.get("capabilities") != capabilities
+            or _stable_capabilities(prev_w.get("capabilities")) != _stable_capabilities(capabilities)
         )
         persist_hb = has_claimable or self.relay.should_persist_heartbeat(
             prev_w is not None, info_changed, now_ts
@@ -959,14 +1013,25 @@ class McpGateway:
                 worker_rec["parent_worker_id"] = capabilities.get("parent_worker_id")
             workers[worker_id] = worker_rec
             tasks = state.setdefault("tasks", {})
-            # Requeue expired leases automatically
+            # Requeue expired leases up to max_attempts; fail poison-pill tasks deterministically.
             for t in tasks.values():
                 if t.get("status") == "running" and float(t.get("leased_until_ts") or 0.0) < now:
-                    t["status"] = "queued"
+                    attempts = int(t.get("attempt") or 1)
+                    max_attempts = int(t.get("max_attempts") or 2)
                     t["lease_id"] = None
                     t["worker_id"] = None
+                    t["leased_until_ts"] = None
                     t["updated_at_ts"] = now
                     t["updated_at_utc"] = utc_now()
+                    if attempts < max_attempts:
+                        t["status"] = "queued"
+                        t["requeue_count"] = int(t.get("requeue_count") or 0) + 1
+                        t["last_requeue_reason"] = "lease_expired"
+                    else:
+                        t["status"] = "failed"
+                        t["error"] = "lease_expired_max_attempts"
+                        t["completed_at_ts"] = now
+                        t["completed_at_utc"] = utc_now()
 
             # Enforce strict single-lease exclusivity per worker/slot ID
             active_for_slot = next(
@@ -980,13 +1045,37 @@ class McpGateway:
                 workers[worker_id]["status"] = f"running:{active_for_slot['task_id']}"
                 return {"ok": True, "task": None, "reason": "slot_busy", "server_time_utc": utc_now()}, True
 
+            has_priority_queued = any(
+                t.get("status") == "queued"
+                and (t.get("work_class") or "ops") in ("business", "ops")
+                and (t.get("agent") == "auto" or t.get("agent") in executors)
+                for t in tasks.values()
+            )
+            idle_improvement_running = any(
+                t.get("status") == "running" and (t.get("work_class") or "ops") == "idle_improvement"
+                for t in tasks.values()
+            )
+            ram_blocked_for_idle = _is_idle_ram_blocked()
+
+            eligible = []
+            for t in tasks.values():
+                if t.get("status") != "queued":
+                    continue
+                if not (t.get("agent") == "auto" or t.get("agent") in executors):
+                    continue
+                wc = t.get("work_class") or "ops"
+                if wc == "idle_improvement" and (
+                    has_priority_queued or idle_improvement_running or ram_blocked_for_idle
+                ):
+                    continue
+                eligible.append(t)
+
             candidates = sorted(
-                (
-                    t for t in tasks.values()
-                    if t.get("status") == "queued"
-                    and (t.get("agent") == "auto" or t.get("agent") in executors)
+                eligible,
+                key=lambda item: (
+                    WORK_CLASS_PRIORITY.get(item.get("work_class") or "ops", 1),
+                    float(item.get("created_at_ts") or 0.0),
                 ),
-                key=lambda item: float(item.get("created_at_ts") or 0.0),
             )
             if not candidates:
                 return {"ok": True, "task": None, "server_time_utc": utc_now()}, True
@@ -998,6 +1087,8 @@ class McpGateway:
             chosen["worker_id"] = worker_id
             chosen["lease_id"] = lease_id
             chosen["leased_until_ts"] = now + ttl
+            chosen["attempt"] = int(chosen.get("attempt") or 0) + 1
+            chosen["queue_wait_seconds"] = round(max(0.0, now - float(chosen.get("created_at_ts") or now)), 3)
             chosen["started_at_ts"] = now
             chosen["started_at_utc"] = utc_now()
             chosen["updated_at_ts"] = now
@@ -1086,6 +1177,16 @@ class McpGateway:
             workers = [self._enrich_worker(w, now_ts) for w in state.get("workers", {}).values()]
             tasks = list(state.get("tasks", {}).values())
             _, mem_data = self.app.handle_memory_list()
+            waits = [
+                float(t["queue_wait_seconds"])
+                for t in tasks
+                if isinstance(t.get("queue_wait_seconds"), (int, float))
+            ]
+            relay_stats = self.relay.stats()
+            by_work_class = {
+                wc: sum(1 for t in tasks if (t.get("work_class") or "ops") == wc)
+                for wc in ("business", "ops", "idle_improvement")
+            }
             return self._tool_result({
                 "ok": True,
                 "service": "jarvis-coipo-mcp",
@@ -1097,6 +1198,13 @@ class McpGateway:
                     "running": sum(1 for t in tasks if t.get("status") == "running"),
                     "completed": sum(1 for t in tasks if t.get("status") == "completed"),
                     "failed": sum(1 for t in tasks if t.get("status") == "failed"),
+                },
+                "flow_metrics": {
+                    "avg_queue_wait_seconds": round(sum(waits) / len(waits), 3) if waits else 0.0,
+                    "requeued_tasks": sum(1 for t in tasks if int(t.get("requeue_count") or 0) > 0),
+                    "by_work_class": by_work_class,
+                    "gcs_writes": relay_stats["gcs_writes"],
+                    "gcs_writes_skipped": relay_stats["gcs_writes_skipped"],
                 },
                 "memory_facts_count": len(mem_data.get("facts", [])),
                 "permanent_rules_count": len(mem_data.get("permanent_rules", [])),
@@ -1118,6 +1226,13 @@ class McpGateway:
             valid_agents = {"auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly"}
             if agent not in valid_agents:
                 return self._tool_result({"ok": False, "error": f"unsupported_agent: {agent}"}, is_error=True)
+            work_class = str(args.get("work_class") or "ops").strip().lower()
+            if work_class not in WORK_CLASS_PRIORITY:
+                return self._tool_result({"ok": False, "error": f"unsupported_work_class: {work_class}"}, is_error=True)
+            try:
+                max_attempts = max(1, min(3, int(args.get("max_attempts") if args.get("max_attempts") is not None else 2)))
+            except (TypeError, ValueError):
+                max_attempts = 2
             timeout_s = max(5, min(240, int(args.get("timeout_seconds") or 90)))
             wait_s = max(0.0, min(MAX_WAIT_SECONDS, float(args.get("wait_seconds") if args.get("wait_seconds") is not None else 20.0)))
             working_dir = str(args.get("working_dir") or "").strip()
@@ -1139,10 +1254,15 @@ class McpGateway:
                     "task_id": task_id,
                     "source": "chatgpt-mcp",
                     "agent": agent,
+                    "work_class": work_class,
                     "prompt": prompt[:12000],
                     "working_dir": working_dir[:200],
                     "dedup_key": dedup_key or None,
                     "timeout_seconds": timeout_s,
+                    "attempt": 0,
+                    "max_attempts": max_attempts,
+                    "requeue_count": 0,
+                    "queue_wait_seconds": None,
                     "status": "queued",
                     "worker_id": None,
                     "lease_id": None,

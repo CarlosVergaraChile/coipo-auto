@@ -484,6 +484,118 @@ class JarvisLocalWorkerTest(unittest.TestCase):
         self.assertTrue(res["memory_guarded"])
         self.assertFalse(res["polled"])
 
+    def test_post_result_retry_on_transient_errors_and_no_retry_on_409(self):
+        from urllib.error import HTTPError, URLError
+
+        client = worker.OutboundWorkerClient("https://example.invalid", "wrk", worker_id="lenovo-retry")
+        calls = []
+
+        def flaky_post(path, body, timeout=20.0):
+            calls.append((path, len(calls)))
+            if len(calls) == 1:
+                raise URLError("temp-network-glitch")
+            if len(calls) == 2:
+                raise HTTPError("https://example.invalid/api/worker/result", 503, "unavailable", None, io.BytesIO(b""))
+            return {"ok": True, "task_id": body["task_id"]}
+
+        client._post_json = flaky_post
+        res = client._post_result_with_retry({"task_id": "T-RETRY"}, max_attempts=3, base_delay=0.01)
+        self.assertTrue(res["ok"])
+        self.assertEqual(len(calls), 3)
+
+        conflict_calls = []
+
+        def conflict_post(path, body, timeout=20.0):
+            conflict_calls.append(path)
+            raise HTTPError("https://example.invalid/api/worker/result", 409, "conflict", None, io.BytesIO(b""))
+
+        client._post_json = conflict_post
+        res_409 = client._post_result_with_retry({"task_id": "T-409"}, max_attempts=3, base_delay=0.01)
+        self.assertFalse(res_409["ok"])
+        self.assertTrue(res_409["conflict"])
+        self.assertEqual(len(conflict_calls), 1)
+
+    def test_shared_pool_burst_wakeup_wakes_idle_slot_immediately(self):
+        import time
+
+        env, base, opener = self._start_test_server()
+        seen = []
+        seen_lock = threading.Lock()
+
+        class FastExecutor(worker.LocalTaskExecutor):
+            def execute(self, task):
+                with seen_lock:
+                    seen.append(task["prompt"])
+                time.sleep(0.1)
+                return {
+                    "status": "completed",
+                    "executor_used": "system_info",
+                    "exit_code": 0,
+                    "output": f"ok:{task['prompt']}",
+                    "stderr": "",
+                    "error": None,
+                    "result_sha256": f"sha-{task['task_id']}",
+                }
+
+        pool = worker.MultiSlotWorkerPool(
+            base,
+            env["JARVIS_WORKER_TOKEN"],
+            base_worker_id="lenovo-wake",
+            max_slots=2,
+            executor_factory=lambda: FastExecutor(loopback_opener=FakeLoopbackOpener()),
+            opener_factory=lambda: build_opener(ProxyHandler({})),
+            idle_interval=0.15,
+            burst_interval=0.05,
+            min_free_ram_mb=2048,
+            memory_probe=lambda: 5000,
+        )
+        # Put slot-2 into long idle sleep; slot-1 activity must wake slot-2 in < 2.5s
+        pool.clients[1].idle_interval = 10.0
+
+        pool_thread = threading.Thread(target=pool.run_forever, daemon=True)
+        pool_thread.start()
+        try:
+            time.sleep(0.25)
+            t0 = time.time()
+            self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_dispatch_task", {
+                "agent": "system_info", "prompt": "wake-1", "wait_seconds": 0,
+            })
+            self._mcp_call(base, opener, env["JARVIS_MCP_TOKEN"], "jarvis_dispatch_task", {
+                "agent": "system_info", "prompt": "wake-2", "wait_seconds": 0,
+            })
+            deadline = time.time() + 2.5
+            while time.time() < deadline:
+                with seen_lock:
+                    if len(seen) >= 2:
+                        break
+                time.sleep(0.05)
+            elapsed = time.time() - t0
+            self.assertEqual(set(seen), {"wake-1", "wake-2"})
+            self.assertLess(elapsed, 2.5)
+        finally:
+            pool.stop()
+            pool_thread.join(timeout=2.0)
+
+    def test_executor_cache_reuses_probe_and_invalidates_on_failure(self):
+        fake_loop = FakeLoopbackOpener()
+        executor = worker.LocalTaskExecutor(
+            repo_root=worker.REPO_ROOT,
+            loopback_opener=fake_loop,
+            runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr=""),
+            executor_cache_ttl=30.0,
+        )
+        executor.get_executors()
+        executor.get_executors()
+        executor.execute({"task_id": "T-C1", "agent": "system_info", "prompt": "ping"})
+        tags_calls = [u for u in fake_loop.requests if u.endswith("/api/tags")]
+        self.assertEqual(len(tags_calls), 1)
+
+        # Failing task invalidates cache so next probe refreshes /api/tags
+        executor.execute({"task_id": "T-FAIL", "agent": "repo_readonly", "prompt": "disallowed"})
+        executor.get_executors()
+        tags_calls_after = [u for u in fake_loop.requests if u.endswith("/api/tags")]
+        self.assertEqual(len(tags_calls_after), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
