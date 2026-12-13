@@ -431,6 +431,115 @@ class JarvisMcpGatewayTest(unittest.TestCase):
         self.assertTrue(w["online"])
         self.assertEqual(w["heartbeat_age_seconds"], 5)
 
+    def test_slot_busy_rejection_worker_mismatch_dedup_and_lease_extension(self):
+        mcp_tok = self.env["JARVIS_MCP_TOKEN"]
+        wrk_tok = self.env["JARVIS_WORKER_TOKEN"]
+
+        # Deduplication via dedup_key prevents duplicate active tasks
+        st1, _, d1 = self._req(
+            "POST",
+            "/mcp",
+            token=mcp_tok,
+            json_body={
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {
+                    "name": "jarvis_dispatch_task",
+                    "arguments": {"agent": "system_info", "prompt": "one", "wait_seconds": 0, "dedup_key": "k-182"},
+                },
+            },
+        )
+        self.assertEqual(st1, 200)
+        tid1 = json.loads(d1)["result"]["structuredContent"]["task"]["task_id"]
+
+        st2, _, d2 = self._req(
+            "POST",
+            "/mcp",
+            token=mcp_tok,
+            json_body={
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "tools/call",
+                "params": {
+                    "name": "jarvis_dispatch_task",
+                    "arguments": {"agent": "system_info", "prompt": "one-dup", "wait_seconds": 0, "dedup_key": "k-182"},
+                },
+            },
+        )
+        self.assertEqual(st2, 200)
+        sc2 = json.loads(d2)["result"]["structuredContent"]
+        self.assertTrue(sc2["deduplicated"])
+        self.assertEqual(sc2["task"]["task_id"], tid1)
+
+        # Second queued task
+        _, _, d3 = self._req(
+            "POST",
+            "/mcp",
+            token=mcp_tok,
+            json_body={
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "tools/call",
+                "params": {"name": "jarvis_dispatch_task", "arguments": {"agent": "system_info", "prompt": "two", "wait_seconds": 0}},
+            },
+        )
+        tid2 = json.loads(d3)["result"]["structuredContent"]["task"]["task_id"]
+
+        # Slot 1 claims tid1
+        st_p1, _, p1_raw = self._req(
+            "POST",
+            "/api/worker/poll",
+            token=wrk_tok,
+            json_body={"worker_id": "lenovo-slot-1", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 1}},
+        )
+        self.assertEqual(st_p1, 200)
+        t1_claimed = json.loads(p1_raw)["task"]
+        self.assertEqual(t1_claimed["task_id"], tid1)
+
+        # Polling again with the SAME slot_id returns slot_busy and leaves tid2 queued for slot 2
+        st_p1_dup, _, p1_dup_raw = self._req(
+            "POST",
+            "/api/worker/poll",
+            token=wrk_tok,
+            json_body={"worker_id": "lenovo-slot-1", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 1}},
+        )
+        self.assertEqual(st_p1_dup, 200)
+        p1_dup = json.loads(p1_dup_raw)
+        self.assertIsNone(p1_dup["task"])
+        self.assertEqual(p1_dup["reason"], "slot_busy")
+
+        # Heartbeat keepalive extends lease without overwriting slot running state
+        old_lease_until = t1_claimed["leased_until_ts"]
+        self._req(
+            "POST",
+            "/api/worker/heartbeat",
+            token=wrk_tok,
+            json_body={"worker_id": "lenovo-slot-1", "host": "LENOVO", "status": f"running:{tid1}", "executors": ["system_info"]},
+        )
+        t1_after_hb = self.app.mcp_gateway.relay.read()["tasks"][tid1]
+        self.assertGreaterEqual(t1_after_hb["leased_until_ts"], old_lease_until)
+
+        # Slot 2 claims tid2 cleanly
+        st_p2, _, p2_raw = self._req(
+            "POST",
+            "/api/worker/poll",
+            token=wrk_tok,
+            json_body={"worker_id": "lenovo-slot-2", "host": "LENOVO", "executors": ["system_info"], "capabilities": {"slot_index": 2}},
+        )
+        self.assertEqual(st_p2, 200)
+        self.assertEqual(json.loads(p2_raw)["task"]["task_id"], tid2)
+
+        # Slot 2 cannot report result for tid1 owned by Slot 1
+        st_bad, _, bad_raw = self._req(
+            "POST",
+            "/api/worker/result",
+            token=wrk_tok,
+            json_body={"worker_id": "lenovo-slot-2", "task_id": tid1, "lease_id": t1_claimed["lease_id"], "status": "completed", "output": "hijack"},
+        )
+        self.assertEqual(st_bad, 409)
+        self.assertEqual(json.loads(bad_raw)["error"], "worker_mismatch")
+
 
 if __name__ == "__main__":
     unittest.main()

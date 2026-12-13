@@ -687,6 +687,10 @@ MCP_TOOLS = [
                     "default": 20,
                     "description": "Segundos a esperar respuesta sincrónica antes de devolver task_id.",
                 },
+                "dedup_key": {
+                    "type": "string",
+                    "description": "Clave opcional de idempotencia para evitar duplicar una tarea activa o en cola.",
+                },
             },
             "required": ["prompt"],
             "additionalProperties": False,
@@ -850,6 +854,8 @@ class McpGateway:
         capabilities = body.get("capabilities") if isinstance(body.get("capabilities"), dict) else {}
 
         info_holder = {"persist": True}
+        slot_index = capabilities.get("slot_index")
+        parent_worker_id = capabilities.get("parent_worker_id")
 
         def check_and_update(state, now_ts):
             workers = state.setdefault("workers", {})
@@ -863,7 +869,7 @@ class McpGateway:
                 or prev.get("capabilities") != capabilities
             )
             info_holder["persist"] = self.relay.should_persist_heartbeat(existed, info_changed, now_ts)
-            workers[worker_id] = {
+            worker_rec = {
                 "worker_id": worker_id,
                 "host": host,
                 "executors": executors,
@@ -874,6 +880,18 @@ class McpGateway:
                 "last_heartbeat_ts": now_ts,
                 "last_heartbeat_utc": utc_now(),
             }
+            if slot_index is not None:
+                worker_rec["slot_index"] = slot_index
+            if parent_worker_id:
+                worker_rec["parent_worker_id"] = parent_worker_id
+            workers[worker_id] = worker_rec
+            if status.startswith("running:"):
+                active_tid = status.split(":", 1)[1].strip()
+                t = state.get("tasks", {}).get(active_tid)
+                if t and t.get("status") == "running" and t.get("worker_id") == worker_id:
+                    t["leased_until_ts"] = max(float(t.get("leased_until_ts") or 0.0), now_ts + 90.0)
+                    t["updated_at_ts"] = now_ts
+                    t["updated_at_utc"] = utc_now()
             queued = sum(1 for t in state.get("tasks", {}).values() if t.get("status") == "queued")
             return {"ok": True, "queued_count": queued, "server_time_utc": utc_now()}, True
 
@@ -924,7 +942,7 @@ class McpGateway:
 
         def claim_fn(state, now):
             workers = state.setdefault("workers", {})
-            workers[worker_id] = {
+            worker_rec = {
                 "worker_id": worker_id,
                 "host": host,
                 "executors": executors,
@@ -935,6 +953,11 @@ class McpGateway:
                 "last_heartbeat_ts": now,
                 "last_heartbeat_utc": utc_now(),
             }
+            if capabilities.get("slot_index") is not None:
+                worker_rec["slot_index"] = capabilities.get("slot_index")
+            if capabilities.get("parent_worker_id"):
+                worker_rec["parent_worker_id"] = capabilities.get("parent_worker_id")
+            workers[worker_id] = worker_rec
             tasks = state.setdefault("tasks", {})
             # Requeue expired leases automatically
             for t in tasks.values():
@@ -944,6 +967,18 @@ class McpGateway:
                     t["worker_id"] = None
                     t["updated_at_ts"] = now
                     t["updated_at_utc"] = utc_now()
+
+            # Enforce strict single-lease exclusivity per worker/slot ID
+            active_for_slot = next(
+                (
+                    t for t in tasks.values()
+                    if t.get("status") == "running" and t.get("worker_id") == worker_id
+                ),
+                None,
+            )
+            if active_for_slot is not None:
+                workers[worker_id]["status"] = f"running:{active_for_slot['task_id']}"
+                return {"ok": True, "task": None, "reason": "slot_busy", "server_time_utc": utc_now()}, True
 
             candidates = sorted(
                 (
@@ -992,6 +1027,8 @@ class McpGateway:
                 return (404, {"ok": False, "error": "task_not_found"}), False
             if task.get("status") not in ("running", "queued"):
                 return (409, {"ok": False, "error": "task_already_finished"}), False
+            if task.get("worker_id") and task.get("worker_id") != worker_id:
+                return (409, {"ok": False, "error": "worker_mismatch"}), False
             if task.get("lease_id") and lease_id and task.get("lease_id") != lease_id:
                 return (409, {"ok": False, "error": "lease_mismatch"}), False
 
@@ -1084,15 +1121,27 @@ class McpGateway:
             timeout_s = max(5, min(240, int(args.get("timeout_seconds") or 90)))
             wait_s = max(0.0, min(MAX_WAIT_SECONDS, float(args.get("wait_seconds") if args.get("wait_seconds") is not None else 20.0)))
             working_dir = str(args.get("working_dir") or "").strip()
+            dedup_key = str(args.get("dedup_key") or "").strip()[:120]
             task_id = f"TASK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(3)}"
 
             def enqueue_fn(state, now):
+                if dedup_key:
+                    existing = next(
+                        (
+                            t for t in state.get("tasks", {}).values()
+                            if t.get("dedup_key") == dedup_key and t.get("status") in ("queued", "running")
+                        ),
+                        None,
+                    )
+                    if existing is not None:
+                        return {"task": dict(existing), "deduplicated": True}, False
                 task = {
                     "task_id": task_id,
                     "source": "chatgpt-mcp",
                     "agent": agent,
                     "prompt": prompt[:12000],
                     "working_dir": working_dir[:200],
+                    "dedup_key": dedup_key or None,
                     "timeout_seconds": timeout_s,
                     "status": "queued",
                     "worker_id": None,
@@ -1108,14 +1157,18 @@ class McpGateway:
                     "updated_at_utc": utc_now(),
                 }
                 state.setdefault("tasks", {})[task_id] = task
-                return dict(task), True
+                return {"task": dict(task), "deduplicated": False}, True
 
-            created = self.relay.mutate(enqueue_fn, persist=True)
+            enqueued = self.relay.mutate(enqueue_fn, persist=True)
+            created = enqueued["task"]
+            actual_task_id = created["task_id"]
+            if enqueued["deduplicated"]:
+                return self._tool_result({"ok": True, "completed": False, "deduplicated": True, "task": created})
             if wait_s <= 0.0:
                 return self._tool_result({"ok": True, "completed": False, "task": created})
 
             def is_done(state):
-                t = state.get("tasks", {}).get(task_id)
+                t = state.get("tasks", {}).get(actual_task_id)
                 if t and t.get("status") in ("completed", "failed"):
                     return dict(t)
                 return None
@@ -1130,7 +1183,7 @@ class McpGateway:
                     },
                     is_error=(finished["status"] != "completed"),
                 )
-            latest = self.relay.read(max_age=0.0).get("tasks", {}).get(task_id, created)
+            latest = self.relay.read(max_age=0.0).get("tasks", {}).get(actual_task_id, created)
             return self._tool_result({
                 "ok": True,
                 "completed": False,

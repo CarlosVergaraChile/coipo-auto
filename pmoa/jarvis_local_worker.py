@@ -1,6 +1,7 @@
 """Outbound-only local worker on Lenovo connecting directly to JARVIS Cloud Run."""
 
 import argparse
+import ctypes
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -25,6 +26,9 @@ DEFAULT_LOG_FILE = Path(os.path.expandvars(r"%LOCALAPPDATA%\COIPO\jarvis_worker.
 DEFAULT_IDLE_INTERVAL_S = 15.0
 DEFAULT_BURST_INTERVAL_S = 2.0
 DEFAULT_BURST_WINDOW_S = 90.0
+DEFAULT_MAX_SLOTS = 2
+MAX_ALLOWED_SLOTS = 2
+DEFAULT_MIN_FREE_RAM_MB = 2048
 OLLAMA_TAGS_URL = "http://127.0.0.1:11434/api/tags"
 OLLAMA_GENERATE_URL = "http://127.0.0.1:11434/api/generate"
 
@@ -79,6 +83,47 @@ def load_env_file(path: Path) -> dict:
     return values
 
 
+def get_available_memory_mb():
+    """Return currently available physical RAM in MiB, or None if unavailable."""
+    if os.name == "nt":
+        class _MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+        stat = _MEMORYSTATUSEX()
+        stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
+        try:
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+                return int(stat.ullAvailPhys // (1024 * 1024))
+        except Exception:
+            return None
+        return None
+    meminfo = Path("/proc/meminfo")
+    if meminfo.is_file():
+        try:
+            vals = {}
+            for line in meminfo.read_text(encoding="utf-8").splitlines():
+                if ":" in line:
+                    k, rest = line.split(":", 1)
+                    parts = rest.strip().split()
+                    if parts and parts[0].isdigit():
+                        vals[k] = int(parts[0])
+            kb = vals.get("MemAvailable", vals.get("MemFree"))
+            if kb is not None:
+                return int(kb // 1024)
+        except Exception:
+            return None
+    return None
+
+
 def resolve_config(env=None, env_file=DEFAULT_ENV_FILE):
     src = os.environ if env is None else env
     file_vals = load_env_file(Path(env_file)) if env_file else {}
@@ -89,10 +134,22 @@ def resolve_config(env=None, env_file=DEFAULT_ENV_FILE):
         or file_vals.get("JARVIS_WORKER_ID")
         or f"lenovo-{socket.gethostname().lower()}"
     ).strip()
+    raw_slots = src.get("JARVIS_WORKER_SLOTS") or file_vals.get("JARVIS_WORKER_SLOTS") or str(DEFAULT_MAX_SLOTS)
+    raw_ram = src.get("JARVIS_WORKER_MIN_FREE_RAM_MB") or file_vals.get("JARVIS_WORKER_MIN_FREE_RAM_MB") or str(DEFAULT_MIN_FREE_RAM_MB)
+    try:
+        slots = max(1, min(MAX_ALLOWED_SLOTS, int(raw_slots)))
+    except ValueError:
+        slots = DEFAULT_MAX_SLOTS
+    try:
+        min_free_ram_mb = max(0, int(raw_ram))
+    except ValueError:
+        min_free_ram_mb = DEFAULT_MIN_FREE_RAM_MB
     return {
         "cloud_url": cloud_url,
         "worker_token": worker_token,
         "worker_id": worker_id,
+        "slots": slots,
+        "min_free_ram_mb": min_free_ram_mb,
     }
 
 
@@ -499,6 +556,10 @@ class OutboundWorkerClient:
         burst_window=DEFAULT_BURST_WINDOW_S,
         keepalive_interval=30.0,
         watchdog_timeout=300.0,
+        slot_index=1,
+        parent_worker_id=None,
+        min_free_ram_mb=DEFAULT_MIN_FREE_RAM_MB,
+        memory_probe=get_available_memory_mb,
     ):
         self.cloud_url = cloud_url.rstrip("/")
         self.worker_token = worker_token
@@ -515,10 +576,24 @@ class OutboundWorkerClient:
         self.burst_window = float(burst_window)
         self.keepalive_interval = float(keepalive_interval)
         self.watchdog_timeout = float(watchdog_timeout)
+        self.slot_index = int(slot_index)
+        self.parent_worker_id = parent_worker_id
+        self.min_free_ram_mb = int(min_free_ram_mb)
+        self.memory_probe = memory_probe
         self._last_activity_ts = 0.0
         self._last_loop_ts = time.time()
         self._consecutive_failures = 0
         self._stop_requested = False
+
+    def _capabilities_payload(self, caps: dict, *, memory_guard_active=False, available_ram_mb=None) -> dict:
+        enriched = dict(caps)
+        enriched["slot_index"] = self.slot_index
+        if self.parent_worker_id:
+            enriched["parent_worker_id"] = self.parent_worker_id
+        enriched["min_free_ram_mb"] = self.min_free_ram_mb
+        enriched["available_ram_mb"] = available_ram_mb
+        enriched["memory_guard_active"] = bool(memory_guard_active)
+        return enriched
 
     def _post_json(self, path: str, body: dict, timeout: float = 20.0) -> dict:
         raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -534,8 +609,10 @@ class OutboundWorkerClient:
         with self.opener.open(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
-    def send_heartbeat(self, status="idle"):
+    def send_heartbeat(self, status="idle", *, memory_guard_active=False, available_ram_mb=None):
         executors, caps = detect_executors(loopback_opener=self.executor.loopback_opener)
+        if available_ram_mb is None and callable(self.memory_probe):
+            available_ram_mb = self.memory_probe()
         return self._post_json(
             "/api/worker/heartbeat",
             {
@@ -543,7 +620,11 @@ class OutboundWorkerClient:
                 "host": caps["host"],
                 "status": status,
                 "executors": executors,
-                "capabilities": caps,
+                "capabilities": self._capabilities_payload(
+                    caps,
+                    memory_guard_active=memory_guard_active,
+                    available_ram_mb=available_ram_mb,
+                ),
             },
         )
 
@@ -561,7 +642,7 @@ class OutboundWorkerClient:
                 except Exception as exc:
                     logging.warning("Keepalive heartbeat failed for %s: %s", task_id, exc)
 
-        ka_thread = threading.Thread(target=keepalive_loop, name=f"ka-{task_id}", daemon=True)
+        ka_thread = threading.Thread(target=keepalive_loop, name=f"ka-{self.worker_id}-{task_id}", daemon=True)
         ka_thread.start()
         try:
             return self.executor.execute(task)
@@ -571,6 +652,29 @@ class OutboundWorkerClient:
 
     def run_once(self) -> dict:
         self._last_loop_ts = time.time()
+        avail_mb = self.memory_probe() if callable(self.memory_probe) else None
+        if self.slot_index > 1 and (avail_mb is None or avail_mb < self.min_free_ram_mb):
+            logging.warning(
+                "Slot %d (%s) memory guard active: available_ram_mb=%s < min_free_ram_mb=%d; skipping poll",
+                self.slot_index,
+                self.worker_id,
+                avail_mb,
+                self.min_free_ram_mb,
+            )
+            self.send_heartbeat(
+                status="memory_guarded",
+                memory_guard_active=True,
+                available_ram_mb=avail_mb,
+            )
+            self._consecutive_failures = 0
+            self._last_loop_ts = time.time()
+            return {
+                "polled": False,
+                "task_id": None,
+                "memory_guarded": True,
+                "available_ram_mb": avail_mb,
+            }
+
         executors, caps = detect_executors(loopback_opener=self.executor.loopback_opener)
         poll_res = self._post_json(
             "/api/worker/poll",
@@ -578,11 +682,11 @@ class OutboundWorkerClient:
                 "worker_id": self.worker_id,
                 "host": caps["host"],
                 "executors": executors,
-                "capabilities": caps,
+                "capabilities": self._capabilities_payload(caps, available_ram_mb=avail_mb),
             },
         )
         if self._consecutive_failures > 0:
-            logging.info("Worker connection recovered after %d failed poll(s)", self._consecutive_failures)
+            logging.info("Worker %s recovered after %d failed poll(s)", self.worker_id, self._consecutive_failures)
         self._consecutive_failures = 0
         self._last_loop_ts = time.time()
         task = poll_res.get("task")
@@ -590,7 +694,7 @@ class OutboundWorkerClient:
             return {"polled": True, "task_id": None}
 
         self._last_activity_ts = time.time()
-        logging.info("Claimed task %s (agent=%s)", task.get("task_id"), task.get("agent"))
+        logging.info("Worker %s claimed task %s (agent=%s)", self.worker_id, task.get("task_id"), task.get("agent"))
         outcome = self._run_with_keepalive(task)
         report = {
             "worker_id": self.worker_id,
@@ -602,7 +706,8 @@ class OutboundWorkerClient:
         self._last_activity_ts = time.time()
         self._last_loop_ts = time.time()
         logging.info(
-            "Reported task %s status=%s sha256=%s",
+            "Worker %s reported task %s status=%s sha256=%s",
+            self.worker_id,
             task.get("task_id"),
             outcome.get("status"),
             outcome.get("result_sha256"),
@@ -623,27 +728,29 @@ class OutboundWorkerClient:
     def stop(self, *_args):
         self._stop_requested = True
 
-    def run_forever(self):
+    def run_forever(self, *, start_watchdog=True):
         self._last_loop_ts = time.time()
         try:
             self.send_heartbeat("starting")
         except Exception as exc:
-            logging.warning("Initial heartbeat failed (will retry): %s", exc)
+            logging.warning("Initial heartbeat failed for %s (will retry): %s", self.worker_id, exc)
 
-        def watchdog_loop():
-            while not self._stop_requested:
-                time.sleep(min(30.0, max(5.0, self.watchdog_timeout / 6.0)))
-                if self._stop_requested:
-                    return
-                if not self.check_watchdog():
-                    logging.error(
-                        "Watchdog stall detected (%.1fs without loop progress); triggering process restart",
-                        time.time() - self._last_loop_ts,
-                    )
-                    self._stop_requested = True
-                    os._exit(1)
+        if start_watchdog:
+            def watchdog_loop():
+                while not self._stop_requested:
+                    time.sleep(min(30.0, max(5.0, self.watchdog_timeout / 6.0)))
+                    if self._stop_requested:
+                        return
+                    if not self.check_watchdog():
+                        logging.error(
+                            "Watchdog stall detected on %s (%.1fs without loop progress); triggering process restart",
+                            self.worker_id,
+                            time.time() - self._last_loop_ts,
+                        )
+                        self._stop_requested = True
+                        os._exit(1)
 
-        threading.Thread(target=watchdog_loop, name="worker-watchdog", daemon=True).start()
+            threading.Thread(target=watchdog_loop, name=f"watchdog-{self.worker_id}", daemon=True).start()
 
         while not self._stop_requested:
             self._last_loop_ts = time.time()
@@ -653,15 +760,101 @@ class OutboundWorkerClient:
                     continue
             except (HTTPError, URLError, OSError, ValueError) as exc:
                 self._consecutive_failures += 1
-                logging.warning("Worker poll/exec error (#%d): %s", self._consecutive_failures, exc)
+                logging.warning("Worker %s poll/exec error (#%d): %s", self.worker_id, self._consecutive_failures, exc)
             except Exception as exc:
                 self._consecutive_failures += 1
-                logging.exception("Unexpected worker error (#%d): %s", self._consecutive_failures, exc)
+                logging.exception("Unexpected worker %s error (#%d): %s", self.worker_id, self._consecutive_failures, exc)
             sleep_for = self.next_sleep_seconds()
             deadline = time.time() + sleep_for
             while not self._stop_requested and time.time() < deadline:
                 self._last_loop_ts = time.time()
                 time.sleep(min(0.5, max(0.0, deadline - time.time())))
+
+
+class MultiSlotWorkerPool:
+    """Bounded concurrent worker pool (up to 2 slots) with per-slot identities and 2GB RAM guard."""
+
+    def __init__(
+        self,
+        cloud_url: str,
+        worker_token: str,
+        *,
+        base_worker_id=None,
+        max_slots=DEFAULT_MAX_SLOTS,
+        executor_factory=LocalTaskExecutor,
+        opener_factory=None,
+        idle_interval=DEFAULT_IDLE_INTERVAL_S,
+        burst_interval=DEFAULT_BURST_INTERVAL_S,
+        burst_window=DEFAULT_BURST_WINDOW_S,
+        keepalive_interval=30.0,
+        watchdog_timeout=300.0,
+        min_free_ram_mb=DEFAULT_MIN_FREE_RAM_MB,
+        memory_probe=get_available_memory_mb,
+    ):
+        self.base_worker_id = (base_worker_id or f"lenovo-{socket.gethostname().lower()}").strip()
+        self.max_slots = max(1, min(MAX_ALLOWED_SLOTS, int(max_slots)))
+        self.watchdog_timeout = float(watchdog_timeout)
+        self._stop_requested = False
+        self.clients = []
+        for idx in range(1, self.max_slots + 1):
+            slot_worker_id = self.base_worker_id if self.max_slots == 1 else f"{self.base_worker_id}-slot-{idx}"
+            client = OutboundWorkerClient(
+                cloud_url,
+                worker_token,
+                worker_id=slot_worker_id,
+                executor=executor_factory(),
+                opener=opener_factory() if callable(opener_factory) else None,
+                idle_interval=idle_interval,
+                burst_interval=burst_interval,
+                burst_window=burst_window,
+                keepalive_interval=keepalive_interval,
+                watchdog_timeout=watchdog_timeout,
+                slot_index=idx,
+                parent_worker_id=self.base_worker_id if self.max_slots > 1 else None,
+                min_free_ram_mb=min_free_ram_mb,
+                memory_probe=memory_probe,
+            )
+            self.clients.append(client)
+
+    def send_heartbeats(self, status="idle"):
+        return {c.worker_id: c.send_heartbeat(status=status) for c in self.clients}
+
+    def run_once_all(self):
+        return {c.worker_id: c.run_once() for c in self.clients}
+
+    def check_watchdog(self, now_ts=None) -> bool:
+        return all(c.check_watchdog(now_ts=now_ts) for c in self.clients)
+
+    def stop(self, *_args):
+        self._stop_requested = True
+        for client in self.clients:
+            client.stop()
+
+    def run_forever(self):
+        threads = [
+            threading.Thread(
+                target=client.run_forever,
+                kwargs={"start_watchdog": False},
+                name=f"worker-slot-{client.slot_index}",
+                daemon=True,
+            )
+            for client in self.clients
+        ]
+        for t in threads:
+            t.start()
+
+        while not self._stop_requested:
+            time.sleep(min(30.0, max(5.0, self.watchdog_timeout / 6.0)))
+            if self._stop_requested:
+                break
+            stalled = [c.worker_id for c in self.clients if not c.check_watchdog()]
+            if stalled:
+                logging.error("Pool watchdog stall on %s; triggering process restart", ", ".join(stalled))
+                self.stop()
+                os._exit(1)
+
+        for t in threads:
+            t.join(timeout=2.0)
 
 
 def _configure_logging(log_file: Path, verbose: bool):
@@ -687,6 +880,8 @@ def main(argv=None):
     parser.add_argument("--heartbeat-only", action="store_true", help="Send one heartbeat and exit")
     parser.add_argument("--idle-interval", type=float, default=DEFAULT_IDLE_INTERVAL_S)
     parser.add_argument("--burst-interval", type=float, default=DEFAULT_BURST_INTERVAL_S)
+    parser.add_argument("--slots", type=int, default=None, help="Concurrent slots (1 or 2, default 2)")
+    parser.add_argument("--min-free-ram-mb", type=int, default=None, help="Free RAM floor in MiB for slot > 1")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
 
@@ -696,28 +891,39 @@ def main(argv=None):
         logging.error("Missing JARVIS_CLOUD_URL or JARVIS_WORKER_TOKEN")
         return 2
 
-    client = OutboundWorkerClient(
+    slots = max(1, min(MAX_ALLOWED_SLOTS, args.slots if args.slots is not None else cfg["slots"]))
+    min_ram = max(0, args.min_free_ram_mb if args.min_free_ram_mb is not None else cfg["min_free_ram_mb"])
+
+    pool = MultiSlotWorkerPool(
         cfg["cloud_url"],
         cfg["worker_token"],
-        worker_id=cfg["worker_id"],
+        base_worker_id=cfg["worker_id"],
+        max_slots=slots,
         idle_interval=args.idle_interval,
         burst_interval=args.burst_interval,
+        min_free_ram_mb=min_ram,
     )
-    signal.signal(signal.SIGINT, client.stop)
+    signal.signal(signal.SIGINT, pool.stop)
     if hasattr(signal, "SIGTERM"):
-        signal.signal(signal.SIGTERM, client.stop)
+        signal.signal(signal.SIGTERM, pool.stop)
 
     if args.heartbeat_only:
-        res = client.send_heartbeat("idle")
+        res = pool.send_heartbeats("idle")
         print(json.dumps(res, ensure_ascii=False))
         return 0
     if args.once:
-        res = client.run_once()
+        res = pool.run_once_all()
         print(json.dumps(res, ensure_ascii=False))
         return 0
 
-    logging.info("Starting outbound worker %s -> %s", cfg["worker_id"], cfg["cloud_url"])
-    client.run_forever()
+    logging.info(
+        "Starting outbound worker pool %s (slots=%d, min_free_ram_mb=%d) -> %s",
+        cfg["worker_id"],
+        slots,
+        min_ram,
+        cfg["cloud_url"],
+    )
+    pool.run_forever()
     return 0
 
 
