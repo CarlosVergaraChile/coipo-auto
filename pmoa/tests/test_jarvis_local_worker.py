@@ -46,11 +46,20 @@ class JarvisLocalWorkerTest(unittest.TestCase):
             "PATH": "/bin",
             "JARVIS_WORKER_TOKEN": "secret-w",
             "JARVIS_MCP_TOKEN": "secret-m",
+            "JARVIS_TELEGRAM_BOT_TOKEN": "12345:tg-secret",
+            "JARVIS_TELEGRAM_WEBHOOK_SECRET": "tg-wh",
             "GEMINI_API_KEY": "paid-key",
             "OPENAI_API_KEY": "paid-oai",
         })
         self.assertEqual(clean["PATH"], "/bin")
-        for key in ("JARVIS_WORKER_TOKEN", "JARVIS_MCP_TOKEN", "GEMINI_API_KEY", "OPENAI_API_KEY"):
+        for key in (
+            "JARVIS_WORKER_TOKEN",
+            "JARVIS_MCP_TOKEN",
+            "JARVIS_TELEGRAM_BOT_TOKEN",
+            "JARVIS_TELEGRAM_WEBHOOK_SECRET",
+            "GEMINI_API_KEY",
+            "OPENAI_API_KEY",
+        ):
             self.assertNotIn(key, clean)
 
     def test_safe_working_dir_blocks_traversal(self):
@@ -173,6 +182,54 @@ class JarvisLocalWorkerTest(unittest.TestCase):
         self.assertEqual(once["task_id"], task_id)
         self.assertEqual(once["outcome"]["output"], "ollama-ok")
         self.assertLess(client.next_sleep_seconds(), worker.DEFAULT_IDLE_INTERVAL_S)
+
+    def test_keepalive_heartbeat_backoff_watchdog_and_codex_empty(self):
+        import time
+
+        # Empty codex stdout with rc=0 must fail
+        executor_empty = worker.LocalTaskExecutor(
+            repo_root=worker.REPO_ROOT,
+            loopback_opener=FakeLoopbackOpener(),
+            runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout="   ", stderr=""),
+        )
+        res_empty = executor_empty._run_codex("T-empty", "ping", "codex", worker.REPO_ROOT, 10)
+        self.assertEqual(res_empty["status"], "failed")
+        self.assertEqual(res_empty["error"], "codex_empty_output")
+
+        # Keepalive fires during a task taking longer than keepalive_interval
+        heartbeats = []
+
+        class SlowExecutor(worker.LocalTaskExecutor):
+            def execute(self, task):
+                time.sleep(0.18)
+                return {
+                    "status": "completed",
+                    "executor_used": "system_info",
+                    "exit_code": 0,
+                    "output": "slow-ok",
+                    "stderr": "",
+                    "error": None,
+                    "result_sha256": "abc",
+                }
+
+        client = worker.OutboundWorkerClient(
+            "https://example.invalid",
+            "wrk",
+            executor=SlowExecutor(loopback_opener=FakeLoopbackOpener()),
+            keepalive_interval=0.05,
+            watchdog_timeout=1.0,
+        )
+        client.send_heartbeat = lambda status="idle": heartbeats.append(status) or {"ok": True}
+        out = client._run_with_keepalive({"task_id": "TASK-SLOW"})
+        self.assertEqual(out["output"], "slow-ok")
+        self.assertGreaterEqual(len(heartbeats), 2)
+        self.assertTrue(all(h == "running:TASK-SLOW" for h in heartbeats))
+
+        # Backoff grows on failures and watchdog detects stalls
+        client._consecutive_failures = 3
+        self.assertEqual(client.next_sleep_seconds(), 8.0)
+        self.assertTrue(client.check_watchdog(now_ts=client._last_loop_ts + 0.5))
+        self.assertFalse(client.check_watchdog(now_ts=client._last_loop_ts + 2.0))
 
 
 if __name__ == "__main__":

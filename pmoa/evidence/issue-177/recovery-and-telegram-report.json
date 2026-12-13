@@ -1,0 +1,35 @@
+{
+  "issue": 177,
+  "request_id": "telegram-worker-20261213-0306",
+  "branch": "gemini/177-worker-recovery-telegram",
+  "p0_root_causes": [
+    "RelayStore.read(max_age=2.0) overwrote in-memory live worker heartbeats with stale 30-min GCS snapshots, falsely reporting offline after task completion/idle.",
+    "OutboundWorkerClient lacked background keepalive heartbeats during >90s tasks (e.g., Codex 153.9s) and lacked watchdog/self-healing periodic trigger.",
+    "PR #178 root cause confirmed: agy zero-exit with empty output or auto-denied stderr returned completed instead of failed."
+  ],
+  "p0_live_worker_check": {
+    "scheduled_task": "COIPO-Jarvis-Worker",
+    "worker_pid": 9368,
+    "listening_ports_count": 0,
+    "live_task": {
+      "task_id": "TASK-20261213043750-bd19ae",
+      "status": "completed",
+      "worker_id": "lenovo-cvergara-lenovo",
+      "elapsed_seconds": 5.759,
+      "result_sha256": "16d867e79343a9b0f6e76d5f180037da3ddb8146c2f2dfe0cd29ff6dbc2e8bd8"
+    }
+  },
+  "p1_telegram_secret_transfer": {
+    "source": "Google Drive private file 16o-VzfArA7kJ8yHp9PV_Y98eOrZJEgYF (botfather.txt)",
+    "bot_id": 9070642947,
+    "bot_username": "COIPO_JARVIS_bot",
+    "secret_manager_project": "lithe-catbird-498815-t0",
+    "secrets_provisioned": [
+      "jarvis-telegram-bot-token",
+      "jarvis-telegram-webhook-secret"
+    ],
+    "iam_accessor": "serviceAccount:1017432410994-compute@developer.gserviceaccount.com",
+    "production_deployed": false
+  },
+  "unit_and_synthetic_tests": "53/53 OK (test_jarvis_mcp, test_jarvis_local_worker, test_jarvis_telegram, test_jarvis_server, test_jarvis_coordination, test_jarvis_console, test_jarvis_static, test_jarvis_orchestrator, test_jarvis_research_cost, test_capataz, test_continuity)"
+}

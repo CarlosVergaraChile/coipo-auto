@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import logging
+from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
 import platform
@@ -13,6 +14,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
@@ -31,6 +33,8 @@ SENSITIVE_ENV_VARS = {
     "JARVIS_MCP_TOKEN",
     "JARVIS_ACCESS_TOKEN",
     "JARVIS_SIGNING_SECRET",
+    "JARVIS_TELEGRAM_BOT_TOKEN",
+    "JARVIS_TELEGRAM_WEBHOOK_SECRET",
     "JARVIS_GITHUB_TOKEN",
     "GITHUB_TOKEN",
     "GH_TOKEN",
@@ -391,15 +395,17 @@ class LocalTaskExecutor:
                 timeout=min(timeout_s, 180),
                 env=sanitized_subprocess_env(),
             )
-            status = "completed" if proc.returncode == 0 else "failed"
             out = (proc.stdout or "").strip()
+            stderr = (proc.stderr or "").strip()
+            empty_fail = proc.returncode == 0 and not out
+            status = "completed" if proc.returncode == 0 and not empty_fail else "failed"
             return {
                 "status": status,
                 "executor_used": "codex",
                 "exit_code": proc.returncode,
                 "output": out,
-                "stderr": (proc.stderr or "").strip(),
-                "error": None if status == "completed" else f"codex_exit={proc.returncode}",
+                "stderr": stderr,
+                "error": None if status == "completed" else ("codex_empty_output" if empty_fail else f"codex_exit={proc.returncode}"),
                 "result_sha256": _sha256_result(task_id, status, out),
             }
         except Exception as exc:
@@ -447,7 +453,14 @@ class LocalTaskExecutor:
             )
             out = (proc.stdout or "").strip()
             stderr = (proc.stderr or "").strip()
-            denied = not out or "auto-denied" in stderr.lower() or "permission denied" in stderr.lower()
+            low_err = stderr.lower()
+            denied = (
+                not out
+                or "auto-denied" in low_err
+                or "permission denied" in low_err
+                or "command execution denied" in low_err
+                or "blocked by policy" in low_err
+            )
             status = "completed" if proc.returncode == 0 and not denied else "failed"
             return {
                 "status": status,
@@ -484,6 +497,8 @@ class OutboundWorkerClient:
         idle_interval=DEFAULT_IDLE_INTERVAL_S,
         burst_interval=DEFAULT_BURST_INTERVAL_S,
         burst_window=DEFAULT_BURST_WINDOW_S,
+        keepalive_interval=30.0,
+        watchdog_timeout=300.0,
     ):
         self.cloud_url = cloud_url.rstrip("/")
         self.worker_token = worker_token
@@ -498,7 +513,11 @@ class OutboundWorkerClient:
         self.idle_interval = float(idle_interval)
         self.burst_interval = float(burst_interval)
         self.burst_window = float(burst_window)
+        self.keepalive_interval = float(keepalive_interval)
+        self.watchdog_timeout = float(watchdog_timeout)
         self._last_activity_ts = 0.0
+        self._last_loop_ts = time.time()
+        self._consecutive_failures = 0
         self._stop_requested = False
 
     def _post_json(self, path: str, body: dict, timeout: float = 20.0) -> dict:
@@ -528,7 +547,30 @@ class OutboundWorkerClient:
             },
         )
 
+    def _run_with_keepalive(self, task: dict) -> dict:
+        done = threading.Event()
+        task_id = task.get("task_id")
+
+        def keepalive_loop():
+            while not done.wait(self.keepalive_interval):
+                if self._stop_requested:
+                    return
+                self._last_loop_ts = time.time()
+                try:
+                    self.send_heartbeat(status=f"running:{task_id}")
+                except Exception as exc:
+                    logging.warning("Keepalive heartbeat failed for %s: %s", task_id, exc)
+
+        ka_thread = threading.Thread(target=keepalive_loop, name=f"ka-{task_id}", daemon=True)
+        ka_thread.start()
+        try:
+            return self.executor.execute(task)
+        finally:
+            done.set()
+            ka_thread.join(timeout=1.0)
+
     def run_once(self) -> dict:
+        self._last_loop_ts = time.time()
         executors, caps = detect_executors(loopback_opener=self.executor.loopback_opener)
         poll_res = self._post_json(
             "/api/worker/poll",
@@ -539,13 +581,17 @@ class OutboundWorkerClient:
                 "capabilities": caps,
             },
         )
+        if self._consecutive_failures > 0:
+            logging.info("Worker connection recovered after %d failed poll(s)", self._consecutive_failures)
+        self._consecutive_failures = 0
+        self._last_loop_ts = time.time()
         task = poll_res.get("task")
         if not task:
             return {"polled": True, "task_id": None}
 
         self._last_activity_ts = time.time()
         logging.info("Claimed task %s (agent=%s)", task.get("task_id"), task.get("agent"))
-        outcome = self.executor.execute(task)
+        outcome = self._run_with_keepalive(task)
         report = {
             "worker_id": self.worker_id,
             "task_id": task.get("task_id"),
@@ -554,6 +600,7 @@ class OutboundWorkerClient:
         }
         ack = self._post_json("/api/worker/result", report, timeout=20.0)
         self._last_activity_ts = time.time()
+        self._last_loop_ts = time.time()
         logging.info(
             "Reported task %s status=%s sha256=%s",
             task.get("task_id"),
@@ -563,30 +610,57 @@ class OutboundWorkerClient:
         return {"polled": True, "task_id": task.get("task_id"), "outcome": outcome, "ack": ack}
 
     def next_sleep_seconds(self) -> float:
+        if self._consecutive_failures > 0:
+            return min(45.0, max(self.burst_interval, 2.0 * (2 ** min(self._consecutive_failures - 1, 4))))
         if (time.time() - self._last_activity_ts) < self.burst_window:
             return self.burst_interval
         return self.idle_interval
+
+    def check_watchdog(self, now_ts=None) -> bool:
+        now = time.time() if now_ts is None else float(now_ts)
+        return (now - self._last_loop_ts) <= self.watchdog_timeout
 
     def stop(self, *_args):
         self._stop_requested = True
 
     def run_forever(self):
+        self._last_loop_ts = time.time()
         try:
             self.send_heartbeat("starting")
         except Exception as exc:
             logging.warning("Initial heartbeat failed (will retry): %s", exc)
+
+        def watchdog_loop():
+            while not self._stop_requested:
+                time.sleep(min(30.0, max(5.0, self.watchdog_timeout / 6.0)))
+                if self._stop_requested:
+                    return
+                if not self.check_watchdog():
+                    logging.error(
+                        "Watchdog stall detected (%.1fs without loop progress); triggering process restart",
+                        time.time() - self._last_loop_ts,
+                    )
+                    self._stop_requested = True
+                    os._exit(1)
+
+        threading.Thread(target=watchdog_loop, name="worker-watchdog", daemon=True).start()
+
         while not self._stop_requested:
+            self._last_loop_ts = time.time()
             try:
                 res = self.run_once()
                 if res.get("task_id"):
                     continue
             except (HTTPError, URLError, OSError, ValueError) as exc:
-                logging.warning("Worker poll/exec error: %s", exc)
+                self._consecutive_failures += 1
+                logging.warning("Worker poll/exec error (#%d): %s", self._consecutive_failures, exc)
             except Exception as exc:
-                logging.exception("Unexpected worker error: %s", exc)
+                self._consecutive_failures += 1
+                logging.exception("Unexpected worker error (#%d): %s", self._consecutive_failures, exc)
             sleep_for = self.next_sleep_seconds()
             deadline = time.time() + sleep_for
             while not self._stop_requested and time.time() < deadline:
+                self._last_loop_ts = time.time()
                 time.sleep(min(0.5, max(0.0, deadline - time.time())))
 
 
@@ -594,7 +668,7 @@ def _configure_logging(log_file: Path, verbose: bool):
     handlers = []
     if log_file:
         log_file.parent.mkdir(parents=True, exist_ok=True)
-        handlers.append(logging.FileHandler(log_file, encoding="utf-8"))
+        handlers.append(RotatingFileHandler(log_file, maxBytes=5 * 1024 * 1024, backupCount=2, encoding="utf-8"))
     if verbose or not handlers:
         handlers.append(logging.StreamHandler(sys.stdout))
     logging.basicConfig(

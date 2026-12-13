@@ -378,6 +378,59 @@ class JarvisMcpGatewayTest(unittest.TestCase):
         st, _, _ = self._req("DELETE", "/mcp", token=mcp_tok)
         self.assertEqual(st, 204)
 
+    def test_live_heartbeat_survives_stale_gcs_read(self):
+        from pmoa import jarvis_mcp
+
+        clock_now = [1000.0]
+        app = jarvis_server.JarvisApp(
+            env=self.env,
+            state_file=self.tmp_path / "gcs_state.json",
+            memory_file=self.tmp_path / "gcs_memory.json",
+            mcp_clock=lambda: clock_now[0],
+        )
+        relay = app.mcp_gateway.relay
+        relay.bucket = "fake-bucket"
+        gcs_snapshot = {
+            "workers": {
+                "lenovo-1": {
+                    "worker_id": "lenovo-1",
+                    "host": "LENOVO",
+                    "executors": ["auto", "system_info"],
+                    "capabilities": {},
+                    "status": "idle",
+                    "last_heartbeat_ts": 500.0,
+                    "last_heartbeat_utc": "1970-01-01T00:08:20Z",
+                }
+            },
+            "tasks": {},
+            "oauth_clients": {},
+            "used_codes": {},
+            "telegram_updates": {},
+        }
+        gcs_writes = []
+        relay._gcs_read = lambda: (json.loads(json.dumps(gcs_snapshot)), 7)
+        relay._gcs_write = lambda st, gen: (gcs_writes.append(st) or 8)
+
+        # Prime durable checkpoint time so next poll runs persist=False (RAM heartbeat)
+        relay._last_durable_heartbeat_ts = 995.0
+        clock_now[0] = 1015.0
+        code, _ = app.mcp_gateway.handle_worker_poll({
+            "worker_id": "lenovo-1",
+            "host": "LENOVO",
+            "executors": ["auto", "system_info"],
+            "capabilities": {},
+        })
+        self.assertEqual(code, 200)
+        self.assertEqual(len(gcs_writes), 0)
+
+        # 5 seconds later, jarvis_list_workers reads with max_age=2.0 -> forces _gcs_read()
+        # Live RAM heartbeat (1015.0) must win over stale GCS snapshot (500.0).
+        clock_now[0] = 1020.0
+        res = app.mcp_gateway._call_tool("jarvis_list_workers", {})["structuredContent"]
+        w = res["workers"][0]
+        self.assertTrue(w["online"])
+        self.assertEqual(w["heartbeat_age_seconds"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

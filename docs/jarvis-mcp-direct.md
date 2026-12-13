@@ -40,7 +40,15 @@ Conexión directa y autenticada entre **ChatGPT**, **JARVIS en Cloud Run** y el 
 ## 4. Worker saliente persistente en Lenovo (`COIPO-Jarvis-Worker`)
 
 - **Módulo:** `pmoa/jarvis_local_worker.py`
-- **Tarea programada de Windows:** `COIPO-Jarvis-Worker` (`pythonw.exe -m pmoa.jarvis_local_worker` al iniciar sesión, con reinicio automático, sin impedir suspensión y con **0 puertos TCP en escucha**).
+- **Tarea programada de Windows:** `COIPO-Jarvis-Worker` (`pythonw.exe -m pmoa.jarvis_local_worker` con disparador al iniciar sesión + vigilancia cada `10 min` con `MultipleInstances: IgnoreNew`, reinicio automático tras fallo, sin impedir suspensión y con **0 puertos TCP en escucha**).
+- **Resiliencia y watchdog:** *keepalive* en segundo plano cada `30s` durante tareas largas, *backoff* exponencial ante fallos de red (`2s`..`45s`), watchdog (`300s`), rotación de log (`5 MiB`), y clasificación estricta como `failed` ante salida vacía o permiso denegado (`agy_no_output_or_permission_denied` / `codex_empty_output`).
 - **Polling adaptativo:** cada `15s` en reposo y ráfaga de `2s` durante `90s` tras actividad.
-- **Estado durable en Cloud Run ($0):** `pmoa/jarvis_mcp.py` (`RelayStore`) guarda el estado en `gs://run-sources-lithe-catbird-498815-t0-us-central1/jarvis-mcp-relay/state.json` con caché en RAM (120s en polls ociosos, checkpoint de heartbeat cada 1800s y *write-through* inmediato en mutaciones de tareas y clientes OAuth).
-- **Seguridad de subprocesos:** `sanitized_subprocess_env()` elimina tokens de JARVIS y API keys pagas antes de invocar CLIs locales; `repo_readonly` valida contra lista blanca estricta sin shell.
+- **Estado durable en Cloud Run ($0):** `pmoa/jarvis_mcp.py` (`RelayStore`) guarda el estado en `gs://run-sources-lithe-catbird-498815-t0-us-central1/jarvis-mcp-relay/state.json` con caché en RAM (120s en polls ociosos), fusión prioritaria de heartbeats en RAM (`_merge_live_heartbeats`, evita sobreescribir señal viva con snapshots previos de GCS), checkpoint cada `1800s` y *write-through* inmediato en mutaciones de tareas, clientes OAuth y deduplicación Telegram.
+- **Seguridad de subprocesos:** `sanitized_subprocess_env()` elimina tokens de JARVIS, tokens de Telegram y API keys pagas antes de invocar CLIs locales; `repo_readonly` valida contra lista blanca estricta sin shell.
+
+## 5. Integración Telegram institucional (`COIPO_JARVIS_bot`)
+
+- **Módulo:** `pmoa/jarvis_telegram.py` (`POST /api/telegram/webhook`), con **JARVIS como único consumidor**.
+- **Controles:** cabecera `X-Telegram-Bot-Api-Secret-Token` (`JARVIS_TELEGRAM_WEBHOOK_SECRET`), política *fail-closed* con *allowlist* estricta (`JARVIS_TELEGRAM_ALLOWED_USER_IDS` / `JARVIS_TELEGRAM_ALLOWED_CHAT_IDS`) y deduplicación persistente por `update_id` en `RelayStore`.
+- **Gestión segura de credenciales:** `pmoa/scripts/sync_telegram_secret.py` transfiere tokens desde Drive privado (`--drive-file-id`) o entrada oculta (`--prompt` / `--stdin`) directo a **Google Cloud Secret Manager** (`lithe-catbird-498815-t0`: `jarvis-telegram-bot-token`, `jarvis-telegram-webhook-secret`), validando `getMe` sin imprimir el token ni guardarlo en repositorio o logs.
+- **Nota de despliegue:** activación del webhook en Cloud Run sujeta a aprobación humana explícita y configuración de IDs en `JARVIS_TELEGRAM_ALLOWED_USER_IDS`.

@@ -19,6 +19,7 @@ from pmoa import jarvis_github
 from pmoa import jarvis_mcp
 from pmoa import jarvis_orchestrator
 from pmoa import jarvis_sources
+from pmoa import jarvis_telegram
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 JARVIS_DIR = REPO_ROOT / "jarvis"
@@ -225,6 +226,7 @@ class JarvisApp:
         coordination_store=None,
         relay_file=None,
         mcp_clock=None,
+        telegram_transport=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -246,6 +248,11 @@ class JarvisApp:
             self,
             relay_file=relay_file,
             clock=mcp_clock or time.time,
+        )
+        self.telegram_bridge = jarvis_telegram.TelegramBridge(
+            self,
+            self.mcp_gateway.relay,
+            transport=telegram_transport or jarvis_telegram.urlopen,
         )
 
     def access_token(self):
@@ -775,6 +782,7 @@ def make_handler(app):
                     "ok": True,
                     "service": "jarvis-v0.2",
                     "mcp_enabled": True,
+                    "telegram_configured": app.telegram_bridge.configured,
                     "gemini_configured": app.gemini_configured(),
                     "auth_configured": bool(app.access_token()),
                     "github_connected": app.github_configured(),
@@ -870,6 +878,9 @@ def make_handler(app):
             body = self._read_json()
             if not isinstance(body, dict):
                 return self._send_json(400, {"ok": False, "error": "invalid_json"})
+            if path == "/api/telegram/webhook":
+                status, payload = app.telegram_bridge.handle_webhook(body, dict(self.headers.items()))
+                return self._send_json(status, payload)
             if path.startswith("/api/worker/"):
                 if not app.mcp_gateway.verify_worker_bearer(self.headers.get("Authorization")):
                     return self._send_json(401, {"ok": False, "error": "unauthorized_worker"})

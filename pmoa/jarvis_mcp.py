@@ -81,6 +81,7 @@ def _default_relay_state():
         "tasks": {},
         "oauth_clients": {},
         "used_codes": {},
+        "telegram_updates": {},
     }
 
 
@@ -99,6 +100,14 @@ def _prune_relay_state(state, now_ts):
         k: v for k, v in used.items()
         if isinstance(v, (int, float)) and float(v) > now_ts - 60.0
     }
+    tg_updates = state.get("telegram_updates", {})
+    if len(tg_updates) > 500:
+        kept_tg = sorted(
+            tg_updates.items(),
+            key=lambda kv: float(kv[1]) if isinstance(kv[1], (int, float)) else 0.0,
+            reverse=True,
+        )[:500]
+        state["telegram_updates"] = dict(kept_tg)
     tasks = state.get("tasks", {})
     if len(tasks) > MAX_STORED_TASKS:
         active = {
@@ -139,9 +148,26 @@ class RelayStore:
         self._cache_state = None
         self._cache_generation = 0
         self._cache_fetched_ts = 0.0
+        self._live_heartbeats = {}
         self._last_durable_heartbeat_ts = 0.0
         self._gcs_token = None
         self._gcs_token_exp = 0.0
+
+    def _merge_live_heartbeats(self, state):
+        workers = state.setdefault("workers", {})
+        for wid, live in self._live_heartbeats.items():
+            cur = workers.get(wid) or {}
+            if float(live.get("last_heartbeat_ts") or 0.0) >= float(cur.get("last_heartbeat_ts") or 0.0):
+                workers[wid] = json.loads(json.dumps(live))
+        return state
+
+    def _record_live_heartbeats(self, state):
+        for wid, w in state.get("workers", {}).items():
+            if not isinstance(w, dict):
+                continue
+            prev = self._live_heartbeats.get(wid) or {}
+            if float(w.get("last_heartbeat_ts") or 0.0) >= float(prev.get("last_heartbeat_ts") or 0.0):
+                self._live_heartbeats[wid] = json.loads(json.dumps(w))
 
     def _get_gcs_token(self):
         now = float(self.clock())
@@ -213,14 +239,16 @@ class RelayStore:
                 and self._cache_state is not None
                 and (now - self._cache_fetched_ts) < max_age
             ):
-                return json.loads(json.dumps(self._cache_state))
+                return json.loads(json.dumps(self._merge_live_heartbeats(self._cache_state)))
             if self.bucket:
                 state, gen = self._gcs_read()
+                self._merge_live_heartbeats(state)
                 self._cache_state = state
                 self._cache_generation = gen
                 self._cache_fetched_ts = now
                 return json.loads(json.dumps(state))
             state, _ = self._local_read()
+            self._merge_live_heartbeats(state)
             self._cache_state = state
             self._cache_fetched_ts = now
             return json.loads(json.dumps(state))
@@ -230,7 +258,9 @@ class RelayStore:
             now = float(self.clock())
             if not self.bucket:
                 state, _ = self._local_read()
+                self._merge_live_heartbeats(state)
                 result, changed = fn(state, now)
+                self._record_live_heartbeats(state)
                 if changed:
                     _prune_relay_state(state, now)
                     self._local_write(state)
@@ -245,7 +275,9 @@ class RelayStore:
                     gen = self._cache_generation
                 else:
                     state, gen = self._gcs_read()
+                self._merge_live_heartbeats(state)
                 result, changed = fn(state, now)
+                self._record_live_heartbeats(state)
                 if not changed:
                     self._cache_state = state
                     self._cache_generation = gen
