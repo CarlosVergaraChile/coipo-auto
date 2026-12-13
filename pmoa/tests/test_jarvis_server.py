@@ -114,6 +114,10 @@ class JarvisServerTest(unittest.TestCase):
             load_gist_fn=fake_load_gist,
             save_gist_fn=fake_save_gist,
             github_action_fn=fake_github_action,
+            relay_file=self.tmp_path / "relay.json",
+            opportunities_file=self.tmp_path / "opportunities.json",
+            deliverables_root=self.tmp_path / "deliverables",
+            kaizen_history_file=self.tmp_path / "kaizen_history.json",
         )
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), jarvis_server.make_handler(self.app))
         self.addCleanup(self.server.shutdown)
@@ -256,6 +260,58 @@ class JarvisServerTest(unittest.TestCase):
             imp["plan"]["target_files"], ["jarvis/app.js", "pmoa/jarvis_server.py"])
         self.assertEqual(self.created_issues[0][2], [])
         self.assertEqual(self.dispatched, [])
+
+    def test_mission_endpoints_require_auth_and_manage_opportunities_deliverables(self):
+        # Unauthenticated rejection
+        st, _, _ = self.request_json("GET", "/api/mission")
+        self.assertEqual(st, 401)
+        st, _, _ = self.request_json("POST", "/api/mission/run", {"command": "mission_status"})
+        self.assertEqual(st, 401)
+
+        _, _, login = self.request_json("POST", "/api/login", {"passcode": "clave-prueba-segura"})
+        token = login["token"]
+
+        # GET /api/mission uses read-only portfolio fallback when opportunities.json does not exist yet
+        st, _, overview = self.request_json("GET", "/api/mission", token=token)
+        self.assertEqual(st, 200)
+        self.assertTrue(overview["ok"])
+        self.assertEqual(overview["identity"], "JARVIS (COIPO)")
+        self.assertEqual(overview["opportunities_source"], "portfolio_readonly_fallback")
+        self.assertGreaterEqual(len(overview["opportunities"]), 5)
+        self.assertFalse((self.tmp_path / "opportunities.json").exists())
+
+        # Invalid command rejected with 400
+        st, _, bad_cmd = self.request_json("POST", "/api/mission/run", {"command": "rm -rf /"}, token=token)
+        self.assertEqual(st, 400)
+        self.assertIn("unsupported_mission_ops_command", bad_cmd["error"])
+
+        # Run offline opportunity scan & build HEC product package via POST /api/mission/run
+        st, _, scan_res = self.request_json("POST", "/api/mission/run", {"command": "scan_opportunities_offline"}, token=token)
+        self.assertEqual(st, 200)
+        self.assertTrue(scan_res["ok"])
+        self.assertEqual(scan_res["executed_via"], "local_controller")
+
+        st, _, build_res = self.request_json("POST", "/api/mission/run", {"command": "build_product:opp-hec-healtheye-qxflow"}, token=token)
+        self.assertEqual(st, 200)
+        self.assertTrue(build_res["ok"])
+        self.assertTrue(build_res["result"]["package"]["ok"])
+
+        # Read deliverable brief and reject unsafe file/id requests
+        st, _, brief_res = self.request_json(
+            "GET",
+            "/api/mission/deliverable?opportunity_id=opp-hec-healtheye-qxflow&file=opportunity-brief.md",
+            token=token,
+        )
+        self.assertEqual(st, 200)
+        self.assertIn("Hospital El Carmen de Maipú", brief_res["content"])
+
+        st, _, bad_file = self.request_json(
+            "GET",
+            "/api/mission/deliverable?opportunity_id=opp-hec-healtheye-qxflow&file=../secret.txt",
+            token=token,
+        )
+        self.assertEqual(st, 400)
+        self.assertEqual(bad_file["error"], "unsupported_deliverable_file")
 
 
 

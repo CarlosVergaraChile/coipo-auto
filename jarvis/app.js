@@ -22,6 +22,22 @@ const orchestraStatus = document.getElementById("orchestra-status");
 const orchestraAgents = document.getElementById("orchestra-agents");
 const orchestraQueue = document.getElementById("orchestra-queue");
 
+const missionPanel = document.getElementById("mission-panel");
+const missionRefreshBtn = document.getElementById("mission-refresh-btn");
+const missionScanBtn = document.getElementById("mission-scan-btn");
+const missionTickBtn = document.getElementById("mission-tick-btn");
+const missionKaizenBtn = document.getElementById("mission-kaizen-btn");
+const missionStatusEl = document.getElementById("mission-status");
+const missionFlowSummary = document.getElementById("mission-flow-summary");
+const missionWorkersList = document.getElementById("mission-workers-list");
+const missionOppsList = document.getElementById("mission-opps-list");
+const missionDeliverablesList = document.getElementById("mission-deliverables-list");
+const missionKaizenBox = document.getElementById("mission-kaizen-box");
+const missionPreviewWrap = document.getElementById("mission-preview-wrap");
+const missionPreviewTitle = document.getElementById("mission-preview-title");
+const missionPreview = document.getElementById("mission-preview");
+const missionPreviewClose = document.getElementById("mission-preview-close");
+
 const instruction = document.getElementById("instruction");
 const sendBtn = document.getElementById("send-instruction");
 const researchBtn = document.getElementById("research-btn");
@@ -586,7 +602,9 @@ connectBtn.addEventListener("click", async () => {
     memoryPanel.hidden = false;
     orchestraPanel.hidden = false;
     orchestraVerify.disabled = false;
+    if (missionPanel) missionPanel.hidden = false;
     refreshOrchestra();
+    refreshMission();
     authPanel.open = false;
     setAuthMessage("Sesión activa.", false);
   } catch (err) {
@@ -612,6 +630,13 @@ disconnectBtn.addEventListener("click", () => {
   orchestraAgents.replaceChildren();
   orchestraQueue.replaceChildren();
   orchestraStatus.textContent = "";
+  if (missionPanel) missionPanel.hidden = true;
+  if (missionWorkersList) missionWorkersList.replaceChildren();
+  if (missionOppsList) missionOppsList.replaceChildren();
+  if (missionDeliverablesList) missionDeliverablesList.replaceChildren();
+  if (missionKaizenBox) missionKaizenBox.replaceChildren();
+  if (missionPreviewWrap) missionPreviewWrap.hidden = true;
+  if (missionStatusEl) missionStatusEl.textContent = "";
   connectionStatus.textContent = "Sesión cerrada.";
   connectionStatus.className = "availability";
   setAuthMessage("Desconectado.", false);
@@ -760,3 +785,235 @@ document.querySelectorAll("[data-job]").forEach(button => {
     updateButtons();
   });
 });
+
+function makeBadge(text, variant) {
+  const b = document.createElement("span");
+  b.className = "mission-badge " + (variant || "muted");
+  b.textContent = text;
+  return b;
+}
+
+function setMissionStatus(text, isError) {
+  if (!missionStatusEl) return;
+  missionStatusEl.textContent = text;
+  missionStatusEl.className = isError ? "status-error" : "";
+}
+
+function renderMissionOverview(data) {
+  if (!data || !missionPanel) return;
+  const workers = Array.isArray(data.workers) ? data.workers : [];
+  const flow = data.flow_metrics || {};
+  const tasksSummary = data.tasks_summary || {};
+  missionFlowSummary.textContent =
+    `Workers en línea: ${data.workers_online || 0}/${workers.length} · ` +
+    `Cola: ${tasksSummary.queued || 0} en espera, ${tasksSummary.running || 0} activas, ${tasksSummary.completed || 0} completadas · ` +
+    `GCS skipped: ${flow.gcs_writes_skipped || 0}`;
+
+  missionWorkersList.replaceChildren();
+  if (workers.length === 0) {
+    const emptyW = document.createElement("p");
+    emptyW.className = "item-meta";
+    emptyW.textContent = "Sin workers registrados en este servidor (en Cloud Run aparecen los slots del Lenovo).";
+    missionWorkersList.appendChild(emptyW);
+  } else {
+    for (const w of workers) {
+      const row = document.createElement("div");
+      row.className = "mission-row";
+      const top = document.createElement("div");
+      top.className = "mission-row-top";
+      const title = document.createElement("strong");
+      title.textContent = w.worker_id || "worker";
+      const badge = makeBadge(w.online ? (w.effective_status || "online") : "offline", w.online ? "ok" : "muted");
+      top.append(title, badge);
+      const caps = w.capabilities || {};
+      const ramTxt = typeof caps.available_ram_mb === "number" ? `${caps.available_ram_mb} MiB RAM` : "RAM n/d";
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      meta.textContent = `${ramTxt} · Ejecutores: ${(w.executors || []).join(", ") || "—"}`;
+      row.append(top, meta);
+      missionWorkersList.appendChild(row);
+    }
+  }
+
+  const opps = Array.isArray(data.opportunities) ? data.opportunities : [];
+  missionOppsList.replaceChildren();
+  if (opps.length === 0) {
+    const emptyO = document.createElement("p");
+    emptyO.className = "item-meta";
+    emptyO.textContent = "Sin oportunidades cargadas. Pulsa 'Escanear oportunidades'.";
+    missionOppsList.appendChild(emptyO);
+  } else {
+    for (const opp of opps.slice(0, 8)) {
+      const row = document.createElement("div");
+      row.className = "mission-row";
+      const top = document.createElement("div");
+      top.className = "mission-row-top";
+      const title = document.createElement("strong");
+      title.textContent = opp.entity || opp.title || opp.opportunity_id;
+      const totalScore = opp.score && typeof opp.score.total === "number" ? opp.score.total : 0;
+      const tierBadge = makeBadge(`${totalScore}/100 · ${opp.priority_tier || "p2"}`, opp.priority_tier === "priority_1" ? "ok" : "warn");
+      top.append(title, tierBadge);
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      meta.textContent = `${(opp.products || []).join(" + ")} · estado: ${opp.status || "discovered"} (${opp.evidence_level || "n/d"})`;
+      row.append(top, meta);
+      if (opp.policy_ok !== false) {
+        const btns = document.createElement("div");
+        btns.className = "card-actions";
+        const buildBtn = document.createElement("button");
+        buildBtn.type = "button";
+        buildBtn.className = "secondary compact";
+        buildBtn.textContent = "Generar paquete";
+        buildBtn.addEventListener("click", () => runMissionCommand("build_product:" + opp.opportunity_id));
+        btns.appendChild(buildBtn);
+        row.appendChild(btns);
+      }
+      missionOppsList.appendChild(row);
+    }
+  }
+
+  const delivInfo = (data.mission && data.mission.deliverables) || {};
+  const delivs = Array.isArray(delivInfo.items) ? delivInfo.items : [];
+  missionDeliverablesList.replaceChildren();
+  if (delivs.length === 0) {
+    const emptyD = document.createElement("p");
+    emptyD.className = "item-meta";
+    emptyD.textContent = "Aún no hay paquetes generados. Pulsa 'Generar paquete' sobre una oportunidad.";
+    missionDeliverablesList.appendChild(emptyD);
+  } else {
+    for (const item of delivs) {
+      const row = document.createElement("div");
+      row.className = "mission-row";
+      const top = document.createElement("div");
+      top.className = "mission-row-top";
+      const title = document.createElement("strong");
+      title.textContent = item.opportunity_id;
+      const badge = makeBadge(item.p3_verified ? `P3 OK (${item.verified_files || 4} archivos)` : "P3 incompleto", item.p3_verified ? "ok" : "warn");
+      top.append(title, badge);
+      const btns = document.createElement("div");
+      btns.className = "card-actions";
+      const briefBtn = document.createElement("button");
+      briefBtn.type = "button";
+      briefBtn.className = "secondary compact";
+      briefBtn.textContent = "Ver brief";
+      briefBtn.addEventListener("click", () => previewDeliverable(item.opportunity_id, "opportunity-brief.md"));
+      const protoBtn = document.createElement("button");
+      protoBtn.type = "button";
+      protoBtn.className = "secondary compact";
+      protoBtn.textContent = "Descargar prototipo";
+      protoBtn.addEventListener("click", () => downloadDeliverable(item.opportunity_id, "prototype/index.html"));
+      btns.append(briefBtn, protoBtn);
+      row.append(top, btns);
+      missionDeliverablesList.appendChild(row);
+    }
+  }
+
+  const kaizenInfo = (data.mission && data.mission.kaizen) || {};
+  const idleEval = kaizenInfo.idle_eligibility || {};
+  const lastRun = kaizenInfo.last_run;
+  missionKaizenBox.replaceChildren();
+  const eligRow = document.createElement("div");
+  eligRow.className = "mission-row";
+  const eligTop = document.createElement("div");
+  eligTop.className = "mission-row-top";
+  const eligTitle = document.createElement("strong");
+  eligTitle.textContent = idleEval.eligible ? "Ocioso apto para Kaizen" : "Kaizen en espera";
+  const eligBadge = makeBadge(idleEval.eligible ? "LISTO" : "GUARDADO", idleEval.eligible ? "ok" : "warn");
+  eligTop.append(eligTitle, eligBadge);
+  const eligMeta = document.createElement("div");
+  eligMeta.className = "item-meta";
+  const metrics = idleEval.metrics || {};
+  eligMeta.textContent =
+    `RAM libre: ${metrics.available_ram_mb ?? "n/d"} MiB (mín ${metrics.min_free_ram_mb || 2048}) · ` +
+    `Ciclos acumulados: ${kaizenInfo.runs_total || 0}` +
+    (Array.isArray(idleEval.reasons) && idleEval.reasons.length ? ` · Bloqueo: ${idleEval.reasons.join(", ")}` : "");
+  eligRow.append(eligTop, eligMeta);
+  missionKaizenBox.appendChild(eligRow);
+
+  if (lastRun) {
+    const runRow = document.createElement("div");
+    runRow.className = "mission-row";
+    const rTitle = document.createElement("strong");
+    rTitle.textContent = `Último: ${lastRun.candidate_id}`;
+    const rMeta = document.createElement("div");
+    rMeta.className = "item-meta";
+    rMeta.textContent = `${lastRun.executed_at_utc || ""} · verificación: ${lastRun.verification_passed ? "OK" : "FALLÓ"}`;
+    runRow.append(rTitle, rMeta);
+    missionKaizenBox.appendChild(runRow);
+  }
+}
+
+async function refreshMission() {
+  if (!session.token || !missionPanel) return;
+  setMissionStatus("Actualizando estado de misión…", false);
+  try {
+    const data = await apiRequest("/api/mission", { method: "GET" });
+    renderMissionOverview(data);
+    setMissionStatus(`Actualizado (${data.server_time_utc || "OK"}).`, false);
+  } catch (err) {
+    setMissionStatus(`Error al consultar misión: ${err.message}`, true);
+  }
+}
+
+async function runMissionCommand(command) {
+  if (!session.token || !command) return;
+  setMissionStatus(`Ejecutando ${command}…`, false);
+  try {
+    const data = await apiRequest("/api/mission/run", {
+      method: "POST",
+      body: JSON.stringify({ command }),
+    });
+    const via = data.executed_via === "lenovo_worker" ? "worker Lenovo" : "controlador local";
+    setMissionStatus(`Comando '${command}' procesado vía ${via}.`, false);
+    await refreshMission();
+  } catch (err) {
+    setMissionStatus(`Error en '${command}': ${err.message}`, true);
+  }
+}
+
+async function previewDeliverable(oppId, relFile) {
+  if (!session.token || !missionPreviewWrap) return;
+  setMissionStatus(`Cargando ${relFile}…`, false);
+  try {
+    const qs = `?opportunity_id=${encodeURIComponent(oppId)}&file=${encodeURIComponent(relFile)}`;
+    const data = await apiRequest("/api/mission/deliverable" + qs, { method: "GET" });
+    missionPreviewTitle.textContent = `${oppId} — ${relFile} (Solo lectura · Borrador interno)`;
+    missionPreview.textContent = data.content || "";
+    missionPreviewWrap.hidden = false;
+    setMissionStatus(`Mostrando ${relFile}.`, false);
+  } catch (err) {
+    setMissionStatus(`Error cargando archivo: ${err.message}`, true);
+  }
+}
+
+async function downloadDeliverable(oppId, relFile) {
+  if (!session.token) return;
+  setMissionStatus(`Preparando descarga de ${relFile}…`, false);
+  try {
+    const qs = `?opportunity_id=${encodeURIComponent(oppId)}&file=${encodeURIComponent(relFile)}`;
+    const data = await apiRequest("/api/mission/deliverable" + qs, { method: "GET" });
+    const blob = new Blob([data.content || ""], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${oppId}-prototype.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMissionStatus(`Prototipo '${oppId}-prototype.html' descargado.`, false);
+  } catch (err) {
+    setMissionStatus(`Error descargando prototipo: ${err.message}`, true);
+  }
+}
+
+if (missionRefreshBtn) missionRefreshBtn.addEventListener("click", refreshMission);
+if (missionScanBtn) missionScanBtn.addEventListener("click", () => runMissionCommand("scan_opportunities_offline"));
+if (missionTickBtn) missionTickBtn.addEventListener("click", () => runMissionCommand("mission_tick_offline"));
+if (missionKaizenBtn) missionKaizenBtn.addEventListener("click", () => runMissionCommand("kaizen_tick"));
+if (missionPreviewClose) {
+  missionPreviewClose.addEventListener("click", () => {
+    missionPreviewWrap.hidden = true;
+    missionPreview.textContent = "";
+  });
+}
