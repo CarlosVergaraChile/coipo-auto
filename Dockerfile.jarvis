@@ -8,6 +8,10 @@ WORKDIR /app
 
 COPY pmoa /app/pmoa
 COPY jarvis /app/jarvis
+COPY docs/commercial/cartera-20-pilotos.json /app/docs/commercial/cartera-20-pilotos.json
+COPY docs/data-library/catalog.json /app/docs/data-library/catalog.json
+COPY docs/coipo-maintenance.json /app/docs/coipo-maintenance.json
+COPY playbook/functional-capability-registry.json /app/playbook/functional-capability-registry.json
 
 RUN useradd --create-home --uid 10001 jarvis && chown -R jarvis:jarvis /app
 USER jarvis
