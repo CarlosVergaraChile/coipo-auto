@@ -17,6 +17,8 @@ from pmoa import jarvis_console, jarvis_coordination
 from pmoa import jarvis_gemini
 from pmoa import jarvis_github
 from pmoa import jarvis_mcp
+from pmoa import jarvis_mission
+from pmoa import jarvis_opportunities
 from pmoa import jarvis_orchestrator
 from pmoa import jarvis_sources
 from pmoa import jarvis_telegram
@@ -227,6 +229,10 @@ class JarvisApp:
         relay_file=None,
         mcp_clock=None,
         telegram_transport=None,
+        mission_repo_root=None,
+        opportunities_file=None,
+        deliverables_root=None,
+        kaizen_history_file=None,
     ):
         self.env = os.environ if env is None else env
         self.state_file = Path(state_file) if state_file else DEFAULT_STATE_FILE
@@ -244,10 +250,17 @@ class JarvisApp:
         self.signing_secret = (
             self.env.get("JARVIS_SIGNING_SECRET") or secrets.token_hex(32)
         ).encode("utf-8")
+        opp_path = opportunities_file or (self.env.get("JARVIS_OPPORTUNITIES_FILE") or "").strip() or None
+        deliv_path = deliverables_root or (self.env.get("JARVIS_DELIVERABLES_ROOT") or "").strip() or None
+        kaizen_path = kaizen_history_file or (self.env.get("JARVIS_KAIZEN_HISTORY_FILE") or "").strip() or None
         self.mcp_gateway = jarvis_mcp.McpGateway(
             self,
             relay_file=relay_file,
             clock=mcp_clock or time.time,
+            mission_repo_root=mission_repo_root,
+            opportunities_file=opp_path,
+            deliverables_root=deliv_path,
+            kaizen_history_file=kaizen_path,
         )
         self.telegram_bridge = jarvis_telegram.TelegramBridge(
             self,
@@ -641,6 +654,142 @@ class JarvisApp:
             "work_items": work_items,
         }
 
+    def handle_mission_overview(self):
+        now_ts = float(self.mcp_gateway.clock())
+        relay_state = self.mcp_gateway.relay.read(max_age=2.0)
+        workers = [
+            self.mcp_gateway._enrich_worker(w, now_ts)
+            for w in relay_state.get("workers", {}).values()
+        ]
+        workers.sort(key=lambda w: (not w["online"], w.get("worker_id", "")))
+        tasks = list(relay_state.get("tasks", {}).values())
+        q_snap = {
+            "business_queued": sum(
+                1 for t in tasks if t.get("status") == "queued" and (t.get("work_class") or "ops") == "business"
+            ),
+            "ops_queued": sum(
+                1 for t in tasks if t.get("status") == "queued" and (t.get("work_class") or "ops") == "ops"
+            ),
+            "business_running": sum(
+                1 for t in tasks if t.get("status") == "running" and (t.get("work_class") or "ops") == "business"
+            ),
+            "ops_running": sum(
+                1 for t in tasks if t.get("status") == "running" and (t.get("work_class") or "ops") == "ops"
+            ),
+            "idle_improvement_running": sum(
+                1 for t in tasks if t.get("status") == "running" and (t.get("work_class") or "ops") == "idle_improvement"
+            ),
+        }
+        waits = [
+            float(t["queue_wait_seconds"])
+            for t in tasks
+            if isinstance(t.get("queue_wait_seconds"), (int, float))
+        ]
+        relay_stats = self.mcp_gateway.relay.stats()
+        ctrl = self.mcp_gateway.mission_controller
+        mission_status = ctrl.status(queue_snapshot=q_snap)
+        opps = ctrl.store.list_opportunities(include_excluded=False)
+        opps_source = "state"
+        if not opps:
+            opps = [
+                o for o in jarvis_opportunities.load_portfolio_opportunities(ctrl.repo_root)
+                if o.get("policy_ok", True)
+            ]
+            opps.sort(
+                key=lambda o: (
+                    -int((o.get("score") or {}).get("total") or 0),
+                    str(o.get("opportunity_id") or ""),
+                )
+            )
+            opps_source = "portfolio_readonly_fallback"
+        return 200, {
+            "ok": True,
+            "identity": "JARVIS (COIPO)",
+            "workers": workers,
+            "workers_online": sum(1 for w in workers if w["online"]),
+            "tasks_summary": {
+                "queued": sum(1 for t in tasks if t.get("status") == "queued"),
+                "running": sum(1 for t in tasks if t.get("status") == "running"),
+                "completed": sum(1 for t in tasks if t.get("status") == "completed"),
+                "failed": sum(1 for t in tasks if t.get("status") == "failed"),
+            },
+            "flow_metrics": {
+                "avg_queue_wait_seconds": round(sum(waits) / len(waits), 3) if waits else 0.0,
+                "requeued_tasks": sum(1 for t in tasks if int(t.get("requeue_count") or 0) > 0),
+                "gcs_writes": relay_stats["gcs_writes"],
+                "gcs_writes_skipped": relay_stats["gcs_writes_skipped"],
+            },
+            "mission": mission_status,
+            "opportunities": opps[:20],
+            "opportunities_source": opps_source,
+            "server_time_utc": utc_now(),
+        }
+
+    def handle_mission_run(self, body):
+        if not isinstance(body, dict):
+            return 400, {"ok": False, "error": "invalid_json"}
+        command = str(body.get("command") or "").strip()
+        if not jarvis_mission.is_mission_command(command):
+            return 400, {"ok": False, "error": f"unsupported_mission_ops_command: {command}"}
+
+        now_ts = float(self.mcp_gateway.clock())
+        relay_state = self.mcp_gateway.relay.read(max_age=2.0)
+        online_mission_workers = [
+            w for w in relay_state.get("workers", {}).values()
+            if self.mcp_gateway._enrich_worker(w, now_ts)["online"]
+            and "mission_ops" in (w.get("executors") or [])
+        ]
+        if online_mission_workers and body.get("mode") != "local":
+            res = self.mcp_gateway._call_tool(
+                "jarvis_mission_run",
+                {"command": command, "wait_seconds": 15},
+            )
+            payload = res.get("structuredContent") or {}
+            return 200, {
+                "ok": not res.get("isError"),
+                "executed_via": "lenovo_worker",
+                "command": command,
+                "dispatch": payload,
+            }
+
+        result = jarvis_mission.execute_mission_command(command, self.mcp_gateway.mission_controller)
+        return 200, {
+            "ok": True,
+            "executed_via": "local_controller",
+            "command": command,
+            "result": result,
+        }
+
+    def handle_mission_deliverable(self, query_params):
+        params = query_params or {}
+        opp_id = str(params.get("opportunity_id") or "").strip()
+        rel = str(params.get("file") or "opportunity-brief.md").strip()
+        allowed_files = {
+            "opportunity-brief.md",
+            "product-blueprint.json",
+            "prototype/index.html",
+            "delivery-manifest.json",
+            "SHA256SUMS.txt",
+        }
+        if not jarvis_mission.MISSION_PRODUCT_ID_RE.fullmatch(opp_id):
+            return 400, {"ok": False, "error": "invalid_opportunity_id"}
+        if rel not in allowed_files:
+            return 400, {"ok": False, "error": "unsupported_deliverable_file"}
+
+        deliv_root = self.mcp_gateway.mission_controller.deliverables_root.resolve()
+        target = (deliv_root / opp_id / rel).resolve()
+        if not target.is_relative_to(deliv_root):
+            return 400, {"ok": False, "error": "unsafe_path"}
+        if not target.is_file():
+            return 404, {"ok": False, "error": "deliverable_not_found"}
+
+        return 200, {
+            "ok": True,
+            "opportunity_id": opp_id,
+            "file": rel,
+            "content": target.read_text(encoding="utf-8"),
+        }
+
 
 def is_allowed_origin(origin):
     if not origin:
@@ -820,6 +969,17 @@ def make_handler(app):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
                 status, payload = app.handle_memory_list()
                 return self._send_json(status, payload)
+            if path == "/api/mission":
+                if not app.verify_bearer(self.headers.get("Authorization")):
+                    return self._send_json(401, {"ok": False, "error": "unauthorized"})
+                status, payload = app.handle_mission_overview()
+                return self._send_json(status, payload)
+            if path == "/api/mission/deliverable":
+                if not app.verify_bearer(self.headers.get("Authorization")):
+                    return self._send_json(401, {"ok": False, "error": "unauthorized"})
+                q = dict(parse_qsl(urlparse(self.path).query, keep_blank_values=True))
+                status, payload = app.handle_mission_deliverable(q)
+                return self._send_json(status, payload)
             if path in {"/", "/jarvis", "/jarvis/", "/jarvis/index.html", "/jarvis/styles.css", "/jarvis/app.js"}:
                 rel = "index.html" if path in {"/", "/jarvis", "/jarvis/"} else path.removeprefix("/jarvis/")
                 target = (JARVIS_DIR / rel).resolve()
@@ -920,6 +1080,9 @@ def make_handler(app):
                 return self._send_json(status, payload)
             if path == "/api/memory/delete":
                 status, payload = app.handle_memory_delete(body)
+                return self._send_json(status, payload)
+            if path == "/api/mission/run":
+                status, payload = app.handle_mission_run(body)
                 return self._send_json(status, payload)
             return self._send_json(404, {"ok": False, "error": "not_found"})
 

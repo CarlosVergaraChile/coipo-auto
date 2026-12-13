@@ -6,14 +6,14 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#f5f6f8">
-  <title>JARVIS v0.7</title>
-  <link rel="stylesheet" href="./styles.css?v=060">
-  <script src="./app.js?v=070" defer></script>
+  <title>JARVIS · COIPO</title>
+  <link rel="stylesheet" href="./styles.css?v=080">
+  <script src="./app.js?v=080" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <div class="identity"><h1>JARVIS</h1><span>v0.7</span></div>
+      <div class="identity"><h1>JARVIS</h1><span>COIPO · Misión</span></div>
       <p>Asistente personal estratégico</p>
       <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
     </header>
@@ -61,6 +61,43 @@
       <p id="orchestra-status" role="status"></p>
       <ul id="orchestra-agents"></ul>
       <ul id="orchestra-queue" aria-label="Cola de encargos"></ul>
+    </details>
+
+    <details id="mission-panel" class="auth-panel mission-panel" hidden open>
+      <summary>Panel de Misión JARVIS (COIPO) — Oportunidades, Productos, Lenovo y Kaizen</summary>
+      <div class="actions">
+        <button id="mission-refresh-btn" type="button" class="secondary">Actualizar</button>
+        <button id="mission-scan-btn" type="button">Escanear oportunidades</button>
+        <button id="mission-tick-btn" type="button" class="secondary">Ciclo completo (Negocio → Kaizen)</button>
+        <button id="mission-kaizen-btn" type="button" class="secondary">Kaizen (si libre)</button>
+      </div>
+      <p id="mission-status" role="status"></p>
+      <div class="mission-grid">
+        <div class="mission-card">
+          <h3>Workers Lenovo y Flujo</h3>
+          <p id="mission-flow-summary" class="item-meta">Sin datos todavía.</p>
+          <div id="mission-workers-list" class="mission-list"></div>
+        </div>
+        <div class="mission-card">
+          <h3>Radar de Oportunidades</h3>
+          <div id="mission-opps-list" class="mission-list"></div>
+        </div>
+        <div class="mission-card">
+          <h3>Fábrica de Productos (P3)</h3>
+          <div id="mission-deliverables-list" class="mission-list"></div>
+        </div>
+        <div class="mission-card">
+          <h3>Automejora Kaizen DMAIC</h3>
+          <div id="mission-kaizen-box" class="mission-list"></div>
+        </div>
+      </div>
+      <div id="mission-preview-wrap" class="mission-preview-wrap" hidden>
+        <div class="mission-preview-head">
+          <strong id="mission-preview-title">Vista previa</strong>
+          <button id="mission-preview-close" type="button" class="secondary compact">Cerrar</button>
+        </div>
+        <pre id="mission-preview" class="mission-preview"></pre>
+      </div>
     </details>
 
     <section class="instructions" aria-labelledby="instructions-title">
