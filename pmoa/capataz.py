@@ -247,6 +247,38 @@ def probe_local_channels(*, run_live_exec=False, timeout=45):
     return results
 
 
+def _summarize_mission_state(base_dir=None):
+    """Read local JARVIS mission artifacts if present without side effects."""
+    root = Path(base_dir) if base_dir else Path(".")
+    opp_file = root / "pmoa/state/opportunities.json"
+    deliv_root = root / "pmoa/deliverables"
+    kaizen_file = root / "pmoa/state/kaizen_history.json"
+    opps_count = 0
+    if opp_file.is_file():
+        try:
+            opps_data = json.loads(opp_file.read_text(encoding="utf-8")).get("opportunities") or {}
+            opps_count = sum(1 for o in opps_data.values() if isinstance(o, dict) and o.get("status") != "excluded_by_policy")
+        except Exception:
+            opps_count = 0
+    deliv_count = sum(1 for d in deliv_root.iterdir() if d.is_dir()) if deliv_root.is_dir() else 0
+    last_kaizen_utc = None
+    kaizen_runs = 0
+    if kaizen_file.is_file():
+        try:
+            runs = json.loads(kaizen_file.read_text(encoding="utf-8")).get("runs") or []
+            kaizen_runs = len(runs)
+            if runs and isinstance(runs[-1], dict):
+                last_kaizen_utc = runs[-1].get("executed_at_utc")
+        except Exception:
+            pass
+    return {
+        "opportunities_count": opps_count,
+        "deliverables_count": deliv_count,
+        "kaizen_runs_count": kaizen_runs,
+        "kaizen_last_run_utc": last_kaizen_utc,
+    }
+
+
 def build_agent_gauges(registry_state, *, now_ts=None, quotas=None, queues_by_agent=None):
     """Build per-agent telemetry gauges. Expired/missing heartbeat -> DESCONOCIDO (never 0%)."""
     ts = time.time() if now_ts is None else float(now_ts)
@@ -422,6 +454,7 @@ def sync_telemetry(
         "agents_unknown": sum(1 for g in gauges if g["effective_state"] == "DESCONOCIDO"),
         "agents_blocked": sum(1 for g in gauges if g["effective_state"] in ("blocked", "quota")),
     }
+    summary["mission_summary"] = _summarize_mission_state()
 
     coord.state["last_run_id"] = run_id
     if cycle_number is not None:

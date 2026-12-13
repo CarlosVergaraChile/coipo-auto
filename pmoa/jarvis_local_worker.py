@@ -189,7 +189,9 @@ def _ollama_models(opener=None, timeout=2.0):
 
 
 def detect_executors(*, loopback_opener=None):
-    executors = ["auto", "system_info", "repo_readonly"]
+    from pmoa import jarvis_mission
+
+    executors = ["auto", "system_info", "repo_readonly", "mission_ops"]
     caps = {
         "host": socket.gethostname(),
         "os": f"{platform.system()} {platform.release()}",
@@ -199,6 +201,7 @@ def detect_executors(*, loopback_opener=None):
         "zero_extra_cost": True,
         "repo_root": str(REPO_ROOT),
         "repo_readonly_commands": sorted(REPO_READONLY_COMMANDS),
+        "mission_commands": sorted(jarvis_mission.STATIC_MISSION_COMMANDS) + ["build_product:<opportunity_id>"],
         "ollama_models": [],
         "agy_path": None,
         "codex_path": None,
@@ -342,6 +345,8 @@ class LocalTaskExecutor:
             result = self._run_system_info(task_id, executors, caps)
         elif selected == "repo_readonly":
             result = self._run_repo_readonly(task_id, prompt, cwd, timeout_s)
+        elif selected == "mission_ops":
+            result = self._run_mission_ops(task_id, prompt, cwd)
         elif selected == "ollama":
             result = self._run_ollama(task_id, prompt, caps.get("ollama_models") or [], timeout_s)
         elif selected == "codex":
@@ -363,15 +368,62 @@ class LocalTaskExecutor:
         return result
 
     def _choose_auto_executor(self, prompt: str, executors: list) -> str:
+        from pmoa import jarvis_mission
+
         low = prompt.lower().strip()
         if low in REPO_READONLY_COMMANDS:
             return "repo_readonly"
+        if jarvis_mission.is_mission_command(prompt):
+            return "mission_ops"
         if any(k in low for k in ("diagn", "heartbeat", "status", "estado", "cli", "ping", "version")):
             return "system_info"
         for preferred in ("ollama", "claude", "codex", "gemini"):
             if preferred in executors:
                 return preferred
         return "system_info"
+
+    def _run_mission_ops(self, task_id, prompt, cwd):
+        from pmoa import jarvis_mission
+
+        cmd = str(prompt or "").strip()
+        if not jarvis_mission.is_mission_command(cmd):
+            return {
+                "status": "failed",
+                "executor_used": "mission_ops",
+                "exit_code": 2,
+                "output": "",
+                "stderr": "",
+                "error": (
+                    "unsupported_mission_ops_command "
+                    "(allowed: mission_status, scan_opportunities, scan_opportunities_offline, "
+                    "build_product:<opp_id>, kaizen_tick, kaizen_dry_run, mission_tick, mission_tick_offline)"
+                ),
+                "result_sha256": _sha256_result(task_id, "failed", ""),
+            }
+        try:
+            ctrl = jarvis_mission.MissionController(cwd)
+            res = jarvis_mission.execute_mission_command(cmd, ctrl)
+            out = json.dumps(res, indent=2, ensure_ascii=False)
+            return {
+                "status": "completed",
+                "executor_used": "mission_ops",
+                "exit_code": 0,
+                "output": out,
+                "stderr": "",
+                "error": None,
+                "metadata": {"command": cmd, "zero_extra_cost": True},
+                "result_sha256": _sha256_result(task_id, "completed", out),
+            }
+        except Exception as exc:
+            return {
+                "status": "failed",
+                "executor_used": "mission_ops",
+                "exit_code": 1,
+                "output": "",
+                "stderr": "",
+                "error": f"mission_ops_error: {exc}",
+                "result_sha256": _sha256_result(task_id, "failed", ""),
+            }
 
     def _run_system_info(self, task_id, executors, caps):
         info = {
