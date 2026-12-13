@@ -141,3 +141,8 @@ class Worker:
             self._deliver(record["issue_number"], {**record, "result": result})
             if record["issue_number"] != number:
                 self._deliver(number, {**record, "result": result})
+        elif ticket and hasattr(self.board, "release"):
+            try:
+                self.board.release(ticket["id"])
+            except Exception:
+                pass

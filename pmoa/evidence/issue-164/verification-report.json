@@ -1,0 +1,21 @@
+{
+  "issue": 164,
+  "request_id": "coipo-paperclip-verificacion-20261212",
+  "branch": "gemini/paperclip-verification",
+  "adapter_vs_server": {
+    "adapter": "pmoa/paperclip.py (stdlib HTTP JSON client against loopback /api; provisions passive process agents with /usr/bin/false and heartbeat disabled)",
+    "operative_server": "paperclipai@2026.1207.0 + @embedded-postgres/linux-x64 on 127.0.0.1:3100 (Linux x64 bash/flock)"
+  },
+  "host_probe": {
+    "os": "Windows 10 Pro 22H2 (no WSL2 Linux distro installed)",
+    "paperclipai_installed": false,
+    "port_3100_up": false,
+    "github_actions_recent_paperclip_runs": 0
+  },
+  "paperclip_fixes_applied": [
+    "pmoa/paperclip.py: loopback-only JARVIS_PAPERCLIP_URL / base_url support with ProxyHandler({})",
+    "pmoa/paperclip.py: Board.ensure_agent() prevents KeyError on agent=None or custom agent (e.g. antigravity)",
+    "pmoa/paperclip.py + pmoa/jarvis_mailbox_worker.py: Board.release() called when Worker._complete() loses fence"
+  ],
+  "remaining_blocker": "upstream_paperclipai_2026_1207_0_requires_linux_x64_or_workflow_dispatch_on_ubuntu_24_04"
+}
