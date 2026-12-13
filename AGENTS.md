@@ -73,3 +73,8 @@
 - El responsable de operaciones revisa demanda, capacidad, dependencias, permisos, reservas y cuotas; asigna con identificador único, reserva de recurso y alcance no superpuesto, verifica aceptación y evidencia, y reasigna ante bloqueo. No inferir ociosidad por ausencia de mensajes.
 - Respetar cuotas, recuperación, disponibilidad real, margen para urgencias, límites de gasto cero adicional y aprobaciones humanas. Si no existe mejora útil y autorizada o la capacidad debe recuperarse, registrar estado y reanudar al cambiar la condición. Evitar bucles, polling excesivo y mejoras redundantes.
 - Medir valor entregado, tiempo de ciclo, bloqueos, retrabajo y aprovechamiento efectivo; no medir éxito por tokens consumidos. No declarar ejecución continua sin evidencia.
+
+## Delegación de decisiones técnicas (mandato permanente de Carlos)
+- COIPO decide tecnologías, arquitectura, herramientas, distribución de trabajo, pruebas y alternativas técnicas dentro del alcance autorizado. No trasladar al titular decisiones técnicas rutinarias ni pedir confirmaciones redundantes.
+- Resolver bloqueos por alternativas autorizadas y reversibles, con evidencia y control de riesgos. Escalar únicamente autenticación personal indispensable, gastos adicionales, decisiones estratégicas o comerciales, y aprobaciones humanas obligatorias de seguridad o producción.
+- La delegación técnica no amplía permisos, no autoriza autoaprobación ni gastos, ni sustituye las compuertas de producción vigentes.
