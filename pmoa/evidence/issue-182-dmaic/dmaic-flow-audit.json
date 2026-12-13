@@ -1,6 +1,6 @@
 {
   "schema_version": "coipo-dmaic-audit-v1",
-  "generated_at_utc": "2026-12-13T15:27:30Z",
+  "generated_at_utc": "2026-12-13T15:33:00Z",
   "scope": "Audit and bottleneck elimination across JARVIS MCP dispatch, Cloud Run RelayStore persistence, local MultiSlotWorkerPool execution, heartbeat, and recovery",
   "branch": "gemini/182-dmaic-flow-bottlenecks",
   "base_branch": "gemini/182-worker-two-slots",
@@ -15,32 +15,66 @@
     ]
   },
   "measure": {
-    "observed_host_ram_available_mib": 5987,
-    "observed_worker_log_tasks": 42,
-    "baseline_bottlenecks": [
+    "observed_real_measurements": {
+      "host_ram_available_mib": 5987,
+      "worker_log_reported_tasks": 42,
+      "worker_log_warnings_or_errors": 0,
+      "observed_timeout_overrun_task": {
+        "task_id": "TASK-20261213144710-baf481",
+        "agent": "codex",
+        "configured_timeout_seconds": 180,
+        "observed_wall_clock_seconds": 225.81,
+        "overrun_seconds": 45.81,
+        "subsequent_queued_repo_readonly_tasks": 4
+      },
+      "observed_live_relay_check": {
+        "service_revision": "jarvis-backend-00041-jox",
+        "observed_local_worker_pid": 22404,
+        "observed_mcp_worker_status": "offline",
+        "observed_heartbeat_age_seconds": 1418,
+        "note": "Observed on pre-PR184 single-slot deployed worker before PR #184/#186 changes"
+      }
+    },
+    "analytical_estimates_not_measured_in_gcp": [
       {
-        "id": "B1-gcs-write-storm",
-        "component": "pmoa/jarvis_mcp.py (handle_worker_heartbeat, handle_worker_poll)",
-        "baseline": "Volatile capabilities.available_ram_mb triggered info_changed=True on nearly every heartbeat/poll, bypassing DEFAULT_HEARTBEAT_PERSIST_S=1800s and causing ~480 GCS Class A writes/hour on 2 idle slots (exhausting 5,000/month Always Free quota in ~10h + adding GCS roundtrip latency).",
-        "target": "0 extra GCS writes when only volatile telemetry (available_ram_mb, memory_probe_ts) changes"
+        "id": "E1-gcs-write-frequency-estimate",
+        "basis": "Code inspection of pre-fix handle_worker_heartbeat / handle_worker_poll checking unmasked capabilities != prev.capabilities (including volatile available_ram_mb) at DEFAULT_IDLE_INTERVAL_S=15s with 2 slots",
+        "estimated_rate": "up to ~480 Class A writes/hour on 2 idle slots whenever available_ram_mb changes between polls",
+        "gcp_telemetry_verified": false,
+        "note": "No live GCS Cloud Monitoring Class A write metric was queried or observed in production; this is strictly a code-derived upper-bound estimate."
       },
       {
-        "id": "B2-fifo-and-wake-latency",
-        "component": "pmoa/jarvis_mcp.py (handle_worker_poll) & pmoa/jarvis_local_worker.py (MultiSlotWorkerPool, LocalTaskExecutor)",
-        "baseline": "Strict FIFO queue allowed idle background tasks to compete with business tasks; idle sibling slot slept up to 15.0s after slot-1 claimed work; detect_executors() ran synchronous loopback /api/tags + CLI discovery on every poll, keepalive, and execution.",
-        "target": "Deterministic business > ops > idle_improvement priority, single-slot idle gating, <2.5s sibling wakeup (verified with 10s sleep), and 30s TTL executor cache"
+        "id": "E2-sibling-idle-wake-latency-bound",
+        "basis": "Code inspection of independent per-slot _last_activity_ts with DEFAULT_IDLE_INTERVAL_S=15.0s",
+        "estimated_max_wait_seconds": 15.0,
+        "note": "Analytical worst-case sleep bound when Slot 2 just started an idle cycle as Slot 1 claimed work."
+      }
+    ],
+    "controlled_test_measurements": [
+      {
+        "test": "test_volatile_ram_telemetry_does_not_trigger_gcs_writes",
+        "environment": "Local in-memory JarvisApp + mocked _gcs_read/_gcs_write",
+        "measured_gcs_writes": 1,
+        "measured_gcs_writes_skipped": ">=4",
+        "operations_tested": "1 initial registration + 4 polls + 4 heartbeats with varying available_ram_mb"
       },
       {
-        "id": "B3-result-drop-poison-pill-timeout-overrun",
-        "component": "pmoa/jarvis_mcp.py & pmoa/jarvis_local_worker.py",
-        "baseline": "Single-shot /api/worker/result POST lost outcomes on transient 502/503; expired leases requeued infinitely; live codex task TASK-20261213144710-baf481 timed out at 180s but ran 225.81s (+45.8s child-process hang overrun).",
-        "target": "3-attempt result retry (skipping 409/4xx), bounded max_attempts=2 poison-pill fail-fast, and Windows/POSIX process-tree cleanup on timeout"
+        "test": "test_keepalive_advances_heartbeat_and_lease_during_long_running_task",
+        "environment": "Local JarvisApp with controlled server clock + 2-slot MultiSlotWorkerPool",
+        "clock_checkpoints_s": [1000.0, 1010.0, 1060.0, 1105.0, 1150.0],
+        "expected_lease_progression_s": [1130.0, 1150.0, 1195.0, 1240.0],
+        "note": "Proves last_heartbeat_ts and leased_until_ts advance past initial 1130s expiry while status remains running."
+      },
+      {
+        "test": "test_shared_pool_burst_wakeup_wakes_idle_slot_immediately",
+        "environment": "Local MultiSlotWorkerPool with slot-2 idle_interval=10.0s",
+        "measured_completion_window_seconds": "<2.5"
       }
     ]
   },
   "analyze": {
     "root_causes": [
-      "Volatile available_ram_mb included in dict equality comparison for durable persistence gate",
+      "Volatile available_ram_mb included in dict equality comparison for durable persistence gate (analytical defect verified via mocked GCS counter test)",
       "Lack of work_class scheduling priority and cross-slot activity wakeup event",
       "Unbounded requeue loop and un-retried result ACK + default subprocess.run orphan child pipes on Windows .CMD wrappers"
     ]
@@ -66,11 +100,12 @@
   },
   "control": {
     "verified_suite": "python -m unittest pmoa.tests.test_jarvis_local_worker pmoa.tests.test_jarvis_mcp pmoa.tests.test_jarvis_telegram pmoa.tests.test_jarvis_server pmoa.tests.test_jarvis_coordination pmoa.tests.test_jarvis_console pmoa.tests.test_jarvis_static pmoa.tests.test_jarvis_orchestrator pmoa.tests.test_jarvis_research_cost pmoa.tests.test_capataz pmoa.tests.test_continuity -v",
-    "tests_passed": 64,
+    "tests_passed": 65,
     "tests_failed": 0,
     "syntax_checks": ["node --check jarvis/app.js (exit 0)"],
     "new_regression_tests": [
-      "test_volatile_ram_telemetry_does_not_trigger_gcs_writes (1 GCS write vs 8 poll/hb operations)",
+      "test_keepalive_advances_heartbeat_and_lease_during_long_running_task",
+      "test_volatile_ram_telemetry_does_not_trigger_gcs_writes",
       "test_business_priority_and_idle_improvement_gating",
       "test_bounded_poison_pill_requeue_on_lease_expiry",
       "test_post_result_retry_on_transient_errors_and_no_retry_on_409",
