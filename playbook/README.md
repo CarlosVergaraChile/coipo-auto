@@ -63,3 +63,22 @@ Verificación en modo solo lectura realizada el **2026-12-12**. Ningún script o
 
 - Informe de verificación y análisis de limitaciones: [pmoa/evidence/issue-127/catalog-verification.md](../pmoa/evidence/issue-127/catalog-verification.md)
 - Manifiesto determinista P3: [pmoa/evidence/issue-127/SHA256SUMS.txt](../pmoa/evidence/issue-127/SHA256SUMS.txt)
+
+---
+
+## Aprendizajes operativos verificados (`2026-12-12`)
+
+Hallazgos concretos detectados en la revisión operativa diaria sobre `CarlosVergaraChile/coipo-auto` (sin alterar `main` ni activar gastos):
+
+1. **Integridad LF vs. CRLF en respaldos de continuidad (`pmoa/continuity.py --verify-restore`):**
+   - En Windows con `core.autocrlf=true` y sin `.gitattributes` para `pmoa/evidence/**`, Git convierte LF -> CRLF al hacer checkout de snapshots (`cut-20261212-01/files/pmoa/continuity.py` y `files/pmoa/state/continuity_registry.json`), provocando fallo en `--verify-restore` (`ok: false`, 2/3 mismatches) aunque los contenidos LF coincidan con `manifest.json`.
+   - **Acción preventiva recomendada:** fijar `eol=lf` (o `-text`) vía `.gitattributes` en `pmoa/evidence/**` (y regenerar/validar el corte en PR dedicado) antes de confiar en restauraciones sobre Windows.
+2. **Robustez del escáner de buzón (`pmoa/agent_mailbox.py scan`):**
+   - `envelope()` exige JSON puro: reportes publicados con bloque JSON envuelto en Markdown (observado en `#157`) no son reconocidos por `scan` y dejan el encargo como `pending: true`.
+   - `_scan_mailbox()` asume que `evidence` en cada comentario es un objeto JSON (`dict`); un comentario con `evidence` de tipo `str` (observado en `#122`) provoca `AttributeError` al escanear `perplexity`.
+   - **Regla operativa:** emitir siempre comentarios `coipo-mailbox-v1` como JSON puro con `evidence` objeto, y corregir defensivamente `_scan_mailbox()` en un PR aislado.
+3. **Resolución de CLIs y autenticación en shells no interactivos de Windows:**
+   - `agy` (`1.5.30`), `ollama` (`0.40.22`) y `gh` (`2.106.1`) residen en `%LOCALAPPDATA%\agy\bin\agy.exe`, `%LOCALAPPDATA%\Programs\Ollama\ollama.exe` y `%ProgramFiles%\GitHub CLI\gh.exe`; en shells sin PATH completo deben invocarse por ruta absoluta para evitar falsos negativos.
+   - `gh` no está autenticado en este host; las operaciones de solo lectura/buzón operan vía `pmoa/agent_mailbox.py` + Git Credential Manager sin imprimir credenciales.
+4. **Consolidación de documentación del playbook (`PR #137` vs. `main`):**
+   - `docs/COIPO-antigravity-playbook.md` permanece únicamente en el PR obsoleto `#137` (`gemini/121-antigravity-integration`, `-11.553` líneas frente a `origin/main`), mientras el catálogo operativo vigente en `main` reside en `playbook/README.md` y `docs/COIPO-antigravity-role-and-architecture.md`. No fusionar `#137` sin rescate selectivo o cierre humano.
