@@ -1,0 +1,310 @@
+{
+  "schema": "coipo-functional-capability-registry-v1",
+  "issue": 162,
+  "request_id": "coipo-capability-router-20261212",
+  "updated_at_utc": "2026-12-13T15:10:00Z",
+  "owner_mandate": "Ampliación funcional #162: incorporar capacidades funcionales por dominio mapeadas a tickets existentes, sin crear tickets redundantes, sin esperar recuperación Lenovo para frentes cloud y exigiendo DMAIC con prueba real antes de activar candidatos.",
+  "global_policies": {
+    "single_authoritative_queue": true,
+    "no_redundant_tickets": true,
+    "cost_policy": "zero_extra_cost",
+    "cloud_fronts_decoupled_from_lenovo": true,
+    "privacy_zero_pii_in_github": true,
+    "mop_suspended": true
+  },
+  "domains": [
+    {
+      "id": "market_and_competitive_intelligence",
+      "name": "Investigación de mercados y competencia",
+      "linked_issues": [132, 163],
+      "existing_verified_assets": [
+        "coipo-auto#163 (Perplexity verificación pública sin PII de cargos y canales institucionales)",
+        "docs/data-library/catalog.json (fuentes públicas DEIS, SISS, Sernapesca, INE, UPU)",
+        "docs/commercial/cartera-50-organizaciones-chile.md"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "perplexity-public-web-channel",
+          "source": "coipo-mailbox-v1 (#132, #163)",
+          "enabled": false,
+          "verification": "bounded_by_quota_and_public_only"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Definir alcance público sin MOP suspendido ni datos privados.",
+        "Medir fuentes verificadas con URL y fecha explícita.",
+        "Analizar contraste contra catálogo existente (cero cifras inventadas)."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Solo fuentes web públicas; prohibido enviar correos personales, cookies o contenido de Gmail a repositorios o terceros.",
+      "status": "active_verified_base"
+    },
+    {
+      "id": "marketing_seo_ai_visibility",
+      "name": "Marketing, SEO y visibilidad en buscadores e IA",
+      "linked_issues": [132, 48],
+      "existing_verified_assets": [
+        "whywontai MCP (diagnóstico SEO/AEO/GEO y robots de crawlers IA)",
+        "Playwright MCP headless (inspección de metadatos, captura móvil y desktop)",
+        "docs/commercial/README.md (propuesta de valor y fichas de cartera)"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "whywontai-site-audit",
+          "source": "installed_plugin:whywontai",
+          "enabled": false,
+          "verification": "pending_dmaic_pilot_on_staging"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Ejecutar auditoría de solo lectura sobre sitios propios confirmados.",
+        "Verificar mejoras técnicas de HTML/metadatos en rama sin gasto en pauta pagada.",
+        "Controlar que no se publiquen cambios productivos sin autorización expresa."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Sin campañas pagadas ni envío de comunicaciones externas no autorizadas.",
+      "status": "ready_for_cloud_dmaic"
+    },
+    {
+      "id": "product_and_system_design",
+      "name": "Diseño de productos y sistemas",
+      "linked_issues": [160],
+      "existing_verified_assets": [
+        "CarlosVergaraChile/healtheye-lab (HealthEye R7 + Visual 20.3)",
+        "CarlosVergaraChile/AquaEye (demo y FICHA_TECNICA)",
+        "CarlosVergaraChile/ingenieriadegestion-web (PostalEye V31)",
+        "CarlosVergaraChile/QxFlow (demo y FICHA_TECNICA)",
+        "Plugins instalados: figma, canva, cad (bajo demanda)"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "canva-commercial-deck-adapter",
+          "source": "installed_plugin:canva",
+          "enabled": false,
+          "verification": "pending_template_dmaic"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Separación estricta respecto de Codex (#160) en validación comercial.",
+        "Toda demo o ficha nueva exige pruebas reproducibles y enlace verificable.",
+        "Comparar contra demos existentes antes de abrir componentes nuevos."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Solo datos sintéticos o agregados públicos; cero historias clínicas ni PII.",
+      "status": "active_verified_base"
+    },
+    {
+      "id": "books_publications_editorial",
+      "name": "Escritura de libros y publicaciones",
+      "linked_issues": [171],
+      "existing_verified_assets": [
+        "Google Drive plugin (lectura y archivo en COIPO - Carpeta Única 2026)",
+        "docs/COIPO-institutional-manual.md",
+        "Markdown + historial Git verificable en coipo-auto"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "notebooklm-editorial-synthesis",
+          "source": "coipo-auto#171 (sesión NotebookLM autorizada)",
+          "enabled": false,
+          "verification": "pending_auth_and_corpus_audit"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Inventariar fuentes primarias históricas fechadas antes de redactar borradores.",
+        "Distinguir testimonio del autor de evidencia verificada con archivo y hash.",
+        "Ejecutar revisión editorial en Drive/ramas sin publicar a terceros."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Separar manuscritos privados en Drive (`05_Correo_y_Evidencia` / carpetas privadas) de documentación pública en GitHub.",
+      "status": "queued_cloud_front"
+    },
+    {
+      "id": "document_management_library",
+      "name": "Gestión documental y biblioteca",
+      "linked_issues": [165, 159],
+      "existing_verified_assets": [
+        "pmoa/bibliotecaria.py + pmoa/tests/test_bibliotecaria.py (conversión determinista a Markdown)",
+        "playbook/document-converter-evaluation.md (protocolo comparativo MarkItDown / Docling)",
+        "Google Drive carpeta 06_Biblioteca_Convertida (índice y SHA-256)"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "microsoft-markitdown",
+          "source": "microsoft/markitdown (MIT)",
+          "enabled": false,
+          "verification": "pending_synthetic_benchmark_pr169"
+        },
+        {
+          "id": "docling",
+          "source": "docling-project/docling (MIT)",
+          "enabled": false,
+          "verification": "pending_synthetic_benchmark_pr169"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Ejecutar benchmark con corpus sintético aislado definido en playbook/document-converter-evaluation.md.",
+        "Verificar fidelidad de fórmulas XLSX vs valores cacheados y preservación de SHA-256 original.",
+        "Solo adoptar si supera de forma medible a pmoa/bibliotecaria.py."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Nunca enviar documentos privados a OCR cloud ni APIs remotas en el benchmark.",
+      "status": "active_dmaic_in_progress"
+    },
+    {
+      "id": "quantitative_consulting_modeling",
+      "name": "Consultoría cuantitativa y modelamiento",
+      "linked_issues": [160],
+      "existing_verified_assets": [
+        "docs/standards/claude-scientific-standard.md + Claude_matriz_40_normalizada.csv",
+        "docs/standards/deepseek-manual-metodologico-coipo-v1.md + deepseek-contraste-auditoria.md",
+        "docs/data-library/chile-v1/ (diccionario y datasets oficiales verificados)",
+        "Python / SciPy / OR-Tools / SimPy en suites de validación"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "matlab-academic-eval",
+          "source": "coipo-auto#170",
+          "enabled": false,
+          "verification": "pending_academic_eligibility_audit"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Todo modelo debe pasar pruebas unitarias reproducibles y chequeos de balance/invariantes físicos.",
+        "Contrastar supuestos frente al estándar científico de Claude y biblioteca oficial.",
+        "Registrar métricas y hash SHA-256 de corrida."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Solo datos agregados/anonimizados o sintéticos; sin PII de pacientes ni clientes.",
+      "status": "active_verified_base"
+    },
+    {
+      "id": "web_maintenance_portfolio",
+      "name": "Mantenimiento web y cartera de sitios",
+      "linked_issues": [48],
+      "existing_verified_assets": [
+        "CarlosVergaraChile/ingenieriadegestion-web (tests/postal_demo_node.mjs + capturas Playwright)",
+        "pmoa/scripts/hostinger_deploy.py (compuerta fail-closed de despliegue)",
+        ".github/workflows/pmoa-hostinger-deploy.yml y pmoa-jarvis-deploy.yml"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "chrome-devtools-mcp-audit",
+          "source": "installed_plugin:chrome-devtools-plugin",
+          "enabled": false,
+          "verification": "pending_staging_audit"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Proteger siempre index.html productivo (PR #2 retenido) y /healtheye/ original.",
+        "Verificar HTTP 200, consola limpia y capturas 1440px/390px antes de proponer despliegue.",
+        "Mantener bloqueo obligatorio hasta autorización humana expresa."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Nunca tocar repositorios de Carlos Solar ni propiedad incierta; cero despliegues sin autorización humana.",
+      "status": "active_verified_base"
+    },
+    {
+      "id": "external_repo_inventory_reuse",
+      "name": "Inventario y reutilización lícita de repositorios externos",
+      "linked_issues": [162, 174],
+      "existing_verified_assets": [
+        "pmoa/evidence/issue-162/candidate-audit-and-router.json (6 repos auditados)",
+        "playbook/collaboration-candidates.json (7 candidatos fail-closed con 7 compuertas de aceptación)",
+        "Context7 MCP (consulta de documentación oficial de librerías)"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "a2aproject-A2A-spec",
+          "source": "https://github.com/a2aproject/A2A (Apache-2.0)",
+          "enabled": false,
+          "verification": "adopt_spec_only_pending_envelope_alignment"
+        },
+        {
+          "id": "claw-orchestrator-patterns",
+          "source": "https://github.com/Enderfga/claw-orchestrator (MIT)",
+          "enabled": false,
+          "verification": "adopt_patterns_only_in_capataz"
+        },
+        {
+          "id": "collaboration-candidates-v1",
+          "source": "playbook/collaboration-candidates.json",
+          "enabled": false,
+          "verification": "pending_7_acceptance_gates"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Verificar licencia OSS compatible (MIT/Apache-2.0), commit fijo, mantenimiento activo y ausencia de credenciales en tests.",
+        "Probar en entorno aislado sintético antes de integrar.",
+        "Documentar beneficio medido frente a pmoa existente; prohibido instalar otro orquestador redundante."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Cero ejecución de código externo no auditado con secretos o tokens activos.",
+      "status": "active_verified_base"
+    },
+    {
+      "id": "crm_social_capital",
+      "name": "CRM y gestión del capital social",
+      "linked_issues": [173],
+      "existing_verified_assets": [
+        "Gmail plugin readonly (fuente principal autorizada por Carlos en #173)",
+        "Google Drive 05_Correo_y_Evidencia (MAPA_CONEXION_LINKEDIN_COIPO.md, RESUMEN_HILOS_GMAIL_PRIVADO.md)",
+        "Google Drive 02_LinkedIn + 06_Biblioteca_Convertida"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "whatsapp-official-export-parser",
+          "source": "coipo-auto#173 (exportaciones autorizadas y datos sintéticos)",
+          "enabled": false,
+          "verification": "pending_synthetic_parser_and_privacy_review"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "Probar parser relacional primero con exportaciones sintéticas.",
+        "Cruzar conversaciones Gmail como fuente primaria sin inventar cargos ni correos.",
+        "Mantener todos los contactos en estado Sin contactar / Pendiente de aprobación."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "ESTRICTA PRIVACIDAD: cero correos personales, hilos Gmail o PII de LinkedIn/WhatsApp en GitHub.",
+      "status": "queued_cloud_front"
+    },
+    {
+      "id": "quality_lean_and_finance_compliance",
+      "name": "Calidad Lean/Six Sigma, finanzas y cumplimiento SII",
+      "linked_issues": [166, 168, 170],
+      "existing_verified_assets": [
+        "Regla permanente Lean/TPS/Six Sigma (#166: DMAIC, PDCA, Kaizen, 5S, VSM, TOC, WIP limit)",
+        "pmoa/capataz.py + pmoa/continuity.py (telemetría WIP y verificación de restauración)",
+        "Inventario de activos propios en #168 (payment-gateway-standard, gl-finanzas)"
+      ],
+      "candidates_disabled_by_default": [
+        {
+          "id": "fintoc-readonly-chile-eval",
+          "source": "coipo-auto#168 (cuenta existente / cobertura BancoEstado, Security, SII)",
+          "enabled": false,
+          "verification": "pending_read_only_plan_and_cost_audit"
+        },
+        {
+          "id": "libredte-core-chile-eval",
+          "source": "coipo-auto#168 (cumplimiento tributario Chile)",
+          "enabled": false,
+          "verification": "pending_license_and_sii_audit"
+        },
+        {
+          "id": "academic-teacher-benefits-audit",
+          "source": "coipo-auto#170 (GitHub Education Teacher, MATLAB, UChile/UNAB, Esade Alumni)",
+          "enabled": false,
+          "verification": "pending_eligibility_verification"
+        }
+      ],
+      "dmaic_verification_gate": [
+        "No declarar elegibilidad tributaria, bancaria o académica sin verificación documental directa.",
+        "Reutilizar cuentas y repositorios existentes antes de evaluar nuevos conectores.",
+        "Exigir aprobación humana ante cualquier costo adicional o movimiento financiero."
+      ],
+      "cost_policy": "zero_extra_cost",
+      "privacy_guardrail": "Nunca leer, exponer ni guardar claves tributarias SII, credenciales bancarias o tokens financieros en repositorios.",
+      "status": "queued_cloud_front"
+    }
+  ]
+}
