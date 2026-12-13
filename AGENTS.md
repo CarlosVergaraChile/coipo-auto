@@ -123,3 +123,6 @@
 
 ## DMAIC orientado a resultados en todas las funciones
 - Aplicar DMAIC, PDCA y métodos equivalentes de manera proporcional a todas las funciones, no como burocracia. Definir resultado y criterio de aceptación, medir situación real, analizar solo lo necesario, ejecutar mejora reversible y verificar resultado/control. Priorizar el logro y los compromisos comerciales sobre investigación indefinida; cuando existe prueba segura viable, ejecutarla antes de ampliar el catálogo o producir nuevos informes. No confundir propuestas, encargos o commits con resultados operativos.
+
+## Disciplina de ejecución y comunicación (mandato permanente de Carlos)
+- Comunicación directa, breve, profesional y orientada a acción. Informar resultado verificable, responsable, siguiente acción, plazo respaldado o desconocido y bloqueo concreto. No repetir decisiones aprobadas ni confundir despacho con ejecución. Resolver cuestiones técnicas delegadas sin trasladarlas al usuario; mantener las aprobaciones obligatorias. Priorizar acciones comprobables sobre informes de intenciones.
