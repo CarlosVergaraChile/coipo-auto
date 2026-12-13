@@ -1,0 +1,28 @@
+{
+  "issue": 182,
+  "branch": "gemini/182-worker-two-slots",
+  "base_branch": "gemini/177-worker-recovery-telegram",
+  "host_available_ram_mb_sample": 5904,
+  "min_free_ram_mb_guard": 2048,
+  "max_slots": 2,
+  "tests": {
+    "suite": "pmoa/tests/test_jarvis_mcp.py pmoa/tests/test_jarvis_local_worker.py pmoa/tests/test_jarvis_telegram.py pmoa/tests/test_jarvis_server.py pmoa/tests/test_jarvis_coordination.py pmoa/tests/test_jarvis_console.py pmoa/tests/test_jarvis_static.py pmoa/tests/test_jarvis_orchestrator.py pmoa/tests/test_jarvis_research_cost.py pmoa/tests/test_capataz.py pmoa/tests/test_continuity.py",
+    "passed": 58,
+    "failed": 0,
+    "elapsed_seconds": 14.749,
+    "verified_cases": [
+      "test_two_slots_execute_independent_tasks_in_real_parallel_overlap (Barrier(2))",
+      "test_heartbeat_stays_online_during_long_task_while_second_slot_works",
+      "test_second_slot_rejected_under_memory_pressure_below_2gb (1536 MiB -> memory_guarded -> 4096 MiB recovers)",
+      "test_get_available_memory_mb_and_fail_closed_guard",
+      "test_slot_busy_rejection_worker_mismatch_dedup_and_lease_extension"
+    ]
+  },
+  "controls": {
+    "single_queue_and_source_of_truth": true,
+    "extra_infrastructure": false,
+    "extra_spend": false,
+    "permissions_expanded": false,
+    "merged_or_deployed": false
+  }
+}
