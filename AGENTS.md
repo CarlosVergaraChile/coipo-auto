@@ -83,3 +83,8 @@
 - Evaluar soluciones propias y externas con los mismos criterios prospectivos: valor, funcionalidad, calidad, seguridad, madurez, interoperabilidad, costo total futuro, tiempo hasta valor, mantenimiento, dependencia y reversibilidad. El esfuerzo y gasto histórico irrecuperable no justifican conservar una solución inferior.
 - Preferir soluciones maduras ya fabricadas cuando aporten mayor valor neto que desarrollar o mantener componentes propios. Considerar costos futuros de transición, licencias, capacitación y riesgos, no costos hundidos. Comparar conservar, integrar, sustituir o retirar con evidencia y pruebas aisladas.
 - Rescatar componentes propios solo si agregan valor incremental demostrado; preservar historial y respaldos, evitar eliminación irreversible, duplicación de plataformas, gastos adicionales y cambios de producción sin las autorizaciones vigentes.
+
+## Experimentación rápida y eliminación de desperdicio (mandato de Carlos)
+- Cuestionar requisitos, eliminar pasos/componentes innecesarios, simplificar, acelerar y automatizar en ese orden. Favorecer experimentos pequeños, reversibles y con criterios de aceptación explícitos sobre informes de intención.
+- Cada candidato debe terminar en adoptar, sustituir, descartar o bloquear con causa comprobable. Limitar el esfuerzo de evaluación; no repetir pruebas ya demostradas salvo regresión. Descartar del camino operativo lo que no agrega valor, preservando historial y respetando aprobaciones de retiro y producción.
+- Medir resultados reales, no cantidad de herramientas, agentes, PRs ni documentos. No sacrificar seguridad, privacidad, exactitud ni control de gastos por velocidad.
