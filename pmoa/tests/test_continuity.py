@@ -91,9 +91,10 @@ class ContinuityTests(unittest.TestCase):
                 test_summary="4/4 PASS",
             )
             c2 = ContinuityCoordinator(reg_path, clock=clock)
-            self.assertEqual(c2.state["tasks"]["141"]["status"], "completed")
+            self.assertEqual(c2.state["tasks"]["141"]["status"], "awaiting_verification")
             self.assertEqual(c2.state["results_log"][0]["product"], "PostalEye")
             self.assertEqual(c2.state["results_log"][0]["test_summary"], "4/4 PASS")
+            self.assertEqual(c2.state["results_log"][0]["status"], "awaiting_verification")
 
     def test_exclusive_ownership_and_strict_scope_isolation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -138,8 +139,128 @@ class ContinuityTests(unittest.TestCase):
             self.assertEqual(coord.state["tasks"]["t-review"]["status"], "interrupted_recoverable")
 
             reassigned = coord.reassign_blocked_tasks(now_iso="2026-12-12T20:00:00Z", now_ts=clock())
-            self.assertEqual(reassigned["reassigned"], [{"task_id": "t-review", "from": None, "to": "antigravity"}])
+            self.assertEqual(reassigned["reassigned"], [{"task_id": "t-review", "from": "codex", "to": "antigravity"}])
             self.assertEqual(reassigned["skipped_locked"][0]["task_id"], "129")
+            self.assertEqual(len(coord.heartbeats._state["leases"]), 1)
+            self.assertEqual(coord.reassign_blocked_tasks(now_ts=clock())["reassigned"], [])
+
+    def test_expired_heartbeat_does_not_reassign_live_lease(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clock = FakeClock()
+            coord = ContinuityCoordinator(Path(tmp) / "reg.json", clock=clock)
+            roster = self._sample_roster()
+            for agent in roster:
+                coord.register_agent(agent, heartbeat_state="available", ttl_seconds=30)
+            coord.upsert_task({"id": "live", "capability": "pr_review", "value": 100})
+            lease = coord.assign_task("live", "codex", ttl_seconds=120)
+            clock.advance(40)
+            result = coord.reassign_blocked_tasks(roster, now_ts=clock())
+            self.assertEqual(result["reassigned"], [])
+            self.assertEqual(result["skipped_locked"][0]["reason"], "active_lease")
+            self.assertEqual(coord.state["tasks"]["live"]["lease_id"], lease["lease_id"])
+
+    def test_explicit_block_release_reassigns_once_and_respects_quota(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clock = FakeClock()
+            coord = ContinuityCoordinator(Path(tmp) / "reg.json", clock=clock)
+            roster = self._sample_roster()
+            for agent in roster:
+                coord.register_agent(agent, heartbeat_state="available", ttl_seconds=300)
+            coord.upsert_task({"id": "blocked-task", "capability": "pr_review", "value": 100})
+            lease = coord.assign_task("blocked-task", "codex", ttl_seconds=300)
+            coord.heartbeats.register_heartbeat("codex", state="blocked", ttl_seconds=300, reason="worker reported blocker")
+            self.assertEqual(coord.reassign_blocked_tasks(roster, now_ts=clock())["reassigned"], [])
+            self.assertTrue(coord.release_task(
+                "blocked-task", lease_id=lease["lease_id"], fence=lease["fence"], reason="worker reported blocker"
+            ))
+            self.assertEqual(coord.heartbeats.effective_state("codex"), "blocked")
+            moved = coord.reassign_blocked_tasks(roster, now_ts=clock())
+            self.assertEqual(moved["reassigned"], [{"task_id": "blocked-task", "from": "codex", "to": "antigravity"}])
+            self.assertEqual(len([l for l in coord.heartbeats._state["leases"].values() if l["task_id"] == "blocked-task"]), 1)
+
+    def test_commitment_inventory_prioritizes_revenue_and_urgency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clock = FakeClock()
+            coord = ContinuityCoordinator(Path(tmp) / "reg.json", clock=clock)
+            coord.upsert_task({
+                "id": "internal", "title": "Automejora", "category": "continuous_improvement",
+                "value": 0, "status": "pending", "next_action": "Reducir retrabajo",
+                "deadline_utc": "2026-12-13T12:00:00Z",
+            })
+            coord.upsert_task({
+                "id": "client", "title": "Entrega comercial", "category": "revenue_deliverable",
+                "value": 5, "status": "pending", "owner": "codex",
+                "economic_impact": None, "evidence": [],
+            })
+            snapshot = coord.commitment_inventory(now_ts=clock())
+            self.assertEqual([item["id"] for item in snapshot["open_commitments"]], ["client", "internal"])
+            self.assertIsNone(snapshot["open_commitments"][0]["economic_impact"])
+            self.assertEqual(snapshot["allocation_target_pct"]["productive_commitments"], 80)
+
+    def test_github_inventory_includes_open_issues_and_deduplicates_local_tasks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            coord = ContinuityCoordinator(Path(tmp) / "reg.json", clock=FakeClock())
+            coord.upsert_task({"id": "181", "title": "Tracked locally", "status": "pending"})
+            issues = [
+                {"number": 181, "title": "Duplicate tracked task", "state": "open"},
+                {"number": 182, "title": "[COIPO][P0] Active commitment", "state": "open",
+                 "html_url": "https://github.com/example/repo/issues/182",
+                 "assignees": [{"login": "codex"}], "labels": [{"name": "pmoa:p0"}]},
+                {"number": 183, "title": "Closed work", "state": "closed"},
+                {"number": 184, "title": "Pull request", "state": "open", "pull_request": {}},
+            ]
+            snapshot = coord.commitment_inventory(include_github=True, github_issues=issues)
+            self.assertEqual(snapshot["github_inventory_status"], "available")
+            self.assertEqual([item["id"] for item in snapshot["open_commitments"]], ["issue-182", "181"])
+            self.assertEqual(snapshot["open_commitments"][0]["owner"], ["codex"])
+            self.assertIsNone(snapshot["open_commitments"][0]["next_action"])
+
+    def test_pause_and_p3_gate_completion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clock = FakeClock()
+            coord = ContinuityCoordinator(root / "reg.json", clock=clock)
+            coord.upsert_task({
+                "id": "pilot", "owner": "codex", "status": "running", "paused": True,
+                "acceptance_criteria": [{"path": "result.md", "contains": "verified outcome"}],
+            })
+            self.assertEqual(coord.reassign_blocked_tasks(now_ts=clock())["reassigned"], [])
+            out = coord.verify_and_close_task(
+                "pilot", evidence_root=root, commit_sha="a" * 40, run_id="123"
+            )
+            self.assertFalse(out["closed"])
+            self.assertEqual(coord.state["tasks"]["pilot"]["status"], "running")
+            coord.state["tasks"]["pilot"]["paused"] = False
+            coord.save()
+            out = coord.verify_and_close_task(
+                "pilot", evidence_root=root, commit_sha="a" * 40, run_id="123"
+            )
+            self.assertFalse(out["closed"])
+            self.assertEqual(coord.state["tasks"]["pilot"]["status"], "awaiting_verification")
+            (root / "result.md").write_text("verified outcome\n", encoding="utf-8")
+            coord.state["tasks"]["pilot"]["status"] = "running"
+            out = coord.verify_and_close_task(
+                "pilot", evidence_root=root, commit_sha="a" * 40, run_id="124"
+            )
+            self.assertTrue(out["closed"], str(out) + str(coord.state["tasks"]["pilot"].get("verification")))
+            task = coord.state["tasks"]["pilot"]
+            self.assertEqual(task["status"], "completed")
+            self.assertEqual(task["verified_by"], "pmoa.scripts.auditor.audit_task")
+            self.assertEqual(
+                task["evidence"][0]["sha256"],
+                __import__("hashlib").sha256((root / "result.md").read_bytes()).hexdigest(),
+            )
+            coord.upsert_task({
+                "id": "human-approval", "status": "running", "requires_approval": True,
+                "acceptance_criteria": [{"path": "approval.md", "contains": "approved artifact"}],
+            })
+            (root / "approval.md").write_text("approved artifact\n", encoding="utf-8")
+            approval = coord.verify_and_close_task(
+                "human-approval", evidence_root=root, commit_sha="b" * 40, run_id="125"
+            )
+            self.assertFalse(approval["closed"])
+            self.assertEqual(approval["reason"], "human_approval_required")
+            self.assertEqual(coord.state["tasks"]["human-approval"]["status"], "needs_approval")
 
     def test_blocker_and_exhausted_quota_detection(self):
         with tempfile.TemporaryDirectory() as tmp:

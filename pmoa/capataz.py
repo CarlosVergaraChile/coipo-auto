@@ -353,6 +353,7 @@ def sync_telemetry(
     queues_by_agent=None,
     now_ts=None,
     cycle_number=None,
+    include_github=False,
 ):
     """Persist updated continuity registry and cockpit summary atomically."""
     ts = time.time() if now_ts is None else float(now_ts)
@@ -413,6 +414,7 @@ def sync_telemetry(
             known_ids.add(str(tid))
 
     summary["telemetry_updated_at_utc"] = _utc_now(ts)
+    summary["commitment_portfolio"] = coord.commitment_inventory(now_ts=ts, include_github=include_github)
     if cycle_number is not None:
         summary["capataz_cycle"] = int(cycle_number)
     summary["agent_gauges"] = gauges
@@ -496,6 +498,7 @@ def run_tick(
         quotas=quotas,
         now_ts=ts,
         cycle_number=next_cycle,
+        include_github=True,
     )
 
 
