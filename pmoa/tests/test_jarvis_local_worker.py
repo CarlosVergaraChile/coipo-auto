@@ -727,5 +727,30 @@ class JarvisLocalWorkerTest(unittest.TestCase):
         tags_calls_after = [u for u in fake_loop.requests if u.endswith("/api/tags")]
         self.assertEqual(len(tags_calls_after), 2)
 
+    def test_mission_ops_executor_validation_and_execution(self):
+        executor = worker.LocalTaskExecutor(
+            repo_root=worker.REPO_ROOT,
+            loopback_opener=FakeLoopbackOpener(),
+            runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr=""),
+        )
+        ex_list, caps = executor.get_executors()
+        self.assertIn("mission_ops", ex_list)
+        self.assertIn("mission_status", caps["mission_commands"])
+
+        bad = executor.execute({"task_id": "T-BAD-M", "agent": "mission_ops", "prompt": "arbitrary shell"})
+        self.assertEqual(bad["status"], "failed")
+        self.assertIn("unsupported_mission_ops_command", bad["error"])
+
+        with TemporaryDirectory() as tmpdir:
+            iso_exec = worker.LocalTaskExecutor(
+                repo_root=Path(tmpdir),
+                loopback_opener=FakeLoopbackOpener(),
+                runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr=""),
+            )
+            good = iso_exec.execute({"task_id": "T-GOOD-M", "agent": "mission_ops", "prompt": "mission_status"})
+            self.assertEqual(good["status"], "completed")
+            parsed = json.loads(good["output"])
+            self.assertEqual(parsed["identity"], "JARVIS (COIPO)")
+
 if __name__ == "__main__":
     unittest.main()

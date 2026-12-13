@@ -715,6 +715,45 @@ class JarvisMcpGatewayTest(unittest.TestCase):
         status = gw._call_tool("jarvis_status", {})["structuredContent"]
         self.assertEqual(status["flow_metrics"]["requeued_tasks"], 1)
 
+    def test_mission_mcp_tools_list_status_opportunities_and_work_class(self):
+        from pmoa import jarvis_mcp
+
+        app = jarvis_server.JarvisApp(
+            env=self.env,
+            state_file=self.tmp_path / "mission_state.json",
+            memory_file=self.tmp_path / "mission_memory.json",
+            relay_file=self.tmp_path / "mission_relay.json",
+        )
+        gw = jarvis_mcp.McpGateway(
+            app,
+            relay_file=self.tmp_path / "mission_relay.json",
+            opportunities_file=self.tmp_path / "opps.json",
+            deliverables_root=self.tmp_path / "deliverables",
+            kaizen_history_file=self.tmp_path / "kaizen.json",
+        )
+        gw.mission_controller.scan_opportunities(offline=True)
+
+        m_status = gw._call_tool("jarvis_mission_status", {})["structuredContent"]
+        self.assertTrue(m_status["ok"])
+        self.assertEqual(m_status["identity"], "JARVIS (COIPO)")
+        self.assertGreaterEqual(m_status["opportunities"]["total"], 5)
+
+        opps_list = gw._call_tool("jarvis_opportunities_list", {"priority_tier": "priority_1", "limit": 5})["structuredContent"]
+        self.assertTrue(opps_list["ok"])
+        self.assertTrue(all(o["priority_tier"] == "priority_1" for o in opps_list["opportunities"]))
+
+        # jarvis_mission_run dispatches business priority for product actions and idle_improvement for kaizen
+        r_biz = gw._call_tool("jarvis_mission_run", {"command": "build_product:opp-hec-healtheye-qxflow", "wait_seconds": 0})["structuredContent"]
+        self.assertEqual(r_biz["task"]["agent"], "mission_ops")
+        self.assertEqual(r_biz["task"]["work_class"], "business")
+
+        r_kaizen = gw._call_tool("jarvis_mission_run", {"command": "kaizen_tick", "wait_seconds": 0})["structuredContent"]
+        self.assertEqual(r_kaizen["task"]["agent"], "mission_ops")
+        self.assertEqual(r_kaizen["task"]["work_class"], "idle_improvement")
+
+        bad = gw._call_tool("jarvis_mission_run", {"command": "rm -rf /", "wait_seconds": 0})
+        self.assertTrue(bad["isError"])
+
 
 if __name__ == "__main__":
     unittest.main()

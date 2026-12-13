@@ -1,0 +1,431 @@
+{
+  "schema_version": "jarvis-mission-e2e-report-v1",
+  "identity": "JARVIS (COIPO)",
+  "repo_commit_base": "f7604b113b8d7ed7fd5e9bd0b80e4394ca2125ec",
+  "measurement_source": "observed_real",
+  "observed_host_ram_mb": 7415,
+  "observed_agy_usage": {
+    "gemini": {
+      "pool": "Gemini Models",
+      "weekly_remaining_pct": 36,
+      "weekly_reset_utc": "2026-12-19T16:47:40Z",
+      "five_hour_remaining_pct": 72,
+      "five_hour_reset_utc": "2026-12-13T20:28:29Z",
+      "source": "agy usage",
+      "verified_at_utc": "2026-12-13T17:36:48.068124Z"
+    },
+    "claude": {
+      "pool": "Claude and GPT models",
+      "weekly_remaining_pct": 69,
+      "weekly_reset_utc": "2026-12-20T01:17:09Z",
+      "five_hour_remaining_pct": 72,
+      "five_hour_reset_utc": "2026-12-13T19:42:10Z",
+      "source": "agy usage",
+      "verified_at_utc": "2026-12-13T17:36:48.068124Z"
+    }
+  },
+  "opportunity_scan": {
+    "ok": true,
+    "summary": {
+      "scanned_at_utc": "2026-12-13T17:36:44Z",
+      "offline": false,
+      "portfolio_candidates": 10,
+      "ckan_endpoints_probed": 1,
+      "ckan_endpoints_reachable": 1,
+      "excluded_count": 0,
+      "measurement_source": "observed_real"
+    },
+    "ckan_signals": [
+      {
+        "source_id": "deis-rem20-2024-2026",
+        "source_name": "REM20 (Indicadores Hospitalarios)",
+        "products": [
+          "HealthEye",
+          "QxFlow"
+        ],
+        "ckan_url": "https://datos.gob.cl/api/3/action/package_show?id=indicadores-hospitalarios-rem20",
+        "reachable": true,
+        "ckan_success": true,
+        "dataset_title": "Indicadores del proceso de hospitalización de los establecimientos públicos de Salud",
+        "resources_count": 2,
+        "latest_resource_modified": "2026-11-25T15:06:30.132835",
+        "checked_at_utc": "2026-12-13T17:36:43Z"
+      }
+    ],
+    "opportunities_count": 10,
+    "top_opportunities": [
+      {
+        "opportunity_id": "opp-hec-healtheye-qxflow",
+        "title": "Hospital El Carmen de Maipú (HEC) — HealthEye + QxFlow",
+        "entity": "Hospital El Carmen de Maipú (HEC)",
+        "priority_tier": "priority_1",
+        "status": "qualified",
+        "evidence_level": "verified_real",
+        "products": [
+          "HealthEye",
+          "QxFlow"
+        ],
+        "score": 100
+      },
+      {
+        "opportunity_id": "opp-concesiones-cartera-p1",
+        "title": "Concesiones e industrial de propiedad confirmada — HealthEye + QxFlow + AquaEye + PostalEye",
+        "entity": "Concesiones e industrial de propiedad confirmada",
+        "priority_tier": "priority_1",
+        "status": "qualified",
+        "evidence_level": "verified_real",
+        "products": [
+          "HealthEye",
+          "QxFlow",
+          "AquaEye",
+          "PostalEye"
+        ],
+        "score": 95
+      },
+      {
+        "opportunity_id": "opp-hcuch-healtheye-qxflow",
+        "title": "Hospital Clínico Universidad de Chile (HCUCH) — HealthEye + QxFlow",
+        "entity": "Hospital Clínico Universidad de Chile (HCUCH)",
+        "priority_tier": "priority_1",
+        "status": "qualified",
+        "evidence_level": "verified_real",
+        "products": [
+          "HealthEye",
+          "QxFlow"
+        ],
+        "score": 95
+      },
+      {
+        "opportunity_id": "opp-inca-healtheye-qxflow",
+        "title": "Instituto de Neurocirugía (INCA) — HealthEye + QxFlow",
+        "entity": "Instituto de Neurocirugía (INCA)",
+        "priority_tier": "priority_1",
+        "status": "qualified",
+        "evidence_level": "verified_real",
+        "products": [
+          "HealthEye",
+          "QxFlow"
+        ],
+        "score": 95
+      },
+      {
+        "opportunity_id": "opp-correos-postaleye",
+        "title": "Correos de Chile — PostalEye",
+        "entity": "Correos de Chile",
+        "priority_tier": "priority_1",
+        "status": "qualified",
+        "evidence_level": "verified_real",
+        "products": [
+          "PostalEye"
+        ],
+        "score": 90
+      },
+      {
+        "opportunity_id": "opp-barros-luco-salud-p2",
+        "title": "Hospital Barros Luco Trudeau — Validación previa requerida (HealthEye, QxFlow)",
+        "entity": "Hospital Barros Luco Trudeau",
+        "priority_tier": "priority_2",
+        "status": "discovered",
+        "evidence_level": "unapproved_hypothesis",
+        "products": [
+          "HealthEye",
+          "QxFlow"
+        ],
+        "score": 55
+      },
+      {
+        "opportunity_id": "opp-hospital-dr-sotero-del-rio-healtheye-qxflow",
+        "title": "Hospital Dr. Sótero del Río — Validación previa requerida (HealthEye, QxFlow)",
+        "entity": "Hospital Dr. Sótero del Río",
+        "priority_tier": "priority_2",
+        "status": "discovered",
+        "evidence_level": "unapproved_hypothesis",
+        "products": [
+          "HealthEye",
+          "QxFlow"
+        ],
+        "score": 55
+      },
+      {
+        "opportunity_id": "opp-aguas-andinas-sanitaria-p2",
+        "title": "Aguas Andinas — Validación previa requerida (Sanitarias-MicroProduct)",
+        "entity": "Aguas Andinas",
+        "priority_tier": "priority_2",
+        "status": "discovered",
+        "evidence_level": "unapproved_hypothesis",
+        "products": [
+          "Sanitarias-MicroProduct"
+        ],
+        "score": 35
+      },
+      {
+        "opportunity_id": "opp-aguas-del-valle-sanitaria-p2",
+        "title": "Aguas del Valle — Validación previa requerida (Sanitarias-MicroProduct)",
+        "entity": "Aguas del Valle",
+        "priority_tier": "priority_2",
+        "status": "discovered",
+        "evidence_level": "unapproved_hypothesis",
+        "products": [
+          "Sanitarias-MicroProduct"
+        ],
+        "score": 35
+      },
+      {
+        "opportunity_id": "opp-intervial-concesiones-p2",
+        "title": "Intervial — Validación previa requerida (Concesiones-Ops-MicroProduct)",
+        "entity": "Intervial",
+        "priority_tier": "priority_2",
+        "status": "discovered",
+        "evidence_level": "unapproved_hypothesis",
+        "products": [
+          "Concesiones-Ops-MicroProduct"
+        ],
+        "score": 35
+      }
+    ]
+  },
+  "product_package_build": {
+    "ok": true,
+    "opportunity": {
+      "opportunity_id": "opp-hec-healtheye-qxflow",
+      "status": "product_drafted",
+      "priority_tier": "priority_1",
+      "score": 100
+    },
+    "package": {
+      "ok": true,
+      "opportunity_id": "opp-hec-healtheye-qxflow",
+      "package_dir": "C:\\Users\\LENOVO T495\\.gemini\\antigravity\\scratch\\coipo-auto\\.worktrees\\jarvis-mission\\pmoa\\deliverables\\opp-hec-healtheye-qxflow",
+      "files": [
+        "delivery-manifest.json",
+        "opportunity-brief.md",
+        "product-blueprint.json",
+        "prototype/index.html",
+        "SHA256SUMS.txt"
+      ],
+      "sha256sums_sha256": "6ebcdca78eaa860ac83b11cef2c9ed2e89530095a3e1db339032e1c682232459",
+      "verification": {
+        "ok": true,
+        "package_dir": "C:\\Users\\LENOVO T495\\.gemini\\antigravity\\scratch\\coipo-auto\\.worktrees\\jarvis-mission\\pmoa\\deliverables\\opp-hec-healtheye-qxflow",
+        "verified_files": 4,
+        "errors": []
+      },
+      "js_check": {
+        "js_syntax_checked": true,
+        "js_syntax_ok": true,
+        "stderr": ""
+      }
+    }
+  },
+  "product_package_verification": {
+    "ok": true,
+    "package_dir": "C:\\Users\\LENOVO T495\\.gemini\\antigravity\\scratch\\coipo-auto\\.worktrees\\jarvis-mission\\pmoa\\deliverables\\opp-hec-healtheye-qxflow",
+    "verified_files": 4,
+    "errors": []
+  },
+  "kaizen_cycle": {
+    "ok": true,
+    "executed": true,
+    "skipped": false,
+    "dry_run": false,
+    "eligibility": {
+      "eligible": true,
+      "reasons": [],
+      "metrics": {
+        "evaluated_at_utc": "2026-12-13T17:36:48Z",
+        "available_ram_mb": 7415,
+        "min_free_ram_mb": 2048,
+        "runs_today": 0,
+        "max_daily_runs": 4,
+        "cooldown_seconds": 3600,
+        "requires_llm": false,
+        "cloud_quota_checked": false,
+        "queue_snapshot": {
+          "business_queued": 0,
+          "ops_queued": 0,
+          "business_running": 0,
+          "ops_running": 0,
+          "idle_improvement_running": 0
+        },
+        "measurement_source": "observed_real"
+      }
+    },
+    "run": {
+      "run_id": "KAIZEN-20261213T173648Z-9572",
+      "candidate_id": "kaizen-test-coverage-audit",
+      "title": "Auditar brecha de archivos de prueba unitaria por módulo pmoa/",
+      "hypothesis": "Identificar módulos sin test_<modulo>.py directo orienta mejoras incrementales de confiabilidad.",
+      "requires_llm": false,
+      "executed_at_ts": 1797183408.0681238,
+      "executed_at_utc": "2026-12-13T17:36:48Z",
+      "dry_run": false,
+      "metric_before": {
+        "total_modules": 27,
+        "modules_with_direct_test_file": 18,
+        "missing_direct_tests": [
+          "agent_mailbox",
+          "coipo_dispatcher",
+          "jarvis_agent_routes",
+          "jarvis_gemini",
+          "jarvis_github",
+          "jarvis_mailbox_worker",
+          "jarvis_sources",
+          "paperclip",
+          "portfolio_optimizer"
+        ],
+        "coverage_ratio": 0.667
+      },
+      "metric_after": {
+        "total_modules": 27,
+        "modules_with_direct_test_file": 18,
+        "missing_direct_tests": [
+          "agent_mailbox",
+          "coipo_dispatcher",
+          "jarvis_agent_routes",
+          "jarvis_gemini",
+          "jarvis_github",
+          "jarvis_mailbox_worker",
+          "jarvis_sources",
+          "paperclip",
+          "portfolio_optimizer"
+        ],
+        "coverage_ratio": 0.667
+      },
+      "verification_passed": true,
+      "measurement_source": "observed_real"
+    },
+    "candidates_evaluated": 5
+  },
+  "mission_status": {
+    "ok": true,
+    "identity": "JARVIS (COIPO)",
+    "opportunities": {
+      "total": 10,
+      "priority_1": 5,
+      "qualified": 4,
+      "product_drafted": 1,
+      "top": [
+        {
+          "opportunity_id": "opp-hec-healtheye-qxflow",
+          "entity": "Hospital El Carmen de Maipú (HEC)",
+          "priority_tier": "priority_1",
+          "status": "product_drafted",
+          "score": 100
+        },
+        {
+          "opportunity_id": "opp-concesiones-cartera-p1",
+          "entity": "Concesiones e industrial de propiedad confirmada",
+          "priority_tier": "priority_1",
+          "status": "qualified",
+          "score": 95
+        },
+        {
+          "opportunity_id": "opp-hcuch-healtheye-qxflow",
+          "entity": "Hospital Clínico Universidad de Chile (HCUCH)",
+          "priority_tier": "priority_1",
+          "status": "qualified",
+          "score": 95
+        },
+        {
+          "opportunity_id": "opp-inca-healtheye-qxflow",
+          "entity": "Instituto de Neurocirugía (INCA)",
+          "priority_tier": "priority_1",
+          "status": "qualified",
+          "score": 95
+        },
+        {
+          "opportunity_id": "opp-correos-postaleye",
+          "entity": "Correos de Chile",
+          "priority_tier": "priority_1",
+          "status": "qualified",
+          "score": 90
+        }
+      ]
+    },
+    "deliverables": {
+      "total": 1,
+      "verified": 1,
+      "items": [
+        {
+          "opportunity_id": "opp-hec-healtheye-qxflow",
+          "path": "C:\\Users\\LENOVO T495\\.gemini\\antigravity\\scratch\\coipo-auto\\.worktrees\\jarvis-mission\\pmoa\\deliverables\\opp-hec-healtheye-qxflow",
+          "p3_verified": true,
+          "verified_files": 4,
+          "errors": []
+        }
+      ]
+    },
+    "kaizen": {
+      "runs_total": 1,
+      "last_run": {
+        "run_id": "KAIZEN-20261213T173648Z-9572",
+        "candidate_id": "kaizen-test-coverage-audit",
+        "title": "Auditar brecha de archivos de prueba unitaria por módulo pmoa/",
+        "hypothesis": "Identificar módulos sin test_<modulo>.py directo orienta mejoras incrementales de confiabilidad.",
+        "requires_llm": false,
+        "executed_at_ts": 1797183408.0681238,
+        "executed_at_utc": "2026-12-13T17:36:48Z",
+        "dry_run": false,
+        "metric_before": {
+          "total_modules": 27,
+          "modules_with_direct_test_file": 18,
+          "missing_direct_tests": [
+            "agent_mailbox",
+            "coipo_dispatcher",
+            "jarvis_agent_routes",
+            "jarvis_gemini",
+            "jarvis_github",
+            "jarvis_mailbox_worker",
+            "jarvis_sources",
+            "paperclip",
+            "portfolio_optimizer"
+          ],
+          "coverage_ratio": 0.667
+        },
+        "metric_after": {
+          "total_modules": 27,
+          "modules_with_direct_test_file": 18,
+          "missing_direct_tests": [
+            "agent_mailbox",
+            "coipo_dispatcher",
+            "jarvis_agent_routes",
+            "jarvis_gemini",
+            "jarvis_github",
+            "jarvis_mailbox_worker",
+            "jarvis_sources",
+            "paperclip",
+            "portfolio_optimizer"
+          ],
+          "coverage_ratio": 0.667
+        },
+        "verification_passed": true,
+        "measurement_source": "observed_real"
+      },
+      "idle_eligibility": {
+        "eligible": false,
+        "reasons": [
+          "cooldown_active:3599s"
+        ],
+        "metrics": {
+          "evaluated_at_utc": "2026-12-13T17:36:48Z",
+          "available_ram_mb": 7415,
+          "min_free_ram_mb": 2048,
+          "runs_today": 1,
+          "max_daily_runs": 4,
+          "cooldown_seconds": 3600,
+          "requires_llm": false,
+          "cloud_quota_checked": false,
+          "queue_snapshot": {
+            "business_queued": 0,
+            "ops_queued": 0,
+            "business_running": 0,
+            "ops_running": 0,
+            "idle_improvement_running": 0
+          },
+          "measurement_source": "observed_real"
+        }
+      }
+    },
+    "checked_at_utc": "2026-12-13T17:36:48Z"
+  }
+}

@@ -15,6 +15,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 from urllib.request import ProxyHandler, Request, build_opener
 
+from pmoa import jarvis_mission
+from pmoa import jarvis_opportunities
 from pmoa import jarvis_sources
 
 SUPPORTED_MCP_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
@@ -681,9 +683,9 @@ MCP_TOOLS = [
             "properties": {
                 "agent": {
                     "type": "string",
-                    "enum": ["auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly"],
+                    "enum": ["auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly", "mission_ops"],
                     "default": "auto",
-                    "description": "Ejecutor local en el Lenovo. 'system_info' y 'ollama' responden en pocos segundos.",
+                    "description": "Ejecutor local en el Lenovo. 'system_info', 'ollama' y 'mission_ops' responden rápido.",
                 },
                 "prompt": {
                     "type": "string",
@@ -816,17 +818,83 @@ MCP_TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "jarvis_mission_status",
+        "title": "Estado de Misión JARVIS (Oportunidades, Productos y Kaizen)",
+        "description": "Resume oportunidades calificadas, paquetes de producto P3 verificados y elegibilidad/último ciclo de automejora DMAIC.",
+        "annotations": {"readOnlyHint": True},
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "jarvis_opportunities_list",
+        "title": "Listar Oportunidades Calificadas",
+        "description": "Lista oportunidades detectadas por JARVIS ordenadas por puntaje determinista (excluyendo MOP, Carlos Solar y PII).",
+        "annotations": {"readOnlyHint": True},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "priority_tier": {"type": "string", "enum": ["priority_1", "priority_2", "new"]},
+                "product": {"type": "string"},
+                "status": {"type": "string"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 15},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "jarvis_mission_run",
+        "title": "Ejecutar Acción de Misión JARVIS en Lenovo",
+        "description": (
+            "Despacha al worker Lenovo un comando validado de misión (scan_opportunities, "
+            "build_product:<opp_id>, kaizen_tick, mission_tick) con prioridad automática business > idle_improvement."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "string",
+                    "description": "Comando mission_ops válido (p.ej. scan_opportunities, build_product:opp-hec-healtheye-qxflow, kaizen_tick, mission_tick).",
+                },
+                "wait_seconds": {"type": "number", "minimum": 0, "maximum": 25, "default": 20},
+                "timeout_seconds": {"type": "integer", "minimum": 5, "maximum": 240, "default": 120},
+                "dedup_key": {"type": "string"},
+            },
+            "required": ["command"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
 class McpGateway:
     """Implements authenticated MCP Streamable HTTP + Worker Relay over JarvisApp."""
 
-    def __init__(self, app, *, relay_file=None, clock=time.time):
+    def __init__(
+        self,
+        app,
+        *,
+        relay_file=None,
+        clock=time.time,
+        mission_repo_root=None,
+        opportunities_file=None,
+        deliverables_root=None,
+        kaizen_history_file=None,
+    ):
         self.app = app
         self.clock = clock
         self.relay = RelayStore(env=app.env, relay_file=relay_file, clock=clock)
         self.oauth = OAuthProvider(app, self.relay)
+        self.mission_repo_root = Path(mission_repo_root) if mission_repo_root else jarvis_opportunities.DEFAULT_REPO_ROOT
+        self.mission_controller = jarvis_mission.MissionController(
+            self.mission_repo_root,
+            opportunities_file=opportunities_file,
+            deliverables_root=deliverables_root,
+            kaizen_history_file=kaizen_history_file,
+        )
 
     def worker_token(self):
         return (self.app.env.get("JARVIS_WORKER_TOKEN") or "").strip()
@@ -1223,7 +1291,7 @@ class McpGateway:
             if not prompt:
                 return self._tool_result({"ok": False, "error": "empty_prompt"}, is_error=True)
             agent = str(args.get("agent") or "auto").strip()
-            valid_agents = {"auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly"}
+            valid_agents = {"auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly", "mission_ops"}
             if agent not in valid_agents:
                 return self._tool_result({"ok": False, "error": f"unsupported_agent: {agent}"}, is_error=True)
             work_class = str(args.get("work_class") or "ops").strip().lower()
@@ -1442,6 +1510,47 @@ class McpGateway:
                     "metadata": match,
                 })
             return self._tool_result({"error": "unsupported_resource_id", "id": rid}, is_error=True)
+
+        if name == "jarvis_mission_status":
+            state = self.relay.read(max_age=2.0)
+            tasks = list(state.get("tasks", {}).values())
+            q_snap = {
+                "business_queued": sum(1 for t in tasks if t.get("status") == "queued" and (t.get("work_class") or "ops") == "business"),
+                "ops_queued": sum(1 for t in tasks if t.get("status") == "queued" and (t.get("work_class") or "ops") == "ops"),
+                "business_running": sum(1 for t in tasks if t.get("status") == "running" and (t.get("work_class") or "ops") == "business"),
+                "ops_running": sum(1 for t in tasks if t.get("status") == "running" and (t.get("work_class") or "ops") == "ops"),
+                "idle_improvement_running": sum(1 for t in tasks if t.get("status") == "running" and (t.get("work_class") or "ops") == "idle_improvement"),
+            }
+            return self._tool_result(self.mission_controller.status(queue_snapshot=q_snap))
+
+        if name == "jarvis_opportunities_list":
+            limit = max(1, min(50, int(args.get("limit") or 15)))
+            opps = self.mission_controller.store.list_opportunities(
+                priority_tier=args.get("priority_tier"),
+                product=args.get("product"),
+                status=args.get("status"),
+                include_excluded=False,
+            )
+            return self._tool_result({
+                "ok": True,
+                "count": len(opps),
+                "opportunities": opps[:limit],
+            })
+
+        if name == "jarvis_mission_run":
+            cmd = str(args.get("command") or "").strip()
+            if not jarvis_mission.is_mission_command(cmd):
+                return self._tool_result({"ok": False, "error": f"unsupported_mission_ops_command: {cmd}"}, is_error=True)
+            work_class = "idle_improvement" if cmd in ("kaizen_tick", "kaizen_dry_run") else "business"
+            dispatch_args = {
+                "agent": "mission_ops",
+                "prompt": cmd,
+                "work_class": work_class,
+                "wait_seconds": args.get("wait_seconds", 20),
+                "timeout_seconds": args.get("timeout_seconds", 120),
+                "dedup_key": args.get("dedup_key") or f"mission:{cmd}",
+            }
+            return self._call_tool("jarvis_dispatch_task", dispatch_args)
 
         return self._tool_result({"ok": False, "error": f"unknown_tool: {name}"}, is_error=True)
 

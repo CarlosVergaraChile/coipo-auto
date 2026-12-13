@@ -1,0 +1,25 @@
+{
+  "schema_version": "jarvis-delivery-manifest-v1",
+  "opportunity_id": "opp-hec-healtheye-qxflow",
+  "banner": "[BORRADOR INTERNO — NO ENVIAR SIN APROBACIÓN HUMANA]",
+  "generated_at_utc": "2026-12-13T17:36:44Z",
+  "js_check": {
+    "js_syntax_checked": true,
+    "js_syntax_ok": true,
+    "stderr": ""
+  },
+  "files": {
+    "opportunity-brief.md": {
+      "sha256": "36b8b257bb95c8f245947851460d88503a4a2bc9336d62b71dbafa15e88a2985",
+      "bytes": 5805
+    },
+    "product-blueprint.json": {
+      "sha256": "de76de48141adb59b93a7fa4be624b82f1fadaf3bc8eccab4c9555faab744404",
+      "bytes": 5688
+    },
+    "prototype/index.html": {
+      "sha256": "46c449de4a589f47c43dee2c1cd07e2635f04eb35ae5f90c8a717608da22ad23",
+      "bytes": 6558
+    }
+  }
+}

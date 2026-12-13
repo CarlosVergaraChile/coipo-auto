@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+  <title>JARVIS (COIPO) · Prototipo Offline — Hospital El Carmen de Maipú (HEC) — HealthEye + QxFlow</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --warn: #fbbf24; --ok: #34d399; --bad: #f87171; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 24px; line-height: 1.5; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .banner { background: #451a03; border: 1px solid var(--warn); color: #fde68a; padding: 12px 16px; border-radius: 8px; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 10px; padding: 18px; }
+    h1, h2 { margin: 0 0 8px 0; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: var(--ink); font-size: 1rem; }
+    .kpi { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+    .kpi .v { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    button { background: var(--accent); color: #0f172a; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    code { background: #0f172a; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="banner">[BORRADOR INTERNO — NO ENVIAR SIN APROBACIÓN HUMANA] — Escenario de simulación offline (NO son resultados observados ni cotización aprobada).</div>
+    <section class="card">
+      <h1>Hospital El Carmen de Maipú (HEC) — HealthEye + QxFlow</h1>
+      <div class="meta">ID: <code>opp-hec-healtheye-qxflow</code> · Entidad: <strong>Hospital El Carmen de Maipú (HEC)</strong> · DEIS/Ref: <code>111101</code> · Productos: <strong>HealthEye + QxFlow</strong></div>
+    </section>
+    <section class="card">
+      <h2>1. Evidencia Pública Base (Solo Lectura)</h2>
+      <ul><li><strong>REM20 (Indicadores Hospitalarios)</strong> · estado: <code>VERIFICADO_PR_148</code></li>
+<li><strong>REM A21 (Serie REM 2024)</strong> · estado: <code>VERIFICADO_PARCIAL_PR_148_RANGE_206</code></li>
+<li><strong>REM A21 (Serie REM 2025)</strong> · estado: <code>VERIFICADO_PARCIAL_PR_148_RANGE_206</code></li>
+<li><strong>REM A21 (Serie REM 2026 preliminar)</strong> · estado: <code>VERIFICADO_PARCIAL_PR_148_RANGE_206</code></li>
+<li><strong>Dotación de camas SNSS 2010-2025</strong> · estado: <code>VERIFICADO_PR_148</code></li>
+<li><strong>Establecimientos de salud vigentes</strong> · estado: <code>VERIFICADO_PARCIAL_PR_148</code></li></ul>
+    </section>
+    <section class="card">
+      <h2>2. Simulador Paramétrico de Capacidad vs Demanda (Escenario Sintético)</h2>
+      <div class="grid">
+        <div>
+          <label for="capInput">Pabellones o recursos activos diarios</label>
+          <input id="capInput" type="number" min="1" step="1" value="6" autocomplete="off" />
+        </div>
+        <div>
+          <label for="rateInput">Rendimiento por recurso-día</label>
+          <input id="rateInput" type="number" min="0.1" step="0.1" value="4.2" autocomplete="off" />
+        </div>
+        <div>
+          <label for="demInput">Demanda objetivo semanal (procedimientos)</label>
+          <input id="demInput" type="number" min="1" step="1" value="150" autocomplete="off" />
+        </div>
+        <div>
+          <label for="daysInput">Jornadas efectivas del horizonte</label>
+          <input id="daysInput" type="number" min="1" step="1" value="5" autocomplete="off" />
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <button id="recalcBtn" type="button">Recalcular Escenario Simulado</button>
+      </div>
+      <div class="grid" style="margin-top: 16px;">
+        <div class="kpi"><div class="meta">Capacidad simulada (casos/semana)</div><div id="capOut" class="v">—</div></div>
+        <div class="kpi"><div class="meta">Brecha vs demanda</div><div id="gapOut" class="v">—</div></div>
+        <div class="kpi"><div class="meta">Utilización proyectada</div><div id="utilOut" class="v">—</div></div>
+        <div class="kpi"><div class="meta">Diagnóstico de restricción</div><div id="statusOut" class="v">—</div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (function () {
+      function num(id, fallback) {
+        var el = document.getElementById(id);
+        var val = parseFloat(el ? el.value : "");
+        return isFinite(val) && val > 0 ? val : fallback;
+      }
+      function update() {
+        var cap = num("capInput", 1);
+        var rate = num("rateInput", 1);
+        var dem = num("demInput", 1);
+        var days = num("daysInput", 1);
+        var effectiveCap = cap * rate * (days / 5);
+        var gap = effectiveCap - dem;
+        var util = (dem / effectiveCap) * 100;
+        document.getElementById("capOut").textContent = effectiveCap.toFixed(1);
+        var gapEl = document.getElementById("gapOut");
+        gapEl.textContent = (gap >= 0 ? "+" : "") + gap.toFixed(1);
+        gapEl.className = "v " + (gap >= 0 ? "ok" : "bad");
+        document.getElementById("utilOut").textContent = util.toFixed(1) + "%";
+        var statusEl = document.getElementById("statusOut");
+        if (gap < 0) {
+          statusEl.textContent = "DÉFICIT SIMULADO";
+          statusEl.className = "v bad";
+        } else if (util > 85) {
+          statusEl.textContent = "HOLGURA ESTRECHA";
+          statusEl.className = "v";
+        } else {
+          statusEl.textContent = "CAPACIDAD CUBIERTA";
+          statusEl.className = "v ok";
+        }
+      }
+      document.getElementById("recalcBtn").addEventListener("click", update);
+      ["capInput", "rateInput", "demInput", "daysInput"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", update);
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
