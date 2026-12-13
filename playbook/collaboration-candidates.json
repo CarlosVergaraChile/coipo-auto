@@ -1,0 +1,71 @@
+{
+  "schema": "coipo-collaboration-candidates-v1",
+  "status": "unverified_candidates",
+  "policy": {
+    "single_authoritative_queue": true,
+    "zero_extra_cost": true,
+    "isolated_tests": true,
+    "no_credentials_in_tests": true,
+    "activation_requires_verified_runtime": true
+  },
+  "candidates": [
+    {
+      "id": "Munder-Difflin",
+      "repo": "RayanBadarCS/Munder-Difflin",
+      "capability": "existing-cli collaboration",
+      "enabled": false,
+      "verification": "pending"
+    },
+    {
+      "id": "AgentTeams",
+      "repo": "agentscope-ai/AgentTeams",
+      "capability": "team recovery and acceptance",
+      "enabled": false,
+      "verification": "pending"
+    },
+    {
+      "id": "AgentLane",
+      "repo": "thetrueshags/AgentLane",
+      "capability": "exclusive path claims",
+      "enabled": false,
+      "verification": "pending"
+    },
+    {
+      "id": "agent-comms",
+      "repo": "HakAl/agent-comms",
+      "capability": "bounded dispatch",
+      "enabled": false,
+      "verification": "pending"
+    },
+    {
+      "id": "Dead-Drop",
+      "repo": "KMX415/Dead-Drop",
+      "capability": "cross-machine private mailbox",
+      "enabled": false,
+      "verification": "pending"
+    },
+    {
+      "id": "ivy-blackboard",
+      "repo": "jcfischer/ivy-blackboard",
+      "capability": "sqlite shared state",
+      "enabled": false,
+      "verification": "pending"
+    },
+    {
+      "id": "hardline-mcp",
+      "repo": "sushiHex/hardline-mcp",
+      "capability": "idle agent wakeup",
+      "enabled": false,
+      "verification": "pending"
+    }
+  ],
+  "acceptance": [
+    "verified license and pinned revision",
+    "isolated synthetic installation",
+    "authorized zero-cost runtime execution",
+    "exclusive lease and duplicate rejection",
+    "failure recovery and fallback",
+    "no approval bypass",
+    "measured benefit versus current dispatcher"
+  ]
+}
