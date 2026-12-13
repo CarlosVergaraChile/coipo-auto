@@ -93,6 +93,28 @@ class JarvisLocalWorkerTest(unittest.TestCase):
             self.assertEqual(cx["status"], "completed")
             self.assertEqual(calls[-1][1]["input"], "Responde OK")
 
+    def test_agy_zero_exit_with_denied_command_is_failure(self):
+        for agent in ("gemini", "claude"):
+            with self.subTest(agent=agent):
+                executor = worker.LocalTaskExecutor(
+                    runner=lambda cmd, **kw: subprocess.CompletedProcess(
+                        cmd, 0, stdout="", stderr='jetski: no output produced; command permission auto-denied'
+                    )
+                )
+                result = executor._run_agy("T-denied", agent, "test", "agy", worker.REPO_ROOT, 10)
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["error"], "agy_no_output_or_permission_denied")
+
+    def test_agy_successful_response_remains_completed(self):
+        executor = worker.LocalTaskExecutor(
+            runner=lambda cmd, **kw: subprocess.CompletedProcess(
+                cmd, 0, stdout="ok", stderr=""
+            )
+        )
+        result = executor._run_agy("T-ok", "claude", "test", "agy", worker.REPO_ROOT, 10)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["output"], "ok")
+
     def test_outbound_worker_end_to_end_with_jarvis_server(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
