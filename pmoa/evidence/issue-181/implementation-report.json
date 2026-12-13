@@ -1,0 +1,43 @@
+{
+  "issue": 181,
+  "request_id": "coipo-commitment-management-20261213",
+  "branch": "codex/181-commitment-management",
+  "implementation_commit": "c5ee1cb73196eebf85ad4aff927052f50ccd0814",
+  "status": "implementation_verified_pilot_pending",
+  "changes": [
+    "Capataz publishes a prioritized portfolio combining local tracked tasks with open GitHub Issues when the existing read token is available.",
+    "Portfolio rows expose owner, next action, due date, evidence, blocker and impact without fabricating missing values; priorities use existing dispatcher values, declared P0-P3 labels and explicit due dates.",
+    "Reassignment requires a pending or recovered commitment and an expired/released task lease; heartbeat silence alone cannot trigger reassignment.",
+    "Reassignment uses fenced leases and deterministic request IDs; active lease conflicts and paused commitments are skipped; quota and capability rules remain in the existing dispatcher.",
+    "Execution results remain awaiting_verification until the existing deterministic P3 auditor validates evidence hashes and commit; tasks requiring approval remain in needs_approval."
+  ],
+  "acceptance": [
+    {"case": "abandoned commitment recovery after lease expiry", "result": "passed", "test": "test_disconnected_detection_recovery_and_reassignment"},
+    {"case": "heartbeat silence does not reassign an active task", "result": "passed", "test": "test_expired_heartbeat_does_not_reassign_live_lease"},
+    {"case": "blocked worker requires explicit release; quota respected", "result": "passed", "test": "test_explicit_block_release_reassigns_once_and_respects_quota"},
+    {"case": "no duplicate reassignment", "result": "passed", "test": "test_disconnected_detection_recovery_and_reassignment; test_explicit_block_release_reassigns_once_and_respects_quota"},
+    {"case": "failed P3 evidence does not close", "result": "passed", "test": "test_pause_and_p3_gate_completion"},
+    {"case": "successful evidence closes and stores SHA-256", "result": "passed", "test": "test_pause_and_p3_gate_completion"},
+    {"case": "human approval remains required", "result": "passed", "test": "test_pause_and_p3_gate_completion"},
+    {"case": "open GitHub issues are inventoried and deduplicated", "result": "passed", "test": "test_github_inventory_includes_open_issues_and_deduplicates_local_tasks"},
+    {"case": "HealthEye, current consultancies and COIPO live pilot", "result": "pending", "reason": "Worker availability is not verified; #180 remains open and the user asked not to interrupt it."}
+  ],
+  "verification": {
+    "focused_suite": {"command": "py -3 -m unittest pmoa.tests.test_continuity pmoa.tests.test_agent_heartbeat pmoa.tests.test_capataz pmoa.tests.test_autonomy_p0 pmoa.tests.test_autonomy_integration -v", "passed": 34, "failed": 0},
+    "full_suite_last_run": {"command": "py -3 -m unittest discover -s pmoa/tests -v", "tests_run": 130, "errors": 15, "note": "Failures were environment-specific on Windows, including missing fcntl and subprocess deployment tests returning no JSON; this full run preceded the final GitHub inventory additions."},
+    "git_diff_check": "passed"
+  },
+  "live_inventory": {
+    "local_open_commitments": 4,
+    "github_inventory_status": "github_token_not_configured",
+    "worker_pilot": "deferred_until_worker_available"
+  },
+  "controls": {
+    "production_deployed": false,
+    "merge_performed": false,
+    "emails_sent": false,
+    "additional_spend": false,
+    "permissions_expanded": false
+  },
+  "next_action": "Wait for #180 to release the Lenovo worker; configure existing GitHub read access on the worker if the full remote portfolio remains unavailable; then run the controlled HealthEye, consultancy and COIPO pilot without external publication."
+}
