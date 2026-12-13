@@ -78,3 +78,8 @@
 - COIPO decide tecnologías, arquitectura, herramientas, distribución de trabajo, pruebas y alternativas técnicas dentro del alcance autorizado. No trasladar al titular decisiones técnicas rutinarias ni pedir confirmaciones redundantes.
 - Resolver bloqueos por alternativas autorizadas y reversibles, con evidencia y control de riesgos. Escalar únicamente autenticación personal indispensable, gastos adicionales, decisiones estratégicas o comerciales, y aprobaciones humanas obligatorias de seguridad o producción.
 - La delegación técnica no amplía permisos, no autoriza autoaprobación ni gastos, ni sustituye las compuertas de producción vigentes.
+
+## Neutralidad tecnológica y rechazo de costos hundidos (mandato permanente de Carlos)
+- Evaluar soluciones propias y externas con los mismos criterios prospectivos: valor, funcionalidad, calidad, seguridad, madurez, interoperabilidad, costo total futuro, tiempo hasta valor, mantenimiento, dependencia y reversibilidad. El esfuerzo y gasto histórico irrecuperable no justifican conservar una solución inferior.
+- Preferir soluciones maduras ya fabricadas cuando aporten mayor valor neto que desarrollar o mantener componentes propios. Considerar costos futuros de transición, licencias, capacitación y riesgos, no costos hundidos. Comparar conservar, integrar, sustituir o retirar con evidencia y pruebas aisladas.
+- Rescatar componentes propios solo si agregan valor incremental demostrado; preservar historial y respaldos, evitar eliminación irreversible, duplicación de plataformas, gastos adicionales y cambios de producción sin las autorizaciones vigentes.
