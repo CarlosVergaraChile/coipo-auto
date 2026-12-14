@@ -1,0 +1,109 @@
+"""Static checks on production workflows: no automatic publication, SHA-bound gate before deploy."""
+import unittest
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+WF = REPO / ".github" / "workflows"
+
+
+def _load(name):
+    return yaml.safe_load((WF / name).read_text(encoding="utf-8"))
+
+
+def _triggers(doc):
+    # PyYAML (YAML 1.1) parses the bare key `on` as boolean True.
+    return doc.get("on", doc.get(True))
+
+
+def _text(name):
+    return (WF / name).read_text(encoding="utf-8")
+
+
+PRODUCTION = (
+    "jarvis-cloudrun-deploy.yml",
+    "pmoa-jarvis-deploy.yml",
+    "pmoa-hostinger-deploy.yml",
+)
+
+
+class ProductionWorkflowTriggerTest(unittest.TestCase):
+    def test_production_workflows_have_no_push_trigger(self):
+        for name in PRODUCTION:
+            with self.subTest(workflow=name):
+                self.assertNotIn("push", _triggers(_load(name)))
+
+    def test_production_workflows_require_approved_sha_input(self):
+        for name in PRODUCTION:
+            with self.subTest(workflow=name):
+                dispatch = _triggers(_load(name))["workflow_dispatch"]
+                spec = dispatch["inputs"]["approved_sha"]
+                self.assertTrue(spec["required"])
+                self.assertEqual(spec["type"], "string")
+
+    def test_no_production_workflow_confirms_production_from_push_event(self):
+        for name in PRODUCTION:
+            with self.subTest(workflow=name):
+                self.assertNotIn("github.event_name == 'push'", _text(name))
+
+
+class ProductionWorkflowGateTest(unittest.TestCase):
+    def _deploy_jobs(self, name):
+        jobs = _load(name)["jobs"]
+        return {k: v for k, v in jobs.items() if k != "gate"}
+
+    def test_each_deploy_job_needs_gate_and_gate_runs_authorize(self):
+        for name in PRODUCTION:
+            with self.subTest(workflow=name):
+                jobs = _load(name)["jobs"]
+                self.assertIn("gate", jobs)
+                for job_name, job in self._deploy_jobs(name).items():
+                    if job_name == "gate":
+                        continue
+                    needs = job.get("needs")
+                    needs = [needs] if isinstance(needs, str) else (needs or [])
+                    self.assertIn("gate", needs, f"{name}:{job_name} must need gate")
+                run_steps = " ".join(str(s.get("run", "")) for s in jobs["gate"]["steps"])
+                self.assertIn("production_gate.py authorize", run_steps)
+
+    def test_deploy_checks_out_approved_sha_not_branch_head(self):
+        for name in PRODUCTION:
+            with self.subTest(workflow=name):
+                for job_name, job in self._deploy_jobs(name).items():
+                    for step in job["steps"]:
+                        if (step.get("uses") or "").startswith("actions/checkout") and \
+                           "repository" not in (step.get("with") or {}):
+                            self.assertEqual((step.get("with") or {}).get("ref"),
+                                             "${{ inputs.approved_sha }}",
+                                             f"{name}:{job_name} checkout must pin approved_sha")
+
+    def test_gate_job_requires_main_ref_before_authorizing(self):
+        for name in PRODUCTION:
+            with self.subTest(workflow=name):
+                steps = _load(name)["jobs"]["gate"]["steps"]
+                self.assertEqual(steps[0].get("run"), 'test "$GITHUB_REF" = refs/heads/main')
+
+    def test_hostinger_manual_gate_binds_cartera_source_sha(self):
+        steps = _load("pmoa-hostinger-deploy.yml")["jobs"]["gate"]["steps"]
+        authorize = [s for s in steps if "production_gate.py authorize" in str(s.get("run", ""))]
+        self.assertEqual(len(authorize), 1)
+        self.assertIn("--require-text", authorize[0]["run"])
+        self.assertIn('--require-text "HOSTINGER_SOURCE_SHA=$CARTERA_SOURCE_SHA"', authorize[0]["run"])
+
+
+class AutoMergeProductionRefusalTest(unittest.TestCase):
+    def test_auto_merge_refuses_production_paths_before_merging(self):
+        text = _text("pmoa-auto-merge.yml")
+        self.assertIn("production_gate.py paths", text)
+        check = text.index("production_gate.py paths")
+        merge = text.index('gh api --method PUT "$endpoint/merge"')
+        self.assertLess(check, merge, "production path check must run before the merge call")
+
+    def test_auto_merge_has_checkout_for_gate_script(self):
+        steps = _load("pmoa-auto-merge.yml")["jobs"]["merge"]["steps"]
+        self.assertTrue(any((s.get("uses") or "").startswith("actions/checkout") for s in steps))
+
+
+if __name__ == "__main__":
+    unittest.main()
