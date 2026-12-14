@@ -129,6 +129,16 @@ class ProductionGateDecisionTest(unittest.TestCase):
         res = gate.authorize(**_case(dispatch_actor_id=999))
         self.assertEqual(res["reason"], "dispatch_actor_not_authorized")
 
+    def test_authorized_label_trigger_replaces_dispatch_but_checks_labeler(self):
+        args = _case(dispatch_actor_id=None, approved_label_trigger=True)
+        self.assertTrue(gate.authorize(**args)["ok"])
+        args["events_by_pr"] = {10: [_labeled(actor_id=999, login="other")]}
+        self.assertEqual(gate.authorize(**args)["reason"], "labeler_not_authorized")
+
+    def test_authorized_label_trigger_cannot_be_combined_with_dispatch_actor(self):
+        res = gate.authorize(**_case(approved_label_trigger=True))
+        self.assertEqual(res["reason"], "invalid_trigger_mode")
+
     def test_invalid_sha_is_refused(self):
         res = gate.authorize(**_case(approved_sha="main"))
         self.assertEqual(res["reason"], "invalid_sha")

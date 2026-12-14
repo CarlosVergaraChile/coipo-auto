@@ -1,18 +1,8 @@
 name: PMOA JARVIS deploy
 
 on:
-  # No push trigger: publication requires a manual dispatch naming the approved SHA.
-  workflow_dispatch:
-    inputs:
-      approved_sha:
-        description: Commit SHA on main approved for publication (merged PR labeled pmoa:production-approved)
-        required: true
-        type: string
-      confirm_production:
-        description: Confirm publication on carlosvergaradelrio.online/jarvis/
-        required: true
-        default: false
-        type: boolean
+  issues:
+    types: [labeled]
 
 permissions:
   contents: read
@@ -23,20 +13,23 @@ concurrency:
 
 env:
   TARGET_ROUTE: jarvis/
-  CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+  CONFIRM_PRODUCTION: "true"
 
 jobs:
   gate:
+    if: github.event.issue.pull_request && github.event.label.name == 'pmoa:production-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      approved_sha: ${{ steps.pr.outputs.approved_sha }}
     permissions:
       contents: read
       pull-requests: read
       issues: read
     env:
-      APPROVED_SHA: ${{ inputs.approved_sha }}
-      ACTOR_ID: ${{ github.actor_id }}
       GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.issue.number }}
     steps:
       - name: Require main
         run: test "$GITHUB_REF" = refs/heads/main
@@ -44,11 +37,22 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: Second factor - label, authorized actor and SHA is main HEAD
+      - id: pr
+        name: Resolve merged pull request SHA
+        run: |
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          PR_DATA="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+          [[ "$(jq -r '.merged_at // empty' <<< "$PR_DATA")" ]]
+          APPROVED_SHA="$(jq -r '.merge_commit_sha // empty' <<< "$PR_DATA")"
+          [[ "$APPROVED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          echo "approved_sha=$APPROVED_SHA" >> "$GITHUB_OUTPUT"
+      - name: Verify authorized production label and main SHA
+        env:
+          APPROVED_SHA: ${{ steps.pr.outputs.approved_sha }}
         run: |
           python3 pmoa/scripts/production_gate.py authorize \
             --repo "$GITHUB_REPOSITORY" --sha "$APPROVED_SHA" \
-            --dispatch-actor-id "$ACTOR_ID"
+            --approved-label-trigger
       - run: python3 pmoa/scripts/hostinger_deploy.py --gate
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -64,12 +68,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.approved_sha }}
+          ref: ${{ needs.gate.outputs.approved_sha }}
           persist-credentials: false
       - name: Run repository regression tests
         run: python3 -m unittest discover -s pmoa/tests -v
       - name: Check JARVIS JavaScript
         run: node --check jarvis/app.js
+      - name: Check readable JARVIS result rendering
+        run: node --test pmoa/tests/test_jarvis_result_rendering.js
       - name: Check Hostinger transaction script
         run: bash -n pmoa/scripts/hostinger_transaction.sh
 
@@ -81,11 +87,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.approved_sha }}
+          ref: ${{ needs.gate.outputs.approved_sha }}
           persist-credentials: false
       - name: Publish and verify JARVIS
         env:
-          HOSTINGER_SOURCE_SHA: ${{ inputs.approved_sha }}
+          HOSTINGER_SOURCE_SHA: ${{ needs.gate.outputs.approved_sha }}
           HOSTINGER_ORIGIN: https://carlosvergaradelrio.online
           HOSTINGER_HOST: ${{ vars.JARVIS_HOSTINGER_HOST }}
           HOSTINGER_PORT: ${{ vars.JARVIS_HOSTINGER_PORT }}
@@ -101,13 +107,3 @@ jobs:
           name: pmoa-jarvis-result
           path: pmoa/state/hostinger_deploy_evidence.json
           if-no-files-found: error
-
-# Authorized v0.4 publication
-
-# Publish light-theme cache fix v0.4.1
-
-# Publish contextual recommendation fix v0.4.2
-
-# Publish project portfolio v0.5
-
-# Publish consolidated portfolio

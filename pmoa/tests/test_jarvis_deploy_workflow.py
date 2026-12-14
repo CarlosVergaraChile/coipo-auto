@@ -21,10 +21,11 @@ class JarvisDeployWorkflowTest(unittest.TestCase):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
         steps = workflow["jobs"]["validate"]["steps"]
         checkout = next(step for step in steps if (step.get("uses") or "").startswith("actions/checkout"))
-        self.assertEqual(checkout["with"]["ref"], "${{ inputs.approved_sha }}")
+        self.assertEqual(checkout["with"]["ref"], "${{ needs.gate.outputs.approved_sha }}")
         commands = {step.get("run") for step in steps}
         self.assertIn("python3 -m unittest discover -s pmoa/tests -v", commands)
         self.assertIn("node --check jarvis/app.js", commands)
+        self.assertIn("node --test pmoa/tests/test_jarvis_result_rendering.js", commands)
         self.assertIn("bash -n pmoa/scripts/hostinger_transaction.sh", commands)
 
 
