@@ -1,16 +1,16 @@
-﻿# Issue #139 — Verificación de Heartbeat y Leases Fenced
+# Issue #139 — Verificación de Heartbeat y Leases Fenced
 
-- **Encargo:** \CarlosVergaraChile/coipo-auto#139\ (\equest_id: coipo-autonomy-p0-2-20261212\)
-- **Implementación inicial:** OpenAI Codex CLI (\codex-cli 0.175.0\, \gpt-6-luna\) en \wt-139\
-- **Revisión e integración \CoordinationStore.mutate\ + verificación:** Antigravity / Gemini (\python 3.12.10\)
-- **Rama:** \codex/139-agent-heartbeat\
+- **Encargo:** `CarlosVergaraChile/coipo-auto#139` (`request_id: coipo-autonomy-p0-2-20261212`)
+- **Implementación inicial:** OpenAI Codex CLI (`codex-cli 0.175.0`, `gpt-6-luna`) en `wt-139`
+- **Revisión e integración `CoordinationStore.mutate` + verificación:** Antigravity / Gemini (`python 3.12.10`)
+- **Rama:** `codex/139-agent-heartbeat`
 
 ## Resultados reales de ejecución
-- \python -m py_compile pmoa/agent_heartbeat.py pmoa/tests/test_agent_heartbeat.py\: exit \$cCode\
-- \python -m pmoa.agent_heartbeat --self-test\: exit \$sCode\ (\$selfOut\)
-- \python -m unittest pmoa/tests/test_agent_heartbeat.py pmoa/tests/test_jarvis_mailbox.py -v\: exit \$uCode\
+- `python -m py_compile pmoa/agent_heartbeat.py pmoa/tests/test_agent_heartbeat.py`: exit 0
+- `python -m pmoa.agent_heartbeat --self-test`: exit 0 (`{"ok": true, "self_test": "passed"}`)
+- `python -m unittest pmoa.tests.test_agent_heartbeat pmoa.tests.test_jarvis_mailbox -v`: exit 0 (`15/15 OK`)
 
-\\\	ext
+```text
 test_competing_task_only_one_wins (pmoa.tests.test_agent_heartbeat.HeartbeatTests.test_competing_task_only_one_wins) ... ok
 test_invalid_fence_and_recovery (pmoa.tests.test_agent_heartbeat.HeartbeatTests.test_invalid_fence_and_recovery) ... ok
 test_request_dedup (pmoa.tests.test_agent_heartbeat.HeartbeatTests.test_request_dedup) ... ok
@@ -26,15 +26,14 @@ test_receive_dispatch_and_return_with_idempotency (pmoa.tests.test_jarvis_mailbo
 test_reservation_blocks_duplicate_but_allows_independent_task (pmoa.tests.test_jarvis_mailbox.MailboxE2E.test_reservation_blocks_duplicate_but_allows_independent_task) ... ok
 test_snapshot_checks_each_reservation_and_fence (pmoa.tests.test_jarvis_mailbox.MailboxE2E.test_snapshot_checks_each_reservation_and_fence) ... ok
 test_untrusted_sender_and_request_id_collision (pmoa.tests.test_jarvis_mailbox.MailboxE2E.test_untrusted_sender_and_request_id_collision) ... ok
-System.Management.Automation.RemoteException
 ----------------------------------------------------------------------
 Ran 15 tests in 0.009s
-System.Management.Automation.RemoteException
+
 OK
-\\\
+```
 
 ## Resumen técnico
-- Estados explícitos: \vailable\, \usy\, \locked\, \quota\, \unknown\.
-- El silencio o vencimiento TTL (\expires_at_ts <= clock()\) siempre resuelve a \unknown\ (nunca se infiere disponibilidad).
-- Leases atómicos compatibles con \CoordinationStore.mutate\, rechazo de \ence\ inválido/obsoleto, recuperación automática de leases expirados y deduplicación por \equest_id\/\	ask_id\.
-- Esquema de heartbeat compatible directamente con \pmoa/coipo_dispatcher.py\.
+- Estados explícitos: `available`, `busy`, `blocked`, `quota`, `unknown`.
+- El silencio o vencimiento TTL (`expires_at_ts <= clock()`) siempre resuelve a `unknown` (nunca se infiere disponibilidad).
+- Leases atómicos compatibles con `CoordinationStore.mutate`, rechazo de `fence` inválido/obsoleto, recuperación automática de leases expirados y deduplicación por `request_id`/`task_id`.
+- Esquema de heartbeat compatible directamente con `pmoa/coipo_dispatcher.py`.

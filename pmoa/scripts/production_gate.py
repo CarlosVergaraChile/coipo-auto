@@ -31,11 +31,19 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # Paths whose change means the merge would alter what is published.
 PRODUCTION_PATHS = (
     "pmoa/jarvis_",
+    "pmoa/capataz.py",
+    "pmoa/continuity.py",
+    "pmoa/deliverables/",
     "pmoa/scripts/hostinger_deploy.py",
+    "pmoa/scripts/hostinger_transaction.sh",
     "pmoa/scripts/verify_jarvis_release.py",
     "pmoa/scripts/production_gate.py",
     "jarvis/",
     "Dockerfile.jarvis",
+    "docs/commercial/cartera-20-pilotos.json",
+    "docs/data-library/catalog.json",
+    "docs/coipo-maintenance.json",
+    "playbook/functional-capability-registry.json",
     ".github/workflows/jarvis-cloudrun-deploy.yml",
     ".github/workflows/pmoa-jarvis-deploy.yml",
     ".github/workflows/pmoa-hostinger-deploy.yml",
@@ -105,6 +113,16 @@ def authorize(*, approved_sha, dispatch_actor_id, main_head_sha, pulls, events_b
     if label_applied(events, REJECTED_LABEL) is not None:
         return deny("rejected_label_present", pr=number)
 
+    if isinstance(pr.get("labels"), list):
+        current_names = {
+            (lbl.get("name") if isinstance(lbl, dict) else str(lbl))
+            for lbl in pr["labels"]
+        }
+        if REJECTED_LABEL in current_names:
+            return deny("rejected_label_present", pr=number)
+        if PRODUCTION_LABEL not in current_names:
+            return deny("label_missing_or_revoked", pr=number)
+
     labeled = label_applied(events, PRODUCTION_LABEL)
     if labeled is None:
         return deny("label_missing_or_revoked", pr=number)
@@ -114,10 +132,13 @@ def authorize(*, approved_sha, dispatch_actor_id, main_head_sha, pulls, events_b
 
     applied_at = parse_ts(labeled.get("created_at"))
     last_commit_at = parse_ts(last_commit_at_by_pr.get(number))
-    if applied_at is None or last_commit_at is None:
+    merged_at = parse_ts(pr.get("merged_at"))
+    if applied_at is None or last_commit_at is None or merged_at is None:
         return deny("timestamp_unparseable", pr=number)
-    if applied_at < last_commit_at:
+    if applied_at <= last_commit_at:
         return deny("approval_stale_after_commit", pr=number)
+    if applied_at <= merged_at:
+        return deny("approval_not_after_merge", pr=number)
 
     if require_text is not None and require_text not in ((body_by_pr or {}).get(number) or ""):
         return deny("required_binding_text_missing", pr=number)
@@ -161,6 +182,21 @@ def _paginate(path, token):
         page += 1
 
 
+def _latest_commit_timestamp(commits):
+    """Return the newest committer date string across all commits using parsed datetimes."""
+    best_dt = None
+    best_raw = None
+    for item in commits or ():
+        raw = ((item.get("commit") or {}).get("committer") or {}).get("date")
+        dt = parse_ts(raw)
+        if dt is None:
+            return None
+        if best_dt is None or dt > best_dt:
+            best_dt = dt
+            best_raw = raw
+    return best_raw
+
+
 def _fetch_decision_inputs(repo, sha, token):
     """Collect everything authorize() needs. Events and commits are fetched per matching PR."""
     main_head = (_api(f"repos/{repo}/branches/main", token) or {}).get("commit", {}).get("sha")
@@ -171,8 +207,11 @@ def _fetch_decision_inputs(repo, sha, token):
         num = p.get("number")
         events_by_pr[num] = _paginate(f"repos/{repo}/issues/{num}/events", token)
         commits = _paginate(f"repos/{repo}/pulls/{num}/commits", token)
-        last_by_pr[num] = commits[-1]["commit"]["committer"]["date"] if commits else None
-        body_by_pr[num] = (_api(f"repos/{repo}/pulls/{num}", token) or {}).get("body") or ""
+        last_by_pr[num] = _latest_commit_timestamp(commits)
+        pr_detail = _api(f"repos/{repo}/pulls/{num}", token) or {}
+        body_by_pr[num] = pr_detail.get("body") or ""
+        if "labels" not in p and isinstance(pr_detail.get("labels"), list):
+            p["labels"] = pr_detail["labels"]
     return main_head, pulls, events_by_pr, last_by_pr, body_by_pr
 
 
