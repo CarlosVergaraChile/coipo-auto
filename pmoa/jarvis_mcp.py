@@ -92,6 +92,8 @@ def _default_relay_state():
         "oauth_clients": {},
         "used_codes": {},
         "telegram_updates": {},
+        # Monotonic root counter of lease-expiry requeues (A2). Never pruned.
+        "requeue_total": 0,
     }
 
 
@@ -99,8 +101,13 @@ def _normalize_relay_state(data):
     base = _default_relay_state()
     if isinstance(data, dict):
         for key in base:
-            if isinstance(data.get(key), dict):
+            if key != "requeue_total" and isinstance(data.get(key), dict):
                 base[key] = data[key]
+        # Without this, the durable counter would be dropped on every read.
+        try:
+            base["requeue_total"] = max(0, int(data.get("requeue_total") or 0))
+        except (TypeError, ValueError):
+            base["requeue_total"] = 0
     return base
 
 
@@ -1062,6 +1069,8 @@ class McpGateway:
             prev_w is not None, info_changed, now_ts
         )
 
+        requeued_now = []
+
         def claim_fn(state, now):
             workers = state.setdefault("workers", {})
             worker_rec = {
@@ -1081,11 +1090,17 @@ class McpGateway:
                 worker_rec["parent_worker_id"] = capabilities.get("parent_worker_id")
             workers[worker_id] = worker_rec
             tasks = state.setdefault("tasks", {})
+            requeued_now.clear()
             # Requeue expired leases up to max_attempts; fail poison-pill tasks deterministically.
             for t in tasks.values():
                 if t.get("status") == "running" and float(t.get("leased_until_ts") or 0.0) < now:
                     attempts = int(t.get("attempt") or 1)
                     max_attempts = int(t.get("max_attempts") or 2)
+                    prev_worker_id = t.get("worker_id")
+                    prev_lease_id = t.get("lease_id")
+                    # Keep the expired owner attributable after the lease fields are cleared.
+                    t["last_expired_worker_id"] = prev_worker_id
+                    t["last_expired_lease_id"] = prev_lease_id
                     t["lease_id"] = None
                     t["worker_id"] = None
                     t["leased_until_ts"] = None
@@ -1095,6 +1110,15 @@ class McpGateway:
                         t["status"] = "queued"
                         t["requeue_count"] = int(t.get("requeue_count") or 0) + 1
                         t["last_requeue_reason"] = "lease_expired"
+                        # Durable monotonic counter at the state root: never derived from
+                        # live task records, so pruning or task deletion cannot lower it.
+                        state["requeue_total"] = int(state.get("requeue_total") or 0) + 1
+                        requeued_now.append({
+                            "task_id": str(t.get("task_id") or ""),
+                            "previous_worker_id": prev_worker_id,
+                            "previous_lease_id": prev_lease_id,
+                            "attempt": attempts,
+                        })
                     else:
                         t["status"] = "failed"
                         t["error"] = "lease_expired_max_attempts"
@@ -1165,6 +1189,9 @@ class McpGateway:
             return {"ok": True, "task": dict(chosen), "server_time_utc": utc_now()}, True
 
         res = self.relay.mutate(claim_fn, persist=persist_hb or has_claimable)
+        if requeued_now:
+            # Additive, informational only: task selection and claim semantics are unchanged.
+            res["requeued"] = [dict(item) for item in requeued_now]
         # Ensure real GCS persist if a task was claimed even when cache missed
         if res.get("task") and not (persist_hb or has_claimable):
             self.relay.mutate(lambda s, _n: (None, True), persist=True)
@@ -1268,8 +1295,10 @@ class McpGateway:
                     "failed": sum(1 for t in tasks if t.get("status") == "failed"),
                 },
                 "flow_metrics": {
-                    "avg_queue_wait_seconds": round(sum(waits) / len(waits), 3) if waits else 0.0,
+                    # None = no observation yet; never coerced to 0.
+                    "avg_queue_wait_seconds": round(sum(waits) / len(waits), 3) if waits else None,
                     "requeued_tasks": sum(1 for t in tasks if int(t.get("requeue_count") or 0) > 0),
+                    "requeued_total": int(state.get("requeue_total") or 0),
                     "by_work_class": by_work_class,
                     "gcs_writes": relay_stats["gcs_writes"],
                     "gcs_writes_skipped": relay_stats["gcs_writes_skipped"],

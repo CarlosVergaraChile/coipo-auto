@@ -1,14 +1,14 @@
 name: JARVIS Cloud Run deploy
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/jarvis-cloudrun-deploy.yml'
-      - 'pmoa/jarvis_*.py'
-      - 'Dockerfile.jarvis'
+  # No push trigger: publication requires a manual dispatch naming the approved SHA
+  # (label pmoa:production-approved, see pmoa/scripts/production_gate.py).
   workflow_dispatch:
     inputs:
+      approved_sha:
+        description: Commit SHA on main approved for publication (merged PR labeled pmoa:production-approved)
+        required: true
+        type: string
       region:
         description: Cloud Run region (us-central1 includes always-free tier)
         required: true
@@ -23,7 +23,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    env:
+      APPROVED_SHA: ${{ inputs.approved_sha }}
+      ACTOR_ID: ${{ github.actor_id }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require main
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Second factor - label, authorized actor and SHA is main HEAD
+        run: |
+          python3 pmoa/scripts/production_gate.py authorize \
+            --repo "$GITHUB_REPOSITORY" --sha "$APPROVED_SHA" \
+            --dispatch-actor-id "$ACTOR_ID"
+
   deploy:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -32,6 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.approved_sha }}
           persist-credentials: false
 
       - name: Authenticate to Google Cloud

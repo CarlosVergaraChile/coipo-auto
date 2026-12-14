@@ -30,7 +30,12 @@ jobs:
       REPO_NAME: ${{ github.event.repository.name }}
       APPROVAL_AT: ${{ github.event.issue.updated_at }}
       GIT_TERMINAL_PROMPT: '0'
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - name: Squash merge, delete the reviewed branch and close the Issue
         shell: bash
         run: |
@@ -81,6 +86,15 @@ jobs:
             .head.repo.full_name == $repo and .head.ref != "main" and
             .head.ref != .base.repo.default_branch and .draft == false
           ' <<< "$details" >/dev/null || stop 'El PR debe apuntar a main desde una rama local y estar listo para revisión.'
+
+          # Production paths never merge through this ordinary path (pmoa:approved is not publication authority).
+          set +e
+          python3 pmoa/scripts/production_gate.py paths --repo "$GH_REPO" --pr "$pr"
+          paths_status=$?
+          set -e
+          [[ "$paths_status" -eq 0 ]] ||
+            stop 'El PR toca rutas de producción: no se integra con pmoa:approved. Requiere pmoa:production-approved y publicación manual.'
+
           branch=$(jq -er '.head.ref' <<< "$details")
           sha=$(jq -er '.head.sha' <<< "$details")
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] && git check-ref-format "refs/heads/$branch" ||

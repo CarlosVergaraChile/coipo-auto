@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
+import threading
 import time
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -247,23 +248,52 @@ def _audit_catalog_freshness(repo_root: Path, *, offline=True, opener=None) -> d
     }
 
 
+def _metric_value(fm: dict, key: str, cast, *fallback_keys):
+    """Return the metric as `cast(value)`, or None when it is absent, null or not numeric.
+
+    A missing metric is never coerced to zero: that would silence threshold alerts.
+    """
+    for k in (key, *fallback_keys):
+        if k in fm and fm.get(k) is not None:
+            try:
+                return cast(fm[k])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
 def _audit_worker_flow_health(flow_metrics=None) -> dict:
     fm = flow_metrics if isinstance(flow_metrics, dict) else {}
-    writes = int(fm.get("gcs_writes", 0) or 0)
-    skipped = int(fm.get("gcs_writes_skipped", 0) or 0)
-    total_ops = writes + skipped
-    skip_ratio = round(skipped / total_ops, 4) if total_ops > 0 else None
-    requeued = int(fm.get("requeued_tasks", 0) or 0)
-    avg_wait = float(fm.get("avg_queue_wait_seconds", 0.0) or 0.0)
+    writes = _metric_value(fm, "gcs_writes", int)
+    skipped = _metric_value(fm, "gcs_writes_skipped", int)
+    # Prefer the durable monotonic counter when the status endpoint provides it.
+    requeued = _metric_value(fm, "requeued_total", int, "requeued_tasks")
+    avg_wait = _metric_value(fm, "avg_queue_wait_seconds", float)
+
+    missing = [
+        name for name, value in (
+            ("gcs_writes", writes),
+            ("gcs_writes_skipped", skipped),
+            ("requeued_tasks", requeued),
+            ("avg_queue_wait_seconds", avg_wait),
+        )
+        if value is None
+    ]
+    total_ops = (writes + skipped) if (writes is not None and skipped is not None) else None
+    skip_ratio = round(skipped / total_ops, 4) if total_ops else None
+
     alerts = []
-    if requeued > 3:
+    if missing:
+        alerts.append("metric_missing")
+    if requeued is not None and requeued > 3:
         alerts.append("elevated_requeued_tasks")
-    if avg_wait > 15.0:
+    if avg_wait is not None and avg_wait > 15.0:
         alerts.append("high_queue_wait_seconds")
     if skip_ratio is not None and skip_ratio < 0.5 and total_ops >= 20:
         alerts.append("low_gcs_write_skip_ratio")
     return {
         "observed_flow_metrics_present": bool(fm),
+        "missing_metrics": missing,
         "gcs_writes": writes,
         "gcs_writes_skipped": skipped,
         "gcs_skip_ratio": skip_ratio,
@@ -271,6 +301,17 @@ def _audit_worker_flow_health(flow_metrics=None) -> dict:
         "avg_queue_wait_seconds": avg_wait,
         "alerts": alerts,
     }
+
+
+_OPERATIONAL_FLOW_ALERTS = frozenset({
+    "elevated_requeued_tasks",
+    "high_queue_wait_seconds",
+    "low_gcs_write_skip_ratio",
+})
+
+
+def _operational_flow_alerts(alerts) -> list:
+    return [a for a in (alerts or []) if a in _OPERATIONAL_FLOW_ALERTS]
 
 
 def discover_kaizen_candidates(repo_root: Path, *, deliverables_root=None, flow_metrics=None) -> list:
@@ -304,7 +345,9 @@ def discover_kaizen_candidates(repo_root: Path, *, deliverables_root=None, flow_
             "title": "Auditar salud de flujo del worker y ahorro de escrituras GCS",
             "hypothesis": "Detectar aumento en requeued_tasks, latencia de cola o pérdida de skip-writes habilita remediación temprana.",
             "requires_llm": False,
-            "priority": 95 if flow["alerts"] else 70,
+            # Only real operational alerts raise priority. metric_missing stays visible in
+            # flow["alerts"] / flow["missing_metrics"] but must not displace other candidates.
+            "priority": 95 if _operational_flow_alerts(flow["alerts"]) else 70,
             "baseline": flow,
         },
         {
@@ -361,6 +404,11 @@ def _execute_candidate(
     raise ValueError(f"unknown_kaizen_candidate: {candidate_id}")
 
 
+# Serializes Kaizen cycles inside this process. Both Lenovo slots are threads of one process,
+# so this lock makes read-decide-write of the history file atomic with respect to each other.
+_KAIZEN_CYCLE_LOCK = threading.Lock()
+
+
 def run_kaizen_cycle(
     repo_root: Path = DEFAULT_REPO_ROOT,
     *,
@@ -378,7 +426,43 @@ def run_kaizen_cycle(
     opener=None,
     force=False,
 ) -> dict:
-    """Evaluate idle guards and run at most 1 verifiable DMAIC Kaizen cycle."""
+    """Evaluate idle guards and run at most 1 verifiable DMAIC Kaizen cycle (serialized)."""
+    with _KAIZEN_CYCLE_LOCK:
+        return _run_kaizen_cycle_locked(
+            repo_root,
+            history_file=history_file,
+            deliverables_root=deliverables_root,
+            queue_snapshot=queue_snapshot,
+            available_ram_mb=available_ram_mb,
+            agy_usage=agy_usage,
+            flow_metrics=flow_metrics,
+            now_ts=now_ts,
+            cooldown_seconds=cooldown_seconds,
+            max_daily_runs=max_daily_runs,
+            dry_run=dry_run,
+            offline=offline,
+            opener=opener,
+            force=force,
+        )
+
+
+def _run_kaizen_cycle_locked(
+    repo_root,
+    *,
+    history_file,
+    deliverables_root,
+    queue_snapshot,
+    available_ram_mb,
+    agy_usage,
+    flow_metrics,
+    now_ts,
+    cooldown_seconds,
+    max_daily_runs,
+    dry_run,
+    offline,
+    opener,
+    force,
+) -> dict:
     root = Path(repo_root)
     hist_path = Path(history_file) if history_file else DEFAULT_KAIZEN_HISTORY_FILE
     deliv_root = Path(deliverables_root) if deliverables_root else (root / "pmoa/deliverables")
@@ -431,13 +515,19 @@ def run_kaizen_cycle(
         "dry_run": bool(dry_run),
         "metric_before": metric_before,
         "metric_after": metric_after,
-        "verification_passed": True,
+        # None = not persisted (dry run). Set to a read-back result below for real runs.
+        "verification_passed": None,
         "measurement_source": "observed_real",
     }
 
     if not dry_run:
         history["runs"].append(record)
         history["runs"] = history["runs"][-100:]
+        _save_history(hist_path, history)
+        # Independent read-back: the run counts as verified only if it is durably present on disk.
+        stored = _load_history(hist_path).get("runs") or []
+        record["verification_passed"] = any(r.get("run_id") == record["run_id"] for r in stored)
+        history["runs"][-1]["verification_passed"] = record["verification_passed"]
         _save_history(hist_path, history)
 
     return {
