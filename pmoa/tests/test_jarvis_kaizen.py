@@ -155,6 +155,41 @@ class JarvisKaizenTests(unittest.TestCase):
         self.assertTrue(Path(ok_res["worktree_path"]).is_dir())
         subprocess.run(["git", "-C", str(sandbox), "worktree", "remove", "--force", ok_res["worktree_path"]], capture_output=True)
 
+    def test_kaizen_fair_rotation_prevents_starvation_while_alerts_preempt(self):
+        hist_file = self.tmp_path / "fair_kaizen_history.json"
+        deliv_root = self.tmp_path / "deliverables"
+        seen = []
+        t0 = 1_800_000_000.0
+        for idx in range(5):
+            res = kaizen.run_kaizen_cycle(
+                self.repo_root,
+                history_file=hist_file,
+                deliverables_root=deliv_root,
+                queue_snapshot={},
+                available_ram_mb=5000,
+                flow_metrics={"gcs_writes": 10, "gcs_writes_skipped": 190, "requeued_tasks": 0, "avg_queue_wait_seconds": 3.5},
+                now_ts=t0 + idx * 3700.0,
+                force=True,
+            )
+            self.assertTrue(res["executed"])
+            seen.append(res["run"]["candidate_id"])
+        # All 5 distinct candidates must execute across 5 cycles (zero starvation).
+        self.assertEqual(len(set(seen)), 5, f"Expected all 5 candidates, got {seen}")
+
+        # Operational alert (priority 95) still preempts routine LRU rotation.
+        preempt = kaizen.run_kaizen_cycle(
+            self.repo_root,
+            history_file=hist_file,
+            deliverables_root=deliv_root,
+            queue_snapshot={},
+            available_ram_mb=5000,
+            flow_metrics={"gcs_writes": 10, "gcs_writes_skipped": 190, "requeued_tasks": 9, "avg_queue_wait_seconds": 3.5},
+            now_ts=t0 + 6 * 3700.0,
+            force=True,
+        )
+        self.assertTrue(preempt["executed"])
+        self.assertEqual(preempt["run"]["candidate_id"], "kaizen-worker-flow-health")
+
 
 if __name__ == "__main__":
     unittest.main()

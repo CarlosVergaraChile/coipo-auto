@@ -91,6 +91,33 @@ class ProductionWorkflowGateTest(unittest.TestCase):
         self.assertIn("--require-text", authorize[0]["run"])
         self.assertIn('--require-text "HOSTINGER_SOURCE_SHA=$CARTERA_SOURCE_SHA"', authorize[0]["run"])
 
+    def test_hostinger_gate_emits_validated_cartera_sha_and_deploy_consumes_output(self):
+        doc = _load("pmoa-hostinger-deploy.yml")
+        gate_job = doc["jobs"]["gate"]
+        self.assertIn("cartera_source_sha", gate_job.get("outputs") or {})
+        authorize = [s for s in gate_job["steps"] if "production_gate.py authorize" in str(s.get("run", ""))][0]
+        self.assertIn("^[a-f0-9]{40}$", authorize["run"])
+        deploy_job = doc["jobs"]["deploy"]
+        self.assertEqual(
+            (deploy_job.get("env") or {}).get("HOSTINGER_SOURCE_SHA"),
+            "${{ needs.gate.outputs.cartera_source_sha }}",
+        )
+        cartera_steps = [
+            s for s in deploy_job["steps"]
+            if (s.get("with") or {}).get("repository") == "CarlosVergaraChile/cartera-staging"
+        ]
+        self.assertEqual(len(cartera_steps), 1)
+        self.assertEqual(cartera_steps[0]["with"]["ref"], "${{ needs.gate.outputs.cartera_source_sha }}")
+
+    def test_cloudrun_deploy_declares_production_environment(self):
+        doc = _load("jarvis-cloudrun-deploy.yml")
+        self.assertEqual(doc["jobs"]["deploy"].get("environment"), "cloudrun-production")
+
+    def test_credential_preflight_has_no_push_trigger(self):
+        triggers = _triggers(_load("coipo-credential-preflight.yml"))
+        self.assertNotIn("push", triggers)
+        self.assertIn("workflow_dispatch", triggers)
+
 
 class AutoMergeProductionRefusalTest(unittest.TestCase):
     def test_auto_merge_refuses_production_paths_before_merging(self):

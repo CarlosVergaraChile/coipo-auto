@@ -370,11 +370,18 @@ def discover_kaizen_candidates(repo_root: Path, *, deliverables_root=None, flow_
 
 
 def _select_candidate(candidates: list, history: dict) -> dict:
-    recent_ids = [r.get("candidate_id") for r in (history.get("runs") or [])[-3:] if isinstance(r, dict)]
+    """Select next Kaizen candidate using fair LRU rotation while keeping priority>=95 preemption."""
+    runs = [r for r in (history.get("runs") or []) if isinstance(r, dict)]
+    last_seen = {}
+    for idx, run in enumerate(runs):
+        cid = run.get("candidate_id")
+        if cid:
+            last_seen[cid] = idx
     scored = sorted(
         candidates,
         key=lambda c: (
-            1 if c["candidate_id"] in recent_ids[-1:] else 0,
+            0 if int(c.get("priority", 0)) >= 95 else 1,
+            last_seen.get(c["candidate_id"], -1),
             -int(c.get("priority", 0)),
             str(c["candidate_id"]),
         ),

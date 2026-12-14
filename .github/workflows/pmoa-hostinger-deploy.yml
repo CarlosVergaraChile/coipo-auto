@@ -38,6 +38,8 @@ env:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    outputs:
+      cartera_source_sha: ${{ steps.authorize.outputs.cartera_source_sha }}
     permissions:
       contents: read
       pull-requests: read
@@ -54,12 +56,15 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: Second factor - label, authorized actor, SHA is main HEAD and cartera-staging SHA bound
+      - id: authorize
+        name: Second factor - label, authorized actor, SHA is main HEAD and cartera-staging SHA bound
         run: |
+          [[ "$CARTERA_SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo "Invalid HOSTINGER_SOURCE_SHA"; exit 1; }
           python3 pmoa/scripts/production_gate.py authorize \
             --repo "$GITHUB_REPOSITORY" --sha "$APPROVED_SHA" \
             --dispatch-actor-id "$ACTOR_ID" \
             --require-text "HOSTINGER_SOURCE_SHA=$CARTERA_SOURCE_SHA"
+          echo "cartera_source_sha=$CARTERA_SOURCE_SHA" >> "$GITHUB_OUTPUT"
       - run: python3 pmoa/scripts/hostinger_deploy.py --gate
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -73,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      HOSTINGER_SOURCE_SHA: ${{ vars.HOSTINGER_SOURCE_SHA }}
+      HOSTINGER_SOURCE_SHA: ${{ needs.gate.outputs.cartera_source_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,7 +90,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CarlosVergaraChile/cartera-staging
-          ref: ${{ vars.HOSTINGER_SOURCE_SHA }}
+          ref: ${{ needs.gate.outputs.cartera_source_sha }}
           token: ${{ secrets.HOSTINGER_SOURCE_TOKEN || github.token }}
           path: hostinger-source
           persist-credentials: false
