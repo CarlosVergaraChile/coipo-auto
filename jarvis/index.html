@@ -5,147 +5,175 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#f5f6f8">
+  <meta name="theme-color" content="#050609">
   <title>JARVIS · COIPO</title>
-  <link rel="stylesheet" href="./styles.css?v=080">
-  <script src="./app.js?v=080" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=200">
+  <script src="./app.js?v=200" defer></script>
 </head>
-<body>
-  <main>
-    <header>
-      <div class="identity"><h1>JARVIS</h1><span>COIPO · Misión</span></div>
-      <p>Asistente personal estratégico</p>
-      <p id="connection-status" class="availability">Sin conexión al servidor privado. Conecta tu backend o usa copia local.</p>
+<body class="hud-body">
+  <div class="hud-shell">
+    <header class="hud-topbar">
+      <div class="hud-brand">
+        <div class="identity">
+          <h1>JARVIS</h1>
+          <span>COIPO · Misión</span>
+        </div>
+        <p class="hud-subtitle">Asistente personal estratégico</p>
+      </div>
+      <p id="connection-status" class="availability" role="status">
+        Sin conexión al servidor privado. Conecta tu backend o usa copia local.
+      </p>
     </header>
 
-    <details id="auth-panel" class="auth-panel">
-      <summary>Conectar con JARVIS</summary>
-      <div class="auth-fields">
-        <div>
-          <label for="backend-url">URL del servidor privado (HTTPS)</label>
-          <input id="backend-url" type="url" autocomplete="off" placeholder="https://tu-backend-privado.run.app">
-        </div>
-        <div>
-          <label for="access-passcode">Clave de acceso</label>
-          <input id="access-passcode" type="password" autocomplete="off" placeholder="Tu clave privada">
-        </div>
-        <div class="actions">
-          <button id="connect-btn" type="button">Conectar</button>
-          <button id="disconnect-btn" type="button" class="secondary" hidden>Desconectar</button>
-        </div>
-        <p id="auth-status" role="status"></p>
-      </div>
-    </details>
+    <div class="hud-grid">
+      <aside class="hud-col-left">
+        <details id="auth-panel" class="auth-panel hud-panel" open>
+          <summary>Conectar con JARVIS</summary>
+          <div class="auth-fields">
+            <div>
+              <label for="backend-url">URL del servidor privado (HTTPS)</label>
+              <input id="backend-url" type="url" autocomplete="off" placeholder="https://jarvis-backend-3x2dlbf2pa-uc.a.run.app">
+            </div>
+            <div>
+              <label for="access-passcode">Clave de acceso</label>
+              <input id="access-passcode" type="password" autocomplete="off" placeholder="Tu clave privada">
+            </div>
+            <div class="actions">
+              <button id="connect-btn" type="button">Conectar</button>
+              <button id="disconnect-btn" type="button" class="secondary" hidden>Desconectar</button>
+            </div>
+            <p id="auth-status" role="status"></p>
+          </div>
+        </details>
 
-    <details id="memory-panel" class="auth-panel" hidden>
-      <summary>Memoria activa y reglas permanentes (<span id="memory-count">0</span>)</summary>
-      <div class="auth-fields">
-        <div>
-          <label for="memory-input">Agregar hecho o regla permanente</label>
-          <input id="memory-input" type="text" autocomplete="off" placeholder="Ej.: Priorizar respuestas ejecutivas en español">
-        </div>
-        <div class="actions">
-          <button id="save-fact-btn" type="button" class="secondary">Guardar hecho</button>
-          <button id="save-rule-btn" type="button" class="secondary">Guardar regla</button>
-        </div>
-        <p id="memory-status" role="status"></p>
-        <div id="memory-list"></div>
-      </div>
-    </details>
+        <details id="memory-panel" class="auth-panel hud-panel" hidden>
+          <summary>Memoria activa y reglas permanentes (<span id="memory-count">0</span>)</summary>
+          <div class="auth-fields">
+            <div>
+              <label for="memory-input">Agregar hecho o regla permanente</label>
+              <input id="memory-input" type="text" autocomplete="off" placeholder="Ej.: Priorizar respuestas ejecutivas en español">
+            </div>
+            <div class="actions">
+              <button id="save-fact-btn" type="button" class="secondary">Guardar hecho</button>
+              <button id="save-rule-btn" type="button" class="secondary">Guardar regla</button>
+            </div>
+            <p id="memory-status" role="status"></p>
+            <div id="memory-list" class="memory-list"></div>
+          </div>
+        </details>
 
-    <details id="orchestra-panel" class="auth-panel" hidden>
-      <summary>Orquesta</summary>
-      <div class="actions">
-        <button id="orchestra-verify" type="button" class="secondary">Verificar</button>
-      </div>
-      <p id="orchestra-status" role="status"></p>
-      <ul id="orchestra-agents"></ul>
-      <ul id="orchestra-queue" aria-label="Cola de encargos"></ul>
-    </details>
+        <details id="orchestra-panel" class="auth-panel hud-panel" hidden>
+          <summary>Orquesta</summary>
+          <div class="actions">
+            <button id="orchestra-verify" type="button" class="secondary">Verificar</button>
+          </div>
+          <p id="orchestra-status" role="status"></p>
+          <ul id="orchestra-agents" class="hud-list"></ul>
+          <ul id="orchestra-queue" class="hud-list" aria-label="Cola de encargos"></ul>
+        </details>
+      </aside>
 
-    <details id="mission-panel" class="auth-panel mission-panel" hidden open>
-      <summary>Panel de Misión JARVIS (COIPO) — Oportunidades, Productos, Lenovo y Kaizen</summary>
-      <div class="actions">
-        <button id="mission-refresh-btn" type="button" class="secondary">Actualizar</button>
-        <button id="mission-scan-btn" type="button">Escanear oportunidades</button>
-        <button id="mission-tick-btn" type="button" class="secondary">Ciclo completo (Negocio → Kaizen)</button>
-        <button id="mission-kaizen-btn" type="button" class="secondary">Kaizen (si libre)</button>
-      </div>
-      <p id="mission-status" role="status"></p>
-      <div class="mission-grid">
-        <div class="mission-card">
-          <h3>Workers Lenovo y Flujo</h3>
-          <p id="mission-flow-summary" class="item-meta">Sin datos todavía.</p>
-          <div id="mission-workers-list" class="mission-list"></div>
-        </div>
-        <div class="mission-card">
-          <h3>Radar de Oportunidades</h3>
-          <div id="mission-opps-list" class="mission-list"></div>
-        </div>
-        <div class="mission-card">
-          <h3>Fábrica de Productos (P3)</h3>
-          <div id="mission-deliverables-list" class="mission-list"></div>
-        </div>
-        <div class="mission-card">
-          <h3>Automejora Kaizen DMAIC</h3>
-          <div id="mission-kaizen-box" class="mission-list"></div>
-        </div>
-      </div>
-      <div id="mission-preview-wrap" class="mission-preview-wrap" hidden>
-        <div class="mission-preview-head">
-          <strong id="mission-preview-title">Vista previa</strong>
-          <button id="mission-preview-close" type="button" class="secondary compact">Cerrar</button>
-        </div>
-        <pre id="mission-preview" class="mission-preview"></pre>
-      </div>
-    </details>
+      <main class="hud-col-center">
+        <section class="instructions hud-panel" aria-labelledby="instructions-title">
+          <div class="section-head">
+            <h2 id="instructions-title">Instrucciones</h2>
+            <a class="action-link" href="https://gemini.google.com/">Abrir Gemini</a>
+          </div>
+          <label for="instruction">¿Qué quieres investigar, diseñar, construir o decidir?</label>
+          <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
+          <p id="instruction-help" class="hud-help">
+            Elige un encargo y pulsa Enviar. Para consultar el resultado escribe «estado #123» con el número recibido.
+          </p>
+          <div class="card-actions">
+            <button type="button" class="secondary compact" data-job="Verificar repositorio">Pruebas</button>
+            <button type="button" class="secondary compact" data-job="Revisar repositorio">Revisión</button>
+            <button type="button" class="secondary compact" data-job="Probar navegador">Navegador</button>
+            <button type="button" class="secondary compact" data-job="Investigar herramientas">Herramientas</button>
+          </div>
+          <div class="actions">
+            <button id="send-instruction" type="button" disabled>Enviar</button>
+            <button id="research-btn" type="button" class="secondary" disabled>Investigar a fondo</button>
+            <button id="improve-btn" type="button" class="secondary" disabled>Mejorar JARVIS</button>
+            <button id="copy-instruction" type="button" class="secondary" disabled>Copiar instrucción</button>
+          </div>
+          <p id="instruction-status" role="status"></p>
+          <noscript><p>Activa JavaScript para enviar instrucciones desde esta interfaz.</p></noscript>
+        </section>
 
-    <section class="instructions" aria-labelledby="instructions-title">
-      <h2 id="instructions-title">Instrucciones</h2>
-      <label for="instruction">¿Qué quieres investigar, diseñar, construir o decidir?</label>
-      <textarea id="instruction" rows="4" autocomplete="off" aria-describedby="instruction-help"></textarea>
-      <p id="instruction-help">Elige un encargo y pulsa Enviar. Para consultar el resultado escribe «estado #123» con el número recibido.</p>
-      <div class="card-actions">
-        <button type="button" class="secondary compact" data-job="Verificar repositorio">Pruebas</button>
-        <button type="button" class="secondary compact" data-job="Revisar repositorio">Revisión</button>
-        <button type="button" class="secondary compact" data-job="Probar navegador">Navegador</button>
-        <button type="button" class="secondary compact" data-job="Investigar herramientas">Herramientas</button>
-      </div>
-      <div class="actions">
-        <button id="send-instruction" type="button" disabled>Enviar</button>
-        <button id="research-btn" type="button" class="secondary" disabled>Investigar a fondo</button>
-        <button id="improve-btn" type="button" class="secondary" disabled>Mejorar JARVIS</button>
-        <button id="copy-instruction" type="button" class="secondary" disabled>Copiar instrucción</button>
-        <a class="action-link" href="https://gemini.google.com/">Abrir Gemini</a>
-      </div>
-      <p id="instruction-status" role="status"></p>
-      <noscript><p>Activa JavaScript para enviar instrucciones desde esta interfaz.</p></noscript>
-    </section>
+        <section class="hud-panel" aria-labelledby="results-title">
+          <div class="section-head">
+            <h2 id="results-title">Resultados</h2>
+            <div class="hud-links">
+              <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/53">Ver avances de JARVIS en GitHub</a>
+              <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/200">Issue #200</a>
+            </div>
+          </div>
+          <div id="results-list" class="items-container">
+            <p>Aquí aparecerán las respuestas de JARVIS.</p>
+          </div>
+        </section>
 
-    <div class="overview">
-      <section aria-labelledby="decisions-title">
-        <h2 id="decisions-title">Propuestas y decisiones</h2>
-        <details><summary>Explorar propuestas por área</summary><div id="decisions-list">
-          <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
-        </div></details>
-      </section>
+        <details id="mission-panel" class="auth-panel mission-panel hud-panel" hidden open>
+          <summary>Panel de Misión JARVIS (COIPO) — Oportunidades, Productos, Lenovo y Kaizen</summary>
+          <div class="actions">
+            <button id="mission-refresh-btn" type="button" class="secondary">Actualizar</button>
+            <button id="mission-scan-btn" type="button">Escanear oportunidades</button>
+            <button id="mission-tick-btn" type="button" class="secondary">Ciclo completo (Negocio → Kaizen)</button>
+            <button id="mission-kaizen-btn" type="button" class="secondary">Kaizen (si libre)</button>
+          </div>
+          <p id="mission-status" role="status"></p>
+          <div class="mission-grid">
+            <div class="mission-card">
+              <h3>Workers Lenovo y Flujo</h3>
+              <p id="mission-flow-summary" class="item-meta">Sin datos todavía.</p>
+              <div id="mission-workers-list" class="mission-list"></div>
+            </div>
+            <div class="mission-card">
+              <h3>Radar de Oportunidades</h3>
+              <div id="mission-opps-list" class="mission-list"></div>
+            </div>
+            <div class="mission-card">
+              <h3>Fábrica de Productos (P3)</h3>
+              <div id="mission-deliverables-list" class="mission-list"></div>
+            </div>
+            <div class="mission-card">
+              <h3>Automejora Kaizen DMAIC</h3>
+              <div id="mission-kaizen-box" class="mission-list"></div>
+            </div>
+          </div>
+          <div id="mission-preview-wrap" class="mission-preview-wrap" hidden>
+            <div class="mission-preview-head">
+              <strong id="mission-preview-title">Vista previa</strong>
+              <button id="mission-preview-close" type="button" class="secondary compact">Cerrar</button>
+            </div>
+            <pre id="mission-preview" class="mission-preview"></pre>
+          </div>
+        </details>
+      </main>
 
-      <section aria-labelledby="results-title">
-        <h2 id="results-title">Resultados</h2>
-        <div id="results-list">
-          <p>Aquí aparecerán las respuestas de JARVIS.</p>
-        </div>
-        <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/53">Ver avances de JARVIS en GitHub</a>
-      </section>
+      <aside class="overview hud-col-right">
+        <section class="hud-panel" aria-labelledby="decisions-title">
+          <h2 id="decisions-title">Propuestas y decisiones</h2>
+          <details open>
+            <summary>Explorar propuestas por área</summary>
+            <div id="decisions-list" class="items-container">
+              <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
+            </div>
+          </details>
+        </section>
 
-      <section aria-labelledby="work-title">
-        <h2 id="work-title">Mis proyectos y asuntos pendientes</h2>
-        <details><summary>Explorar por área de trabajo</summary><div id="work-list">
-          <p>Conéctate para ver tus asuntos pendientes.</p>
-        </div>
-        <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar registro técnico</a></details>
-      </section>
+        <section class="hud-panel" aria-labelledby="work-title">
+          <h2 id="work-title">Mis proyectos y asuntos pendientes</h2>
+          <details open>
+            <summary>Explorar por área de trabajo</summary>
+            <div id="work-list" class="items-container">
+              <p>Conéctate para ver tus asuntos pendientes.</p>
+            </div>
+            <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar registro técnico</a>
+          </details>
+        </section>
+      </aside>
     </div>
-  </main>
+  </div>
 </body>
 </html>

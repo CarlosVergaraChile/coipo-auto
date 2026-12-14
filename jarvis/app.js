@@ -229,6 +229,7 @@ function renderDecision(item) {
   if (session.token && session.githubConnected && item.id) {
     const actions = document.createElement("div");
     actions.className = "card-actions";
+    const itemType = String(item.id || "");
 
     if (itemType.startsWith("PR-")) {
       const approveBtn = document.createElement("button");
