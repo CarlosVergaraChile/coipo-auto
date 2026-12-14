@@ -247,23 +247,52 @@ def _audit_catalog_freshness(repo_root: Path, *, offline=True, opener=None) -> d
     }
 
 
+def _metric_value(fm: dict, key: str, cast, *fallback_keys):
+    """Return the metric as `cast(value)`, or None when it is absent, null or not numeric.
+
+    A missing metric is never coerced to zero: that would silence threshold alerts.
+    """
+    for k in (key, *fallback_keys):
+        if k in fm and fm.get(k) is not None:
+            try:
+                return cast(fm[k])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
 def _audit_worker_flow_health(flow_metrics=None) -> dict:
     fm = flow_metrics if isinstance(flow_metrics, dict) else {}
-    writes = int(fm.get("gcs_writes", 0) or 0)
-    skipped = int(fm.get("gcs_writes_skipped", 0) or 0)
-    total_ops = writes + skipped
-    skip_ratio = round(skipped / total_ops, 4) if total_ops > 0 else None
-    requeued = int(fm.get("requeued_tasks", 0) or 0)
-    avg_wait = float(fm.get("avg_queue_wait_seconds", 0.0) or 0.0)
+    writes = _metric_value(fm, "gcs_writes", int)
+    skipped = _metric_value(fm, "gcs_writes_skipped", int)
+    # Prefer the durable monotonic counter when the status endpoint provides it.
+    requeued = _metric_value(fm, "requeued_total", int, "requeued_tasks")
+    avg_wait = _metric_value(fm, "avg_queue_wait_seconds", float)
+
+    missing = [
+        name for name, value in (
+            ("gcs_writes", writes),
+            ("gcs_writes_skipped", skipped),
+            ("requeued_tasks", requeued),
+            ("avg_queue_wait_seconds", avg_wait),
+        )
+        if value is None
+    ]
+    total_ops = (writes + skipped) if (writes is not None and skipped is not None) else None
+    skip_ratio = round(skipped / total_ops, 4) if total_ops else None
+
     alerts = []
-    if requeued > 3:
+    if missing:
+        alerts.append("metric_missing")
+    if requeued is not None and requeued > 3:
         alerts.append("elevated_requeued_tasks")
-    if avg_wait > 15.0:
+    if avg_wait is not None and avg_wait > 15.0:
         alerts.append("high_queue_wait_seconds")
     if skip_ratio is not None and skip_ratio < 0.5 and total_ops >= 20:
         alerts.append("low_gcs_write_skip_ratio")
     return {
         "observed_flow_metrics_present": bool(fm),
+        "missing_metrics": missing,
         "gcs_writes": writes,
         "gcs_writes_skipped": skipped,
         "gcs_skip_ratio": skip_ratio,

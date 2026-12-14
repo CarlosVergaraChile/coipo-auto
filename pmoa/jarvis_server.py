@@ -714,8 +714,10 @@ class JarvisApp:
                 "failed": sum(1 for t in tasks if t.get("status") == "failed"),
             },
             "flow_metrics": {
-                "avg_queue_wait_seconds": round(sum(waits) / len(waits), 3) if waits else 0.0,
+                # None = no observation yet; never coerced to 0 (metric_missing in Kaizen).
+                "avg_queue_wait_seconds": round(sum(waits) / len(waits), 3) if waits else None,
                 "requeued_tasks": sum(1 for t in tasks if int(t.get("requeue_count") or 0) > 0),
+                "requeued_total": int(relay_state.get("requeue_total") or 0),
                 "gcs_writes": relay_stats["gcs_writes"],
                 "gcs_writes_skipped": relay_stats["gcs_writes_skipped"],
             },

@@ -237,6 +237,28 @@ def _sha256_result(task_id, status, output):
     ).hexdigest()
 
 
+_TASK_TIMING = threading.local()
+
+
+def _timing_begin():
+    """Start per-task timing for the calling thread (A3 traceability, local logs only)."""
+    _TASK_TIMING.data = {"exec_start": time.monotonic(), "first_sub_start": None, "subprocess_s": None, "kill_s": None}
+
+
+def _round_or_none(value):
+    return round(float(value), 3) if value is not None else None
+
+
+def _timing_data():
+    return getattr(_TASK_TIMING, "data", None)
+
+
+def _timing_add(key, value):
+    data = _timing_data()
+    if data is not None:
+        data[key] = (data.get(key) or 0.0) + float(value)
+
+
 class LocalTaskExecutor:
     """Executes outbound tasks using local zero-extra-cost CLIs/loopback Ollama."""
 
@@ -268,6 +290,16 @@ class LocalTaskExecutor:
             self._exec_cache = None
 
     def _run_subprocess_bounded(self, cmd, *, input_text=None, cwd=None, timeout=90, env=None):
+        sub_t0 = time.monotonic()
+        data = _timing_data()
+        if data is not None and data.get("first_sub_start") is None:
+            data["first_sub_start"] = sub_t0
+        try:
+            return self._run_subprocess_bounded_inner(cmd, input_text=input_text, cwd=cwd, timeout=timeout, env=env)
+        finally:
+            _timing_add("subprocess_s", time.monotonic() - sub_t0)
+
+    def _run_subprocess_bounded_inner(self, cmd, *, input_text=None, cwd=None, timeout=90, env=None):
         if self.runner is not subprocess.run:
             kwargs = {
                 "cwd": str(cwd) if cwd else None,
@@ -296,6 +328,7 @@ class LocalTaskExecutor:
             stdout, stderr = proc.communicate(input=input_text, timeout=timeout)
             return subprocess.CompletedProcess(cmd, proc.returncode, stdout=stdout, stderr=stderr)
         except subprocess.TimeoutExpired:
+            kill_t0 = time.monotonic()
             if os.name == "nt":
                 try:
                     subprocess.run(
@@ -314,6 +347,7 @@ class LocalTaskExecutor:
                 proc.communicate(timeout=3)
             except Exception:
                 pass
+            _timing_add("kill_s", time.monotonic() - kill_t0)
             raise subprocess.TimeoutExpired(cmd, timeout)
 
     def execute(self, task: dict) -> dict:
@@ -767,8 +801,9 @@ class OutboundWorkerClient:
             except HTTPError as exc:
                 if exc.code == 409:
                     logging.warning(
-                        "Result conflict (HTTP 409) for task %s on %s; skipping retry",
+                        "Result conflict (HTTP 409) for task %s slot=%s worker=%s; skipping retry",
                         report.get("task_id"),
+                        self.slot_index,
                         self.worker_id,
                     )
                     return {"ok": False, "conflict": True, "status_code": 409}
@@ -780,10 +815,12 @@ class OutboundWorkerClient:
             if attempt < attempts:
                 delay = float(base_delay) * (2 ** (attempt - 1))
                 logging.warning(
-                    "Result delivery attempt %d/%d failed for %s (%s); retrying in %.2fs",
+                    "Result delivery attempt %d/%d failed for %s slot=%s worker=%s (%s); retrying in %.2fs",
                     attempt,
                     attempts,
                     report.get("task_id"),
+                    self.slot_index,
+                    self.worker_id,
                     last_exc,
                     delay,
                 )
@@ -851,6 +888,16 @@ class OutboundWorkerClient:
             logging.info("Worker %s recovered after %d failed poll(s)", self.worker_id, self._consecutive_failures)
         self._consecutive_failures = 0
         self._last_loop_ts = time.time()
+        for item in poll_res.get("requeued") or []:
+            logging.warning(
+                "Worker %s slot=%s observed lease-expired requeue during poll: task=%s previous_worker=%s previous_lease=%s attempt=%s",
+                self.worker_id,
+                self.slot_index,
+                item.get("task_id"),
+                item.get("previous_worker_id"),
+                item.get("previous_lease_id"),
+                item.get("attempt"),
+            )
         task = poll_res.get("task")
         if not task:
             return {"polled": True, "task_id": None}
@@ -859,24 +906,54 @@ class OutboundWorkerClient:
         self._last_activity_ts = now_act
         if callable(self._on_activity):
             self._on_activity(self.worker_id, now_act)
-        logging.info("Worker %s claimed task %s (agent=%s)", self.worker_id, task.get("task_id"), task.get("agent"))
+        logging.info(
+            "Worker %s slot=%s claimed task %s (agent=%s attempt=%s lease_id=%s)",
+            self.worker_id,
+            self.slot_index,
+            task.get("task_id"),
+            task.get("agent"),
+            task.get("attempt"),
+            task.get("lease_id"),
+        )
+        _timing_begin()
+        exec_t0 = time.monotonic()
         outcome = self._run_with_keepalive(task)
+        exec_s = time.monotonic() - exec_t0
+        timing = _timing_data() or {}
+        first_sub = timing.get("first_sub_start")
+        prep_s = round(first_sub - timing["exec_start"], 3) if first_sub is not None else None
         report = {
             "worker_id": self.worker_id,
             "task_id": task.get("task_id"),
             "lease_id": task.get("lease_id"),
             **outcome,
         }
+        report_t0 = time.monotonic()
         ack = self._post_result_with_retry(report)
+        report_s = round(time.monotonic() - report_t0, 3)
         self._last_activity_ts = time.time()
         self._last_loop_ts = time.time()
         logging.info(
-            "Worker %s reported task %s status=%s sha256=%s",
+            "Worker %s slot=%s reported task %s status=%s sha256=%s lease_id=%s",
             self.worker_id,
+            self.slot_index,
             task.get("task_id"),
             outcome.get("status"),
             outcome.get("result_sha256"),
+            task.get("lease_id"),
         )
+        logging.info(
+            "Worker %s slot=%s task %s timing prep_s=%s subprocess_s=%s kill_s=%s report_s=%s execute_s=%s",
+            self.worker_id,
+            self.slot_index,
+            task.get("task_id"),
+            prep_s,
+            _round_or_none(timing.get("subprocess_s")),
+            _round_or_none(timing.get("kill_s")),
+            report_s,
+            round(exec_s, 3),
+        )
+        _TASK_TIMING.data = None
         return {"polled": True, "task_id": task.get("task_id"), "outcome": outcome, "ack": ack}
 
     def next_sleep_seconds(self) -> float:
