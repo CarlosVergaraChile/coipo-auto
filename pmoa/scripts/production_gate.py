@@ -36,6 +36,7 @@ PRODUCTION_PATHS = (
     "pmoa/deliverables/",
     "pmoa/scripts/hostinger_deploy.py",
     "pmoa/scripts/hostinger_transaction.sh",
+    "pmoa/scripts/healtheye_visual_publish.sh",
     "pmoa/scripts/verify_jarvis_release.py",
     "pmoa/scripts/production_gate.py",
     "jarvis/",
@@ -47,6 +48,7 @@ PRODUCTION_PATHS = (
     ".github/workflows/jarvis-cloudrun-deploy.yml",
     ".github/workflows/pmoa-jarvis-deploy.yml",
     ".github/workflows/pmoa-hostinger-deploy.yml",
+    ".github/workflows/pmoa-healtheye-visual-deploy.yml",
     ".github/workflows/pmoa-auto-merge.yml",
 )
 
