@@ -132,5 +132,21 @@
   - Requieren autorización humana expresa antes de fusionar a `main` porque disparan despliegue automático en Cloud Run / Hostinger.
 - **Siguiente cola cloud sin dependencia del worker Lenovo:** `#168` (Finanzas / Fintoc / SII Chile), `#170` (Beneficios académicos), `#171` (Memoria histórica NotebookLM) y `#173` (Capital social / Gmail + WhatsApp sintético).
 
+---
+
+## 9. Corte Coordinado Multi-Instancia (`2026-12-14`)
+
+- **Cumplimiento moratoria `#191` (`2026-12-13` – `2027-01-12`):** Cero desarrollo de motores propios nuevos durante este ciclo; foco exclusivo en auditoría real de repositorios, investigación profunda, herramientas maduras y artefactos privados en Google Drive.
+- **Integrado en `main` sin colisión ni despliegues propios adicionales:**
+  - Línea principal/infraestructura ya integrada por instancias paralelas: `#179`, `#184`, `#186`, `#187`, `#188`, `#194`, `#195` (compuerta manual obligatoria para Cloud Run y Hostinger), `#197` (deploy manual HealthEye Visual).
+  - PRs seguros integrados en coordinación: `#192` (`427e2352`, playbook diario `2026-12-13`) y `#167` (`5c75e3d0`, verificación Paperclip RC1 ya segura al eliminarse el trigger automático de `jarvis-cloudrun-deploy.yml`).
+- **Ejecución coordinada de los 4 frentes cloud (`#168`, `#170`, `#171`, `#173`):**
+  - `#168` (Finanzas/SII/Fintoc): [`docs/finance/sii-fintoc-matriz-2026.md`](finance/sii-fintoc-matriz-2026.md) + auditoría de repos (`payment-gateway-standard` sin `src/`).
+  - `#170` (Beneficios académicos): [`docs/academic/beneficios-academicos-auditoria-2026.md`](academic/beneficios-academicos-auditoria-2026.md) con barrera estricta docente vs. comercial.
+  - `#171` (Memoria histórica NotebookLM): [`docs/history/memoria-historica-coipo-indice.md`](history/memoria-historica-coipo-indice.md) + paquete privado alojado únicamente en Drive (`05_Correo_y_Evidencia`).
+  - `#173` (Capital social): [`docs/commercial/capital-social-metodologia-173.md`](commercial/capital-social-metodologia-173.md) + mapa privado alojado únicamente en Drive (`05_Correo_y_Evidencia`), registrando el caso como evolución organizacional emergente mediada por conversación y señalando expiración OAuth del plugin `gmail` (`invalid_grant`).
+- **Frentes paralelos intactos (respetados sin interferencia):** `worker-main`, Codex draft `PR #183` (`#181`), draft `PR #196`, `PR #119` y `coipo-auto#163` (Perplexity web pública).
+
+
 
 
