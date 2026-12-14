@@ -302,6 +302,17 @@ def _audit_worker_flow_health(flow_metrics=None) -> dict:
     }
 
 
+_OPERATIONAL_FLOW_ALERTS = frozenset({
+    "elevated_requeued_tasks",
+    "high_queue_wait_seconds",
+    "low_gcs_write_skip_ratio",
+})
+
+
+def _operational_flow_alerts(alerts) -> list:
+    return [a for a in (alerts or []) if a in _OPERATIONAL_FLOW_ALERTS]
+
+
 def discover_kaizen_candidates(repo_root: Path, *, deliverables_root=None, flow_metrics=None) -> list:
     """Discover measurable DMAIC Kaizen backlog candidates ordered by priority."""
     root = Path(repo_root)
@@ -333,7 +344,9 @@ def discover_kaizen_candidates(repo_root: Path, *, deliverables_root=None, flow_
             "title": "Auditar salud de flujo del worker y ahorro de escrituras GCS",
             "hypothesis": "Detectar aumento en requeued_tasks, latencia de cola o pérdida de skip-writes habilita remediación temprana.",
             "requires_llm": False,
-            "priority": 95 if flow["alerts"] else 70,
+            # Only real operational alerts raise priority. metric_missing stays visible in
+            # flow["alerts"] / flow["missing_metrics"] but must not displace other candidates.
+            "priority": 95 if _operational_flow_alerts(flow["alerts"]) else 70,
             "baseline": flow,
         },
         {

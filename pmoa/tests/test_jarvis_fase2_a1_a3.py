@@ -187,6 +187,68 @@ class A2DurableRequeueCounterTest(unittest.TestCase):
             self.assertEqual(seen[-1], 1)
 
 
+class KaizenPriorityRegressionTest(unittest.TestCase):
+    """Regresión: métricas ausentes no deben desplazar la verificación P3 de la selección Kaizen."""
+
+    REPO = Path(__file__).resolve().parents[2]
+    COMPLETE = {"gcs_writes": 10, "gcs_writes_skipped": 190, "requeued_tasks": 0, "avg_queue_wait_seconds": 3.5}
+
+    def _flow_priority(self, flow_metrics):
+        cands = kaizen.discover_kaizen_candidates(self.REPO, flow_metrics=flow_metrics)
+        flow = next(c for c in cands if c["candidate_id"] == "kaizen-worker-flow-health")
+        return flow["priority"], cands
+
+    def _picks(self, cands, n=6):
+        hist, seq = {"runs": []}, []
+        for _ in range(n):
+            pick = kaizen._select_candidate(cands, hist)["candidate_id"]
+            seq.append(pick)
+            hist["runs"].append({"candidate_id": pick})
+        return seq
+
+    def test_only_missing_metrics_keep_base_priority_70(self):
+        prio, _ = self._flow_priority(None)
+        self.assertEqual(prio, 70)
+        flow = kaizen._audit_worker_flow_health(None)
+        self.assertIn("metric_missing", flow["alerts"])  # still explicit
+
+    def test_p3_verification_participates_in_selection_when_metrics_missing(self):
+        _, cands = self._flow_priority(None)
+        self.assertIn("kaizen-deliverables-p3-verify", self._picks(cands))
+
+    def test_complete_metrics_without_alerts_keep_base_priority_70(self):
+        prio, cands = self._flow_priority(self.COMPLETE)
+        self.assertEqual(prio, 70)
+        self.assertIn("kaizen-deliverables-p3-verify", self._picks(cands))
+
+    def test_each_real_operational_alert_raises_priority_to_95(self):
+        cases = {
+            "elevated_requeued_tasks": {"gcs_writes": 1, "gcs_writes_skipped": 1, "requeued_tasks": 9, "avg_queue_wait_seconds": 1.0},
+            "high_queue_wait_seconds": {"gcs_writes": 1, "gcs_writes_skipped": 1, "requeued_tasks": 0, "avg_queue_wait_seconds": 40.0},
+            "low_gcs_write_skip_ratio": {"gcs_writes": 90, "gcs_writes_skipped": 10, "requeued_tasks": 0, "avg_queue_wait_seconds": 1.0},
+        }
+        for alert, fm in cases.items():
+            with self.subTest(alert=alert):
+                self.assertIn(alert, kaizen._audit_worker_flow_health(fm)["alerts"])
+                prio, _ = self._flow_priority(fm)
+                self.assertEqual(prio, 95)
+
+    def test_real_alert_with_missing_metric_keeps_metric_missing_and_priority_95(self):
+        fm = {"gcs_writes": 1, "gcs_writes_skipped": 1, "requeued_tasks": 9}  # wait missing
+        flow = kaizen._audit_worker_flow_health(fm)
+        self.assertIn("metric_missing", flow["alerts"])
+        self.assertIn("elevated_requeued_tasks", flow["alerts"])
+        prio, _ = self._flow_priority(fm)
+        self.assertEqual(prio, 95)
+
+    def test_real_alert_with_complete_metrics_ranks_flow_first(self):
+        fm = {"gcs_writes": 1, "gcs_writes_skipped": 1, "requeued_tasks": 9, "avg_queue_wait_seconds": 1.0}
+        _, cands = self._flow_priority(fm)
+        self.assertEqual(self._picks(cands, n=1), ["kaizen-worker-flow-health"])
+
+
+
+
 class _TimedExecutor(worker.LocalTaskExecutor):
     """Executor that performs one bounded subprocess via the injected fake runner."""
 
