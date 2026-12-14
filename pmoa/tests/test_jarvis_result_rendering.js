@@ -13,8 +13,8 @@ const renderEnd = app.indexOf("\nfunction renderWork(", helperEnd);
 assert.notEqual(start, -1);
 assert.notEqual(helperEnd, -1);
 assert.notEqual(renderEnd, -1);
-const helpers = `${app.slice(start, renderEnd)}\nmodule.exports = { resultFields, formatResultAnswer, renderResult };`;
-const { resultFields, formatResultAnswer } = vm.runInNewContext(helpers, {
+const helpers = `${app.slice(start, renderEnd)}\nmodule.exports = { resultFields, formatResultAnswer, renderResult, assignmentPrompt };`;
+const { resultFields, formatResultAnswer, assignmentPrompt } = vm.runInNewContext(helpers, {
   JSON,
   module: { exports: {} },
 });
@@ -68,13 +68,27 @@ test("formats a direct JSON answer in Spanish and omits the prompt", () => {
   const text = formatResultAnswer(answer, fields);
 
   assert.deepEqual(Array.from(fields, ({ label }) => label), [
-    "Asunto / ID", "Título", "Estado", "Enlace", "Tarea", "Resumen",
+    "Se pidió", "Hay que hacer", "Va así", "Se encontró",
   ]);
-  assert.match(text, /Asunto \/ ID: COIPO-123/);
-  assert.doesNotMatch(text, /No mostrar este prompt|prompt|protocol/);
+  assert.match(text, /Se pidió: Revisar buzón/);
+  assert.match(text, /Hay que hacer: Validar la respuesta/);
+  assert.match(text, /Va así: Ya terminó\./);
+  assert.match(text, /Se encontró: Se verificó el registro\./);
+  assert.doesNotMatch(text, /COIPO-123|example\.com|No mostrar este prompt|prompt|protocol/);
 });
 
-test("parses embedded and escaped JSON without exposing mailbox protocol noise", () => {
+test("does not expose unknown machine states when no task details are available", () => {
+  const text = formatResultAnswer({
+    id: "COIPO-456",
+    protocol: "internal-v1",
+    status: "workflow_pending",
+  });
+
+  assert.equal(text, "Encargo: No hay detalles claros sobre este encargo.");
+  assert.doesNotMatch(text, /COIPO-456|internal-v1|workflow_pending/);
+});
+
+test("parses embedded and escaped JSON without exposing identifiers or mailbox protocol", () => {
   const embedded = 'Respuesta: {"protocol":"coipo-mailbox-v1","task":"Preparar informe","request_id":"r-42"}';
   const escaped = `Resultado: ${JSON.stringify(JSON.stringify({
     protocol: "coipo-mailbox-v1",
@@ -85,10 +99,23 @@ test("parses embedded and escaped JSON without exposing mailbox protocol noise",
 
   for (const answer of [embedded, escaped, backslashEscaped]) {
     const text = formatResultAnswer(answer);
-    assert.match(text, /Asunto \/ ID: r-42/);
-    assert.match(text, /Tarea: Preparar informe/);
-    assert.doesNotMatch(text, /coipo-mailbox-v1|protocol/);
+    assert.match(text, /Hay que hacer: Preparar informe/);
+    assert.doesNotMatch(text, /r-42|coipo-mailbox-v1|protocol/);
   }
+});
+
+test("builds a Spanish assignment prompt from the real subject without technical identifiers", () => {
+  const prompt = assignmentPrompt({
+    id: "COIPO-123",
+    title: "Issue #42: Revisar el buzón",
+    task: "Preparar un informe",
+    status: "queued",
+  }, "Explica el propósito.");
+
+  assert.match(prompt, /español natural y directo/);
+  assert.match(prompt, /Revisar el buzón/);
+  assert.match(prompt, /Preparar un informe/);
+  assert.doesNotMatch(prompt, /COIPO-123|#42|queued|protocol/i);
 });
 
 test("renders readable JSON fields without showing the input prompt or raw JSON", () => {
@@ -96,15 +123,21 @@ test("renders readable JSON fields without showing the input prompt or raw JSON"
   const rawJson = '{"protocol":"coipo-mailbox-v1","task":"Preparar informe"}';
   const card = renderResult({
     prompt,
+    created_at: "2026-12-14T23:45:00Z",
     answer: `Respuesta del servidor: ${rawJson}`,
   });
 
-  assert.match(card.textContent, /Tarea: Preparar informe/);
-  assert.doesNotMatch(card.textContent, /Texto de entrada|coipo-mailbox-v1|protocol/);
+  assert.match(card.textContent, /Hay que hacer: Preparar informe/);
+  assert.doesNotMatch(card.textContent, /Texto de entrada|coipo-mailbox-v1|protocol|2026-12-14/);
 });
 
-test("keeps the original answer only when it cannot be parsed as JSON", () => {
+test("keeps useful free text and removes system status phrases and ticket numbers", () => {
   const answer = "La respuesta libre de JARVIS.";
   assert.equal(formatResultAnswer(answer), answer);
-  assert.equal(formatResultAnswer('{"id":'), '{"id":');
+  assert.equal(formatResultAnswer('{"id":'), "No hay detalles claros sobre este encargo.");
+  assert.equal(
+    formatResultAnswer("Registrado, pendiente de confirmación. Escribe «estado #123». Actualizado (2026-12-14T23:45:00Z)."),
+    "No hay detalles claros sobre este encargo.",
+  );
+  assert.equal(formatResultAnswer("Revisar el ticket #42"), "Revisar");
 });

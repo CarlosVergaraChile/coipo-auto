@@ -40,7 +40,7 @@ class ProductionWorkflowTriggerTest(unittest.TestCase):
             with self.subTest(workflow=name):
                 triggers = _triggers(_load(name))
                 if name == "pmoa-jarvis-deploy.yml":
-                    self.assertEqual(triggers["issues"]["types"], ["labeled"])
+                    self.assertEqual(triggers["pull_request_target"]["types"], ["labeled"])
                     self.assertNotIn("workflow_dispatch", triggers)
                 else:
                     dispatch = triggers["workflow_dispatch"]
@@ -163,7 +163,7 @@ class AutomaticJarvisDeployTest(unittest.TestCase):
     def test_jarvis_deploy_runs_on_authorized_production_label(self):
         workflow = _load("pmoa-jarvis-deploy.yml")
         self.assertIn(
-            "github.event.issue.pull_request && github.event.label.name == 'pmoa:production-approved'",
+            "github.event.pull_request && github.event.label.name == 'pmoa:production-approved'",
             workflow["jobs"]["gate"]["if"],
         )
         gate_run = " ".join(
@@ -177,6 +177,9 @@ class AutomaticJarvisDeployTest(unittest.TestCase):
         self.assertEqual(workflow["jobs"]["deploy"]["environment"], "hostinger-production")
         self.assertEqual(workflow["env"]["TARGET_ROUTE"], "jarvis/")
         self.assertEqual(workflow["env"]["CONFIRM_PRODUCTION"], "true")
+        self.assertEqual(workflow["jobs"]["gate"]["env"]["PR_NUMBER"],
+                         "${{ github.event.pull_request.number }}")
+        self.assertEqual(workflow["jobs"]["deploy"]["timeout-minutes"], 15)
 
 
 if __name__ == "__main__":

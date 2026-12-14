@@ -1,7 +1,7 @@
 name: PMOA JARVIS deploy
 
 on:
-  issues:
+  pull_request_target:
     types: [labeled]
 
 permissions:
@@ -17,7 +17,7 @@ env:
 
 jobs:
   gate:
-    if: github.event.issue.pull_request && github.event.label.name == 'pmoa:production-approved'
+    if: github.event.pull_request && github.event.label.name == 'pmoa:production-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -29,7 +29,7 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
-      PR_NUMBER: ${{ github.event.issue.number }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Require main
         run: test "$GITHUB_REF" = refs/heads/main
