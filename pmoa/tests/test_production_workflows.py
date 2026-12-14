@@ -38,10 +38,15 @@ class ProductionWorkflowTriggerTest(unittest.TestCase):
     def test_production_workflows_require_approved_sha_input(self):
         for name in PRODUCTION:
             with self.subTest(workflow=name):
-                dispatch = _triggers(_load(name))["workflow_dispatch"]
-                spec = dispatch["inputs"]["approved_sha"]
-                self.assertTrue(spec["required"])
-                self.assertEqual(spec["type"], "string")
+                triggers = _triggers(_load(name))
+                if name == "pmoa-jarvis-deploy.yml":
+                    self.assertEqual(triggers["issues"]["types"], ["labeled"])
+                    self.assertNotIn("workflow_dispatch", triggers)
+                else:
+                    dispatch = triggers["workflow_dispatch"]
+                    spec = dispatch["inputs"]["approved_sha"]
+                    self.assertTrue(spec["required"])
+                    self.assertEqual(spec["type"], "string")
 
     def test_no_production_workflow_confirms_production_from_push_event(self):
         for name in PRODUCTION:
@@ -75,8 +80,13 @@ class ProductionWorkflowGateTest(unittest.TestCase):
                     for step in job["steps"]:
                         if (step.get("uses") or "").startswith("actions/checkout") and \
                            "repository" not in (step.get("with") or {}):
+                            expected_ref = (
+                                "${{ needs.gate.outputs.approved_sha }}"
+                                if name == "pmoa-jarvis-deploy.yml"
+                                else "${{ inputs.approved_sha }}"
+                            )
                             self.assertEqual((step.get("with") or {}).get("ref"),
-                                             "${{ inputs.approved_sha }}",
+                                             expected_ref,
                                              f"{name}:{job_name} checkout must pin approved_sha")
 
     def test_gate_job_requires_main_ref_before_authorizing(self):
@@ -147,6 +157,26 @@ class AutoMergeProductionRefusalTest(unittest.TestCase):
     def test_auto_merge_has_checkout_for_gate_script(self):
         steps = _load("pmoa-auto-merge.yml")["jobs"]["merge"]["steps"]
         self.assertTrue(any((s.get("uses") or "").startswith("actions/checkout") for s in steps))
+
+
+class AutomaticJarvisDeployTest(unittest.TestCase):
+    def test_jarvis_deploy_runs_on_authorized_production_label(self):
+        workflow = _load("pmoa-jarvis-deploy.yml")
+        self.assertIn(
+            "github.event.issue.pull_request && github.event.label.name == 'pmoa:production-approved'",
+            workflow["jobs"]["gate"]["if"],
+        )
+        gate_run = " ".join(
+            str(step.get("run", "")) for step in workflow["jobs"]["gate"]["steps"]
+        )
+        self.assertIn("--approved-label-trigger", gate_run)
+        self.assertNotIn("--dispatch-actor-id", gate_run)
+
+    def test_jarvis_deploy_keeps_production_environment_and_target(self):
+        workflow = _load("pmoa-jarvis-deploy.yml")
+        self.assertEqual(workflow["jobs"]["deploy"]["environment"], "hostinger-production")
+        self.assertEqual(workflow["env"]["TARGET_ROUTE"], "jarvis/")
+        self.assertEqual(workflow["env"]["CONFIRM_PRODUCTION"], "true")
 
 
 if __name__ == "__main__":

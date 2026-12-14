@@ -298,18 +298,155 @@ function renderDecision(item) {
   return card;
 }
 
+function resultText(value) {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return "";
+}
+
+function parseResultObject(answer, depth = 0) {
+  if (answer && typeof answer === "object" && !Array.isArray(answer)) return answer;
+  if (typeof answer !== "string" || depth > 2) return null;
+
+  const parseCandidate = (candidate) => {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+      if (typeof parsed === "string" && parsed !== candidate) return parseResultObject(parsed, depth + 1);
+    } catch {
+      try {
+        const decoded = JSON.parse(`"${candidate}"`);
+        if (typeof decoded === "string" && decoded !== candidate) return parseResultObject(decoded, depth + 1);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const text = answer.trim();
+  const direct = parseCandidate(text);
+  if (direct) return direct;
+
+  for (let start = text.indexOf("\""); start !== -1; start = text.indexOf("\"", start + 1)) {
+    let escaped = false;
+    for (let end = start + 1; end < text.length; end += 1) {
+      const character = text[end];
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === "\"") {
+        const parsed = parseCandidate(text.slice(start, end + 1));
+        if (parsed) return parsed;
+        break;
+      }
+    }
+  }
+
+  for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
+    let depthCount = 0;
+    let inString = false;
+    let escaped = false;
+    for (let end = start; end < text.length; end += 1) {
+      const character = text[end];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (character === "\\") escaped = true;
+        else if (character === "\"") inString = false;
+      } else if (character === "\"") {
+        inString = true;
+      } else if (character === "{") {
+        depthCount += 1;
+      } else if (character === "}") {
+        depthCount -= 1;
+        if (depthCount === 0) {
+          const parsed = parseCandidate(text.slice(start, end + 1));
+          if (parsed) return parsed;
+          break;
+        }
+      }
+    }
+  }
+
+  for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
+    let end = text.indexOf("}", start + 1);
+    for (let attempts = 0; end !== -1 && attempts < 128 && end - start <= 20000; attempts += 1) {
+      const parsed = parseCandidate(text.slice(start, end + 1));
+      if (parsed) return parsed;
+      end = text.indexOf("}", end + 1);
+    }
+  }
+  return null;
+}
+
+function resultFields(answer) {
+  const object = parseResultObject(answer);
+  if (!object) return null;
+
+  const findValue = (keys) => {
+    for (const key of keys) {
+      const value = resultText(object[key]);
+      if (value) return value;
+    }
+    return "";
+  };
+  const fields = [
+    { label: "Asunto / ID", value: findValue(["asunto", "subject", "id", "issue", "issue_id", "issue_number", "number", "request_id"]) },
+    { label: "Título", value: findValue(["title", "titulo", "título"]) },
+    { label: "Estado", value: findValue(["status", "state", "estado"]) },
+    { label: "Enlace", value: findValue(["link", "url", "enlace"]), link: true },
+    { label: "Tarea", value: findValue(["task", "tarea"]) },
+    { label: "Resumen", value: findValue(["summary", "resumen", "description", "message", "result"]) },
+  ].filter((field) => field.value);
+
+  return fields.length ? fields : [{ label: "Resultado", value: "Respuesta recibida en formato JSON." }];
+}
+
+function formatResultAnswer(answer, fields = resultFields(answer)) {
+  if (!fields) return typeof answer === "string" ? answer : resultText(answer);
+  return fields.map(({ label, value }) => `${label}: ${value}`).join("\n");
+}
+
 function renderResult(item) {
   const card = document.createElement("article");
   card.className = "item-card";
   const meta = document.createElement("div");
   meta.className = "item-meta";
   meta.textContent = item.created_at || "Ahora";
-  const promptEl = document.createElement("strong");
-  promptEl.textContent = item.prompt || "Respuesta de JARVIS";
-  promptEl.title = item.prompt || "";
-  const answerEl = document.createElement("p");
+  const fields = resultFields(item.answer);
+  const answerText = formatResultAnswer(item.answer, fields);
+  const answerEl = document.createElement(fields ? "div" : "p");
   answerEl.className = "item-answer";
-  answerEl.textContent = item.answer || "";
+  if (fields) {
+    for (const field of fields) {
+      const row = document.createElement("p");
+      const label = document.createElement("strong");
+      label.textContent = `${field.label}: `;
+      if (field.link) {
+        let safeUrl = "";
+        try {
+          const parsedUrl = new URL(field.value);
+          if (parsedUrl.protocol === "https:") safeUrl = parsedUrl.href;
+        } catch {
+          safeUrl = "";
+        }
+        if (safeUrl) {
+          const link = document.createElement("a");
+          link.href = safeUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = field.value;
+          row.append(label, link);
+        } else {
+          row.append(label, document.createTextNode(field.value));
+        }
+      } else {
+        row.append(label, document.createTextNode(field.value));
+      }
+      answerEl.appendChild(row);
+    }
+  } else {
+    answerEl.textContent = answerText;
+  }
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
@@ -319,7 +456,7 @@ function renderResult(item) {
   copyAnsBtn.textContent = "Copiar";
   copyAnsBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(item.answer || "");
+      await navigator.clipboard.writeText(answerText);
       copyAnsBtn.textContent = "Copiado";
       setTimeout(() => { copyAnsBtn.textContent = "Copiar"; }, 1500);
     } catch {
@@ -332,7 +469,7 @@ function renderResult(item) {
   rememberBtn.className = "secondary compact";
   rememberBtn.textContent = "Recordar";
   rememberBtn.addEventListener("click", async () => {
-    const summary = `${item.prompt || ""}: ${(item.answer || "").slice(0, 240)}`.trim();
+    const summary = `Resultado JARVIS: ${answerText.slice(0, 240)}`.trim();
     if (!summary || !session.token) return;
     try {
       const memRes = await apiRequest("/api/memory", {
@@ -356,7 +493,7 @@ function renderResult(item) {
       setInstructionMessage("Conecta JARVIS o espera la respuesta anterior.", true);
       return;
     }
-    instruction.value = "Contexto de la conversación: " + (item.prompt || "") + "\nRespuesta anterior: " + (item.answer || "") + "\nMi respuesta: " + value;
+    instruction.value = "Contexto de la conversación: " + (item.prompt || "") + "\nRespuesta anterior: " + answerText + "\nMi respuesta: " + value;
     updateButtons();
     sendBtn.click();
   };
@@ -374,8 +511,8 @@ function renderResult(item) {
   replyBtn.type = "button";
   replyBtn.textContent = "Enviar respuesta";
   replyBtn.addEventListener("click", () => respond(reply.value));
-  if ((item.answer || "").includes("?")) card.append(meta, promptEl, answerEl, choices, reply, replyBtn);
-  else card.append(meta, promptEl, answerEl, reply, replyBtn);
+  if (answerText.includes("?")) card.append(meta, answerEl, choices, reply, replyBtn);
+  else card.append(meta, answerEl, reply, replyBtn);
   actions.append(copyAnsBtn, rememberBtn);
   card.append(actions);
   return card;

@@ -10,7 +10,7 @@
 
 | Componente | Destino / Canal | Estado verificado (`2026-12-12`) | Observación técnica |
 |---|---|---|---|
-| **Frontend JARVIS** | `https://carlosvergaradelrio.online/jarvis/` (Hostinger, flujo `pmoa-jarvis-deploy.yml`) | **HTTP 200 OK** (`5.635` bytes, `text/html`) | Despliegue únicamente mediante workflow revisado en `main` con `confirm_production=true`. |
+| **Frontend JARVIS** | `https://carlosvergaradelrio.online/jarvis/` (Hostinger, flujo `pmoa-jarvis-deploy.yml`) | **HTTP 200 OK** (`5.635` bytes, `text/html`) | La etiqueta autorizada `pmoa:production-approved` en un PR integrado inicia el despliegue; se valida el SHA de `main` y se conserva la protección del entorno. |
 | **Backend JARVIS** | `https://jarvis-backend-3x2dlbf2pa-uc.a.run.app` (`us-central1`, workflow `jarvis-cloudrun-deploy.yml`) | **HTTP 200 OK** (`/health` -> `ok: true`, `service: jarvis-v0.2`, `gemini_configured: true`, `auth_configured: true`, `github_connected: true`, `claude/openai/deepseek/google_drive: true`, `perplexity: false`) | Respeta política de congelamiento de Perplexity hasta `2026-12-19`. |
 | **Repositorio fuente de verdad** | `CarlosVergaraChile/coipo-auto` + buzón `coipo-mailbox-v1` (`pmoa/agent_mailbox.py`) | **Activo (`main` con PRs `#146–#158` integrados)** | Acceso GitHub verificado vía Git Credential Manager (`git ls-remote origin HEAD` -> `0`). |
 | **Continuidad y Bibliotecaria** | `pmoa/continuity.py` + `pmoa/bibliotecaria.py` | **Integrados en `main` (`PR #154`, `PR #158`)** | Respaldos SHA-256 verificados en restauración + conversión `.xlsx/.csv/.docx/.pptx/.pdf` sin alterar originales. |

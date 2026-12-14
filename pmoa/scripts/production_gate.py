@@ -3,9 +3,10 @@
 Publication requires BOTH:
   1. The label `pmoa:production-approved` currently applied (not revoked) to the merged PR
      whose merge commit is exactly the SHA being published, applied by the authorized
-     account after the PR's last commit (a later commit invalidates the approval).
-  2. A manual dispatch by the authorized account naming that same SHA, which must still be
-     the tip of `main` (a newer commit invalidates the approval).
+     account after the PR's last commit and merge (a later commit invalidates the approval).
+  2. Either a manual dispatch by the authorized account naming that SHA, or the automatic
+     deployment triggered by that authorized production label. The SHA must still be the tip
+     of `main` (a newer commit invalidates the approval).
 
 `pmoa:approved` is a code-review label and never authorizes publication. Production paths
 are refused by the auto-merge workflow through `paths --pr N`.
@@ -78,7 +79,8 @@ def label_applied(events, label):
     return last if last is not None and last["event"] == "labeled" else None
 
 
-def authorize(*, approved_sha, dispatch_actor_id, main_head_sha, pulls, events_by_pr,
+def authorize(*, approved_sha, dispatch_actor_id=None, approved_label_trigger=False,
+              main_head_sha, pulls, events_by_pr,
               last_commit_at_by_pr, require_text=None, body_by_pr=None):
     """Pure decision. Returns {"ok": bool, "reason": str, ...}. Fails closed on any doubt.
 
@@ -92,7 +94,9 @@ def authorize(*, approved_sha, dispatch_actor_id, main_head_sha, pulls, events_b
 
     if not isinstance(approved_sha, str) or not SHA_RE.match(approved_sha):
         return deny("invalid_sha")
-    if dispatch_actor_id != AUTHORIZED_ACTOR_ID:
+    if approved_label_trigger and dispatch_actor_id is not None:
+        return deny("invalid_trigger_mode")
+    if not approved_label_trigger and dispatch_actor_id != AUTHORIZED_ACTOR_ID:
         return deny("dispatch_actor_not_authorized")
     if main_head_sha != approved_sha:
         return deny("sha_not_main_head", main_head_sha=main_head_sha)
@@ -224,7 +228,9 @@ def main(argv=None):
     auth = sub.add_parser("authorize", help="Decide whether SHA may be published to production.")
     auth.add_argument("--repo", required=True)
     auth.add_argument("--sha", required=True)
-    auth.add_argument("--dispatch-actor-id", type=int, required=True)
+    trigger = auth.add_mutually_exclusive_group(required=True)
+    trigger.add_argument("--dispatch-actor-id", type=int)
+    trigger.add_argument("--approved-label-trigger", action="store_true")
     auth.add_argument("--require-text", default=None, help="Text that must appear in the approved PR body.")
 
     pth = sub.add_parser("paths", help="Exit 1 if the PR touches production paths.")
@@ -247,6 +253,7 @@ def main(argv=None):
         result = authorize(
             approved_sha=args.sha,
             dispatch_actor_id=args.dispatch_actor_id,
+            approved_label_trigger=args.approved_label_trigger,
             main_head_sha=main_head,
             pulls=pulls,
             events_by_pr=events,
