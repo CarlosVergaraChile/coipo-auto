@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
+import threading
 import time
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -403,6 +404,11 @@ def _execute_candidate(
     raise ValueError(f"unknown_kaizen_candidate: {candidate_id}")
 
 
+# Serializes Kaizen cycles inside this process. Both Lenovo slots are threads of one process,
+# so this lock makes read-decide-write of the history file atomic with respect to each other.
+_KAIZEN_CYCLE_LOCK = threading.Lock()
+
+
 def run_kaizen_cycle(
     repo_root: Path = DEFAULT_REPO_ROOT,
     *,
@@ -420,7 +426,43 @@ def run_kaizen_cycle(
     opener=None,
     force=False,
 ) -> dict:
-    """Evaluate idle guards and run at most 1 verifiable DMAIC Kaizen cycle."""
+    """Evaluate idle guards and run at most 1 verifiable DMAIC Kaizen cycle (serialized)."""
+    with _KAIZEN_CYCLE_LOCK:
+        return _run_kaizen_cycle_locked(
+            repo_root,
+            history_file=history_file,
+            deliverables_root=deliverables_root,
+            queue_snapshot=queue_snapshot,
+            available_ram_mb=available_ram_mb,
+            agy_usage=agy_usage,
+            flow_metrics=flow_metrics,
+            now_ts=now_ts,
+            cooldown_seconds=cooldown_seconds,
+            max_daily_runs=max_daily_runs,
+            dry_run=dry_run,
+            offline=offline,
+            opener=opener,
+            force=force,
+        )
+
+
+def _run_kaizen_cycle_locked(
+    repo_root,
+    *,
+    history_file,
+    deliverables_root,
+    queue_snapshot,
+    available_ram_mb,
+    agy_usage,
+    flow_metrics,
+    now_ts,
+    cooldown_seconds,
+    max_daily_runs,
+    dry_run,
+    offline,
+    opener,
+    force,
+) -> dict:
     root = Path(repo_root)
     hist_path = Path(history_file) if history_file else DEFAULT_KAIZEN_HISTORY_FILE
     deliv_root = Path(deliverables_root) if deliverables_root else (root / "pmoa/deliverables")
@@ -473,13 +515,19 @@ def run_kaizen_cycle(
         "dry_run": bool(dry_run),
         "metric_before": metric_before,
         "metric_after": metric_after,
-        "verification_passed": True,
+        # None = not persisted (dry run). Set to a read-back result below for real runs.
+        "verification_passed": None,
         "measurement_source": "observed_real",
     }
 
     if not dry_run:
         history["runs"].append(record)
         history["runs"] = history["runs"][-100:]
+        _save_history(hist_path, history)
+        # Independent read-back: the run counts as verified only if it is durably present on disk.
+        stored = _load_history(hist_path).get("runs") or []
+        record["verification_passed"] = any(r.get("run_id") == record["run_id"] for r in stored)
+        history["runs"][-1]["verification_passed"] = record["verification_passed"]
         _save_history(hist_path, history)
 
     return {

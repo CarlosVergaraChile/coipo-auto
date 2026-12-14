@@ -23,6 +23,9 @@ from pmoa import jarvis_orchestrator
 from pmoa import jarvis_sources
 from pmoa import jarvis_telegram
 
+# Commands that read or write the Kaizen history: they run only on the Lenovo single executor.
+SINGLE_EXECUTOR_COMMANDS = frozenset({"kaizen_tick", "kaizen_dry_run", "mission_tick", "mission_tick_offline"})
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 JARVIS_DIR = REPO_ROOT / "jarvis"
 DEFAULT_STATE_FILE = REPO_ROOT / "pmoa/state/jarvis_state.json"
@@ -741,6 +744,38 @@ class JarvisApp:
             if self.mcp_gateway._enrich_worker(w, now_ts)["online"]
             and "mission_ops" in (w.get("executors") or [])
         ]
+        # Kaizen state (history file) lives only on the Lenovo single executor. These commands
+        # are never run by the Cloud Run controller: they are queued and wait for the worker.
+        if command in SINGLE_EXECUTOR_COMMANDS:
+            if body.get("mode") == "local":
+                return 409, {
+                    "ok": False,
+                    "error": "single_executor_required",
+                    "command": command,
+                    "detail": "Kaizen solo se ejecuta en el ejecutor Lenovo; el modo local está deshabilitado.",
+                }
+            if online_mission_workers:
+                res = self.mcp_gateway._call_tool(
+                    "jarvis_mission_run", {"command": command, "wait_seconds": 15},
+                )
+                return 200, {
+                    "ok": not res.get("isError"),
+                    "executed_via": "lenovo_worker",
+                    "command": command,
+                    "dispatch": res.get("structuredContent") or {},
+                }
+            # Worker offline: the task stays queued (dedup per command) and visible until a worker claims it.
+            res = self.mcp_gateway._call_tool(
+                "jarvis_mission_run", {"command": command, "wait_seconds": 0},
+            )
+            return 202, {
+                "ok": not res.get("isError"),
+                "status": "queued_pending_worker",
+                "executed_via": None,
+                "command": command,
+                "dispatch": res.get("structuredContent") or {},
+            }
+
         if online_mission_workers and body.get("mode") != "local":
             res = self.mcp_gateway._call_tool(
                 "jarvis_mission_run",
