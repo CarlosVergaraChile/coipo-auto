@@ -1,0 +1,4 @@
+98dd1a6bb029b42bbdc29b18dd8954e594ea9d63577ef17b678a2b77492f49b1  jarvis/index.html
+058ae64108dd93d72f010ed2e39bbe7cf6de0237ea9a0777ff7035e741a2ae5e  jarvis/styles.css
+5bf4c05db69f4c60bbf19f539e14a23b0acecfe2ef969f8868ab0ef024bbe35d  jarvis/app.js
+90f37c887407fd55c09e09f6f5c29e02b5cc145b1cb225e7b8c7bf3695bb0a0c  pmoa/tests/test_jarvis_static.py
