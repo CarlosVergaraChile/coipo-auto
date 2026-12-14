@@ -25,6 +25,7 @@ PRODUCTION = (
     "jarvis-cloudrun-deploy.yml",
     "pmoa-jarvis-deploy.yml",
     "pmoa-hostinger-deploy.yml",
+    "pmoa-healtheye-visual-deploy.yml",
 )
 
 
@@ -117,6 +118,22 @@ class ProductionWorkflowGateTest(unittest.TestCase):
         triggers = _triggers(_load("coipo-credential-preflight.yml"))
         self.assertNotIn("push", triggers)
         self.assertIn("workflow_dispatch", triggers)
+
+    def test_healtheye_visual_deploy_binds_healtheye_lab_sha_and_environment(self):
+        doc = _load("pmoa-healtheye-visual-deploy.yml")
+        gate_job = doc["jobs"]["gate"]
+        self.assertIn("healtheye_lab_sha", gate_job.get("outputs") or {})
+        authorize = [s for s in gate_job["steps"] if "production_gate.py authorize" in str(s.get("run", ""))][0]
+        self.assertIn('--require-text "HEALTHEYE_LAB_SHA=$HEALTHEYE_LAB_SHA"', authorize["run"])
+        self.assertIn("^[a-f0-9]{40}$", authorize["run"])
+        deploy_job = doc["jobs"]["deploy"]
+        self.assertEqual(deploy_job.get("environment"), "hostinger-production")
+        lab_steps = [
+            s for s in deploy_job["steps"]
+            if (s.get("with") or {}).get("repository") == "CarlosVergaraChile/healtheye-lab"
+        ]
+        self.assertEqual(len(lab_steps), 1)
+        self.assertEqual(lab_steps[0]["with"]["ref"], "${{ needs.gate.outputs.healtheye_lab_sha }}")
 
 
 class AutoMergeProductionRefusalTest(unittest.TestCase):

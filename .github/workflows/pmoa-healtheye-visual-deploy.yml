@@ -1,0 +1,98 @@
+name: PMOA HealthEye Visual deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Commit SHA on coipo-auto main approved for publication (merged PR labeled pmoa:production-approved whose body contains HEALTHEYE_LAB_SHA=<sha>)
+        required: true
+        type: string
+      healtheye_lab_sha:
+        description: Commit SHA on CarlosVergaraChile/healtheye-lab main providing deployments/visual20.2-personal/index.html
+        required: true
+        type: string
+      expected_before_sha:
+        description: Optional expected SHA-256 currently served at carlosvergaradelrio.online/healtheye-visual/
+        required: false
+        default: ""
+        type: string
+      confirm_production:
+        description: Confirm publication to carlosvergaradelrio.online/healtheye-visual/
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pmoa-hostinger
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      healtheye_lab_sha: ${{ steps.authorize.outputs.healtheye_lab_sha }}
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    env:
+      APPROVED_SHA: ${{ inputs.approved_sha }}
+      ACTOR_ID: ${{ github.actor_id }}
+      HEALTHEYE_LAB_SHA: ${{ inputs.healtheye_lab_sha }}
+      CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require main
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - id: authorize
+        name: Second factor - label, authorized actor, SHA is main HEAD and healtheye-lab SHA bound
+        run: |
+          [[ "$CONFIRM_PRODUCTION" == "true" ]] || { echo "confirm_production must be true"; exit 1; }
+          [[ "$HEALTHEYE_LAB_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo "Invalid healtheye_lab_sha"; exit 1; }
+          python3 pmoa/scripts/production_gate.py authorize \
+            --repo "$GITHUB_REPOSITORY" --sha "$APPROVED_SHA" \
+            --dispatch-actor-id "$ACTOR_ID" \
+            --require-text "HEALTHEYE_LAB_SHA=$HEALTHEYE_LAB_SHA"
+          echo "healtheye_lab_sha=$HEALTHEYE_LAB_SHA" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: gate
+    environment: hostinger-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.approved_sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVergaraChile/healtheye-lab
+          ref: ${{ needs.gate.outputs.healtheye_lab_sha }}
+          token: ${{ secrets.JARVIS_GITHUB_TOKEN || github.token }}
+          path: healtheye-lab-source
+          persist-credentials: false
+      - name: Validate visual 20.2 package and publish script
+        run: |
+          node healtheye-lab-source/deployments/visual20.2-personal/verify_visual202.js
+          bash -n pmoa/scripts/healtheye_visual_publish.sh
+          sha256sum healtheye-lab-source/deployments/visual20.2-personal/index.html
+      - name: Backup and publish carlosvergaradelrio.online/healtheye-visual/
+        env:
+          HOSTINGER_HOST: ${{ vars.JARVIS_HOSTINGER_HOST }}
+          HOSTINGER_PORT: ${{ vars.JARVIS_HOSTINGER_PORT }}
+          HOSTINGER_USER: ${{ vars.JARVIS_HOSTINGER_USER }}
+          HOSTINGER_WEBROOT: ${{ vars.JARVIS_HOSTINGER_WEBROOT }}
+          HOSTINGER_FINGERPRINT: ${{ vars.JARVIS_HOSTINGER_FINGERPRINT }}
+          HOSTINGER_SSH_KEY: ${{ secrets.JARVIS_HOSTINGER_SSH_KEY }}
+          SOURCE_HTML: healtheye-lab-source/deployments/visual20.2-personal/index.html
+          EXPECTED_BEFORE_SHA: ${{ inputs.expected_before_sha }}
+        run: bash pmoa/scripts/healtheye_visual_publish.sh
