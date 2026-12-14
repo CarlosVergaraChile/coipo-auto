@@ -57,8 +57,24 @@ jobs:
           path: pmoa/state/hostinger_deploy_evidence.json
           if-no-files-found: ignore
 
-  deploy:
+  validate:
     needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.approved_sha }}
+          persist-credentials: false
+      - name: Run repository regression tests
+        run: python3 -m unittest discover -s pmoa/tests -v
+      - name: Check JARVIS JavaScript
+        run: node --check jarvis/app.js
+      - name: Check Hostinger transaction script
+        run: bash -n pmoa/scripts/hostinger_transaction.sh
+
+  deploy:
+    needs: [gate, validate]
     environment: hostinger-production
     runs-on: ubuntu-latest
     timeout-minutes: 15
