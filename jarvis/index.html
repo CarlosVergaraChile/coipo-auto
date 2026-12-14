@@ -100,12 +100,21 @@
           <noscript><p>Activa JavaScript para enviar instrucciones desde esta interfaz.</p></noscript>
         </section>
 
-        <section class="hud-panel" aria-labelledby="results-title">
+        <section class="decisions hud-panel" aria-labelledby="decisions-title">
+          <h2 id="decisions-title">Propuestas y decisiones</h2>
+          <details open>
+            <summary>Explorar propuestas por área</summary>
+            <div id="decisions-list" class="items-container">
+              <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="results hud-panel" aria-labelledby="results-title">
           <div class="section-head">
             <h2 id="results-title">Resultados</h2>
             <div class="hud-links">
               <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/53">Ver avances de JARVIS en GitHub</a>
-              <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/200">Issue #200</a>
             </div>
           </div>
           <div id="results-list" class="items-container">
@@ -149,20 +158,8 @@
             <pre id="mission-preview" class="mission-preview"></pre>
           </div>
         </details>
-      </main>
 
-      <aside class="overview hud-col-right">
-        <section class="hud-panel" aria-labelledby="decisions-title">
-          <h2 id="decisions-title">Propuestas y decisiones</h2>
-          <details open>
-            <summary>Explorar propuestas por área</summary>
-            <div id="decisions-list" class="items-container">
-              <p>Conecta el servidor privado para revisar decisiones pendientes de tu aprobación.</p>
-            </div>
-          </details>
-        </section>
-
-        <section class="hud-panel" aria-labelledby="work-title">
+        <section class="work hud-panel" aria-labelledby="work-title">
           <h2 id="work-title">Mis proyectos y asuntos pendientes</h2>
           <details open>
             <summary>Explorar por área de trabajo</summary>
@@ -172,7 +169,7 @@
             <a href="https://github.com/CarlosVergaraChile/coipo-auto/issues/54">Consultar registro técnico</a>
           </details>
         </section>
-      </aside>
+      </main>
     </div>
   </div>
 </body>

@@ -673,3 +673,63 @@ summary:focus-visible {
 [hidden] {
   display: none !important;
 }
+
+main.hud-col-center {
+  display: flex;
+  flex-direction: column;
+}
+
+.instructions {
+  order: 0;
+}
+
+.decisions {
+  order: 4;
+}
+
+.results {
+  order: 1;
+}
+
+.work {
+  order: 3;
+}
+
+.mission-panel {
+  order: 2;
+}
+
+@media (min-width: 1024px) {
+  .hud-grid {
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  main.hud-col-center {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      "instructions decisions"
+      "results work";
+  }
+
+  .instructions {
+    grid-area: instructions;
+  }
+
+  .decisions {
+    grid-area: decisions;
+  }
+
+  .results {
+    grid-area: results;
+  }
+
+  .work {
+    grid-area: work;
+  }
+
+  .mission-panel {
+    grid-column: 1 / -1;
+  }
+}
