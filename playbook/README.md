@@ -82,3 +82,21 @@ Hallazgos concretos detectados en la revisión operativa diaria sobre `CarlosVer
    - `gh` no está autenticado en este host; las operaciones de solo lectura/buzón operan vía `pmoa/agent_mailbox.py` + Git Credential Manager sin imprimir credenciales.
 4. **Consolidación de documentación del playbook (`PR #137` vs. `main`):**
    - `docs/COIPO-antigravity-playbook.md` permanece únicamente en el PR obsoleto `#137` (`gemini/121-antigravity-integration`, `-11.553` líneas frente a `origin/main`), mientras el catálogo operativo vigente en `main` reside en `playbook/README.md` y `docs/COIPO-antigravity-role-and-architecture.md`. No fusionar `#137` sin rescate selectivo o cierre humano.
+
+---
+
+## Aprendizajes operativos verificados (`2026-12-13`)
+
+Hallazgos concretos detectados en la revisión operativa diaria sobre `CarlosVergaraChile/coipo-auto` (sin alterar `main` ni activar gastos):
+
+1. **Verificación obligatoria del enlace real de Ollama (`netstat -ano`):**
+   - Aunque `OLLAMA_HOST` no figure en variables persistentes de usuario/sistema, `ollama.exe serve` puede quedar escuchando en todas las interfaces (`TCP 0.0.0.0:11434` y `[::]:11434`, observado el `2026-12-13` en PID `21308`).
+   - **Regla operativa:** auditar el socket vivo (`netstat -ano | findstr 11434`) y reiniciar el demonio con `OLLAMA_HOST=127.0.0.1:11434` si aparece en `0.0.0.0` o `[::]`.
+2. **Gestión de cuota semanal restante en Google AI Pro (`agy usage`):**
+   - `Gemini Models` cayó al **`29%` semanal restante** (reseteo `2026-12-19T16:47:40Z`), frente al `65%` en `Claude and GPT models`.
+   - **Regla operativa:** al acercarse al `<30%` semanal con varios días hasta el reset, priorizar modelos ligeros / Ollama local (`127.0.0.1:11434`) para rutinas de bajo riesgo y reservar cuota Gemini para entregables P0 y revisiones críticas.
+3. **Renormalización LF y cortes de snapshot tras `.gitattributes` (`ca953a2`):**
+   - `.gitattributes` (`pmoa/evidence/** text eol=lf`) no reescribe retroactivamente archivos ya revisados en `worktrees` previos (`git ls-files --eol` sigue mostrando `w/crlf`), y `cut-20261212-01/manifest.json` mezcla hashes CRLF (`docs/COIPO-tablero-operativo.md`) y LF (`pmoa/continuity.py`, `pmoa/state/continuity_registry.json`), por lo que `--verify-restore` seguirá fallando hasta generar un nuevo corte uniforme LF (`cut-20261213-*`) y renormalizar los árboles (`git checkout -- pmoa/evidence/`).
+4. **Higiene de PRs y worktrees activos (`#178`, `worker-main`):**
+   - `PR #178` (`draft`) apunta como base a `gemini/jarvis-mcp-direct-bridge`, ya fusionada en `PR #176`; debe retargetearse a `main` antes de su revisión final.
+   - El clon raíz (`gemini/177-worker-recovery-telegram`, ya fusionada en `PR #179`) y `.worktrees/worker-main` mantienen estado sucio local; ejecutar actualizaciones de catálogo exclusivamente en `git worktree` temporal limpio desde `origin/main`.
