@@ -22,6 +22,7 @@ from pmoa import jarvis_opportunities
 from pmoa import jarvis_orchestrator
 from pmoa import jarvis_sources
 from pmoa import jarvis_telegram
+from pmoa import jarvis_zapier_mcp
 
 # Commands that read or write the Kaizen history: they run only on the Lenovo single executor.
 SINGLE_EXECUTOR_COMMANDS = frozenset({"kaizen_tick", "kaizen_dry_run", "mission_tick", "mission_tick_offline"})
@@ -644,6 +645,16 @@ class JarvisApp:
             or str(self.env.get("JARVIS_ALLOW_GEMINI_ASK", "")).lower() == "true"
         )
         llm_prompt = _prompt_with_github_context(prompt, decisions, work_items)
+        if jarvis_zapier_mcp.zapier_mcp_token(self.env) and any(
+            k in prompt.lower() for k in ("zapier", "mcp", "herramient", "hubspot", "integr")
+        ):
+            try:
+                z_res = jarvis_zapier_mcp.list_tools(self.env, timeout=6)
+                z_tools = [t["name"] for t in (z_res.get("tools") or [])][:20]
+                if z_tools:
+                    llm_prompt += "\n\n[HERRAMIENTAS ZAPIER MCP DISPONIBLES]: " + ", ".join(z_tools)
+            except Exception:
+                pass
         if self.gemini_configured() and allow_gemini:
             instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
             try:
@@ -778,12 +789,17 @@ class JarvisApp:
         # Never turn user-provided text into a credentials-bearing code execution.
         workflow_dispatched = False
 
+        tools_line = ("\n**Herramientas sugeridas:** " + ", ".join(tools)) if tools else ""
+        criteria_lines = "\n".join(f"- {c}" for c in criteria[:5])
         record = {
             "id": f"RES-{secrets.token_hex(4)}",
             "prompt": f"[Automejora] {prompt}",
             "answer": (
+                f"**{title}**\n\n"
+                f"{summary}{tools_line}\n\n"
+                f"**Criterios:**\n{criteria_lines}\n\n"
                 f"Issue #{issue.get('number')} creado en GitHub: {issue.get('url')}\n"
-                + "Pendiente de revisión. No se ejecutó ningún workflow."
+                "Pendiente de revisi\u00f3n (comenta `/pmoa ejecutar` en el issue si quieres que los agentes lo implementen)."
             ),
             "created_at": utc_now(),
         }
@@ -801,6 +817,36 @@ class JarvisApp:
             "decisions": decisions,
             "work_items": work_items,
         }
+
+    def handle_zapier_tools(self):
+        if not jarvis_zapier_mcp.zapier_mcp_token(self.env):
+            return 200, {"ok": True, "configured": False, "tools": []}
+        try:
+            return 200, jarvis_zapier_mcp.list_tools(self.env)
+        except Exception as exc:
+            return 502, {"ok": False, "configured": True, "error": str(exc)}
+
+    def handle_zapier_call(self, body):
+        if not isinstance(body, dict):
+            return 400, {"ok": False, "error": "invalid_json"}
+        tool_name = str(body.get("tool") or "").strip()
+        if not tool_name:
+            return 400, {"ok": False, "error": "missing_tool_name"}
+        if not jarvis_zapier_mcp.zapier_mcp_token(self.env):
+            return 503, {"ok": False, "error": "zapier_mcp_not_configured"}
+        low = tool_name.lower()
+        mutating = any(w in low for w in ("write", "send", "create", "update", "delete", "post"))
+        if mutating and body.get("confirm") is not True:
+            return 409, {
+                "ok": False,
+                "error": "confirmation_required",
+                "detail": "Accion externa requiere confirm=true explicito.",
+            }
+        try:
+            res = jarvis_zapier_mcp.call_tool(tool_name, body.get("arguments") or {}, env=self.env)
+            return (200 if res.get("ok") else 502), res
+        except Exception as exc:
+            return 502, {"ok": False, "error": str(exc)}
 
     def handle_mission_overview(self):
         now_ts = float(self.mcp_gateway.clock())
@@ -1151,6 +1197,11 @@ def make_handler(app):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
                 status, payload = app.handle_memory_list()
                 return self._send_json(status, payload)
+            if path == "/api/zapier/tools":
+                if not app.verify_bearer(self.headers.get("Authorization")):
+                    return self._send_json(401, {"ok": False, "error": "unauthorized"})
+                status, payload = app.handle_zapier_tools()
+                return self._send_json(status, payload)
             if path == "/api/mission":
                 if not app.verify_bearer(self.headers.get("Authorization")):
                     return self._send_json(401, {"ok": False, "error": "unauthorized"})
@@ -1262,6 +1313,9 @@ def make_handler(app):
                 return self._send_json(status, payload)
             if path == "/api/memory/delete":
                 status, payload = app.handle_memory_delete(body)
+                return self._send_json(status, payload)
+            if path == "/api/zapier/call":
+                status, payload = app.handle_zapier_call(body)
                 return self._send_json(status, payload)
             if path == "/api/mission/run":
                 status, payload = app.handle_mission_run(body)
