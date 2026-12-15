@@ -559,6 +559,16 @@ class JarvisApp:
             except Exception:
                 reply = None
         if not reply:
+            if (self.env.get("GROQ_API_KEY") or "").strip():
+                instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
+                try:
+                    ans = jarvis_orchestrator.ask_groq(prompt, instruction, env=self.env)
+                    if ans:
+                        reply = ans
+                        mode = "groq"
+                except Exception:
+                    reply = None
+        if not reply:
             allow_deepseek = str(self.env.get("JARVIS_ALLOW_DEEPSEEK_ASK", "")).lower() in ("1", "true", "yes")
             if allow_deepseek and (self.env.get("DEEPSEEK_API_KEY") or "").strip():
                 instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})

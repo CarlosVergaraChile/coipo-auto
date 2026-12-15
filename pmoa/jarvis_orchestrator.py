@@ -102,6 +102,44 @@ def ask_deepseek(prompt, system_instruction, env=None, transport=urlopen):
     return (res.get("text") or "").strip() or None
 
 
+
+
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+
+
+def _call_groq(prompt, system_instruction, env, transport=urlopen):
+    key = (env.get("GROQ_API_KEY") or "").strip()
+    if not key:
+        return None
+    model = (env.get("GROQ_MODEL") or DEFAULT_GROQ_MODEL).strip()
+    payload = {
+        "model": model,
+        "max_tokens": 2048,
+        "messages": [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    req = Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}", "User-Agent": "coipo-jarvis/1.0"},
+        method="POST",
+    )
+    with transport(req, timeout=45) as resp:
+        data = json.loads(resp.read(1048576).decode("utf-8"))
+    choices = data.get("choices") or []
+    text = choices[0].get("message", {}).get("content", "") if choices else ""
+    return {"provider": f"Groq ({model})", "text": text.strip()}
+
+
+def ask_groq(prompt, system_instruction, env=None, transport=urlopen):
+    env = os.environ if env is None else env
+    res = _call_groq(prompt, system_instruction, env, transport=transport)
+    if not res:
+        return None
+    return (res.get("text") or "").strip() or None
+
 def _call_perplexity(prompt, system_instruction, env, transport=urlopen):
     key = (env.get("PERPLEXITY_API_KEY") or "").strip()
     if not key:
