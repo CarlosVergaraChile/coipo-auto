@@ -24,6 +24,8 @@ DEFAULT_TASKS_PATH = Path("pmoa/state/tasks.json")
 DEFAULT_HEARTBEAT_TTL_S = 1200
 
 
+from pmoa import agent_catalog
+
 def _agy_executable():
     found = shutil.which("agy")
     if found:
@@ -482,7 +484,7 @@ def run_tick(
     coord = ContinuityCoordinator(registry_path, clock=lambda: ts)
 
     for aid, info in channels.items():
-        if aid not in coord.state["agents"] and aid in ("antigravity", "gemini", "claude", "codex", "ollama_local", "deepseek", "meta_ai", "work", "perplexity"):
+        if aid not in coord.state["agents"] and aid in agent_catalog.CAPATAZ_REGISTERABLE_AGENTS:
             coord.register_agent(
                 {
                     "id": aid,

@@ -66,6 +66,8 @@ REPO_READONLY_COMMANDS = {
 }
 
 
+from pmoa import agent_catalog
+
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -216,7 +218,7 @@ def detect_executors(*, loopback_opener=None):
         caps["codex_path"] = codex
     agy = _agy_executable()
     if agy:
-        executors.extend(["gemini", "claude"])
+        executors.extend(agent_catalog.AGY_AGENTS)
         caps["agy_path"] = agy
     return executors, caps
 
@@ -411,7 +413,7 @@ class LocalTaskExecutor:
             return "mission_ops"
         if any(k in low for k in ("diagn", "heartbeat", "status", "estado", "cli", "ping", "version")):
             return "system_info"
-        for preferred in ("ollama", "claude", "codex", "gemini"):
+        for preferred in agent_catalog.AUTO_EXECUTOR_PREFERENCE:
             if preferred in executors:
                 return preferred
         return "system_info"
