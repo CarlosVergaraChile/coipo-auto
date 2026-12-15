@@ -1,7 +1,5 @@
 name: OpenREM MRI production export
 on:
-  push:
-    paths: ['.github/workflows/openrem-production.yml']
   workflow_dispatch:
 permissions:
   contents: read

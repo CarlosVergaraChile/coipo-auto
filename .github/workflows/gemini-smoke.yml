@@ -1,8 +1,5 @@
 name: Gemini API smoke test
 on:
-  push:
-    paths:
-      - '.github/workflows/gemini-smoke.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,8 +1,5 @@
 name: IMG-01 Gemini research pilot
 on:
-  push:
-    paths:
-      - '.github/workflows/img01-gemini.yml'
   workflow_dispatch:
 permissions:
   contents: read

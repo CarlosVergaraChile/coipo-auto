@@ -1,7 +1,5 @@
 name: OpenREM API contract
 on:
-  push:
-    paths: ['.github/workflows/openrem-api.yml']
   workflow_dispatch:
 permissions:
   contents: read

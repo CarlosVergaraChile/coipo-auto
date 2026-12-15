@@ -1,8 +1,5 @@
 name: Paperclip independent bootstrap
 on:
-  push:
-    branches: [coipo/parallel-mailbox]
-    paths: [.github/workflows/paperclip-bootstrap.yml]
   workflow_dispatch:
 permissions:
   contents: read

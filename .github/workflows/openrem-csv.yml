@@ -1,7 +1,5 @@
 name: OpenREM CSV pilot
 on:
-  push:
-    paths: ['.github/workflows/openrem-csv.yml']
   workflow_dispatch:
 permissions:
   contents: read

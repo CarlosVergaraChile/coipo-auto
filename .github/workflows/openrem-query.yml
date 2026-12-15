@@ -1,7 +1,5 @@
 name: OpenREM regional data query
 on:
-  push:
-    paths: ['.github/workflows/openrem-query.yml']
   workflow_dispatch:
 permissions:
   contents: read
