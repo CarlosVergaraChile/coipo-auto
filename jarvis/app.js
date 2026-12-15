@@ -312,11 +312,17 @@ function naturalResultText(value) {
     .replace(/Escribe\s*[«"']?\s*estado\s*#\s*(?:…|\.{3}|\d+)\s*[»"']?/gi, "")
     .replace(/Responde a JARVIS o pide un cambio…?/gi, "")
     .replace(/Actualizado\s*\(\s*\d{4}-\d{2}-\d{2}[^)]*\)\.?/gi, "")
+    .replace(/Contexto de la conversación\s*:?\s*/gi, "")
+    .replace(/Mi respuesta\s*:?\s*/gi, "")
+    .replace(/\b\d{4}-\d{2}-\d{2}(?:[T ][0-9:.+-]+Z?)?\b/g, "")
     .replace(/\b(?:COIPO|PMOA|JARVIS|ISSUE|TICKET|PR|RUN)-\d+\b/gi, "")
-    .replace(/\s*(?:el|la)?\s*(?:issue|ticket)\s*#?\s*\d+\b/gi, "")
+    .replace(/\b(?:el|la)\s+(?:issue|pull request|pr|ticket)\s*#?\s*\d+\b/gi, "")
+    .replace(/\b(?:issue|pull request|pr|ticket)\s*#?\s*\d+\b/gi, "")
     .replace(/#\d+\b/g, "")
+    .replace(/\(\s*\)|\[\s*\]/g, "")
     .replace(/[_`]+/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/\s+([.,;:!?])/g, "$1")
     .replace(/^[\s:;,.\-–—]+/, "")
     .replace(/[\s:;,]+$/, "")
     .trim();
@@ -376,7 +382,7 @@ function assignmentPrompt(item, instruction) {
 }
 
 function naturalSpanishPrompt(prompt) {
-  return `Responde siempre en español natural y directo sobre el contenido del encargo. Evita la jerga interna, los códigos, los números de ticket, los campos técnicos y los mensajes de sistema. Explica qué se pidió, en qué punto va o qué se encontró, solo cuando corresponda.\n\nEncargo: ${prompt}`;
+  return `Responde en español natural y profesional, con un informe ejecutivo breve y centrado en el contenido real. Para encargos, propuestas, proyectos y resultados, usa cuando corresponda las secciones Proyecto / Tema, Qué se pidió, Qué debe hacer / Estado, Qué se logrará y Riesgos y costo / esfuerzo. Incluye solo datos disponibles; no inventes resultados, riesgos, plazos, costos ni cifras. Si no se informó el costo o esfuerzo, indícalo brevemente o no lo incluyas. Evita jerga interna, identificadores técnicos, fechas ISO y frases de sistema o de consola. En consultas que no sean de proyectos, responde directamente.\n\nEncargo: ${prompt}`;
 }
 
 function parseResultObject(answer, depth = 0) {
@@ -460,17 +466,38 @@ function resultFields(answer) {
   const findValue = (keys) => {
     for (const key of keys) {
       const value = resultText(object[key]);
-      if (value) return value;
+      if (value && !/^(?:no (?:se )?(?:informó|informado|especificó|especificado|disponible|indicado)|desconocido|n\/?a)$/i.test(value)) return value;
     }
     return "";
   };
+  const project = naturalResultText(findValue(["project", "project_name", "initiative", "topic", "theme", "client", "proyecto", "tema"]));
+  const requested = naturalResultText(findValue(["requested", "request", "request_summary", "objective", "title", "titulo", "título", "subject", "asunto", "what_was_requested", "solicitud", "objetivo"]));
+  const task = naturalResultText(findValue(["task", "tarea", "what_to_do", "action", "next_step", "next_steps", "plan", "acción", "siguiente_paso"]));
   const readableStatus = naturalProgress(findValue(["progress", "status", "state", "estado", "avance"]));
-  const fields = [
-    { label: "Se pidió", value: naturalResultText(findValue(["title", "titulo", "título", "subject", "asunto"])) },
-    { label: "Hay que hacer", value: naturalResultText(findValue(["task", "tarea", "what_to_do", "action"])) },
-    { label: "Va así", value: readableStatus },
-    { label: "Se encontró", value: naturalResultText(findValue(["findings", "summary", "resumen", "description", "message", "result"])) },
-  ].filter((field) => field.value);
+  const outcome = naturalResultText(findValue(["expected_outcome", "outcome", "deliverable", "findings", "summary", "resumen", "description", "message", "result", "resultado", "logro", "entregable"]));
+  const risks = naturalResultText(findValue(["risks", "risk", "blockers", "risk_notes", "riesgos", "bloqueos"]));
+  const cost = naturalResultText(findValue(["cost", "estimated_cost", "cost_estimate", "budget", "costo", "presupuesto"]));
+  const effort = naturalResultText(findValue(["effort", "effort_estimate", "esfuerzo"]));
+  const fields = [];
+  if (project) fields.push({ label: "Proyecto / Tema", value: project });
+  if (requested) fields.push({ label: "Qué se pidió", value: requested });
+  if (task || readableStatus) {
+    fields.push({
+      label: "Qué debe hacer / Estado",
+      value: [task, readableStatus].filter(Boolean).join(" Estado: "),
+    });
+  }
+  if (outcome) fields.push({ label: "Qué se logrará", value: outcome });
+  if (fields.length) {
+    fields.push({
+      label: "Riesgos y costo / esfuerzo",
+      value: [
+        risks ? `Riesgos: ${risks}` : "",
+        cost ? `Costo: ${cost}` : "Costo: no especificado.",
+        effort ? `Esfuerzo: ${effort}` : "",
+      ].filter(Boolean).join(" "),
+    });
+  }
 
   return fields.length ? fields : [{ label: "Encargo", value: "No hay detalles claros sobre este encargo." }];
 }
