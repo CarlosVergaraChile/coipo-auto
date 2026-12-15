@@ -168,7 +168,7 @@ def build_system_instruction(memory, state=None):
     )
     now_utc = utc_now()
     now_santiago = santiago_now()
-    
+
     work_items = []
     decisions = []
     if state and isinstance(state, dict):
@@ -193,7 +193,7 @@ def build_system_instruction(memory, state=None):
         "Reglas permanentes:\n"
         f"{rules}\n"
         + (f"Hechos verificados recientes:\n{facts}\n" if facts else "")
-        + "Responde en español, de forma directa y concreta. "
+        + "Habla en español ejecutivo, claro y orientado a resultados. No muestres códigos internos, JSON, logs ni nombres de funciones salvo que el usuario lo pida explícitamente.\n"
         "Distingue claramente hechos verificados, propuestas y acciones pendientes.\n"
         "Si el usuario expresa explícitamente una preferencia duradera, regla o hecho importante "
         "que debas recordar para futuras sesiones, puedes añadir al final en una línea aparte: [[MEMORIA: categoria | hecho concreto]]."
@@ -519,7 +519,12 @@ class JarvisApp:
         memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         learned_pairs = []
         mode = "local"
-        if self.gemini_configured() and "gemini" in jarvis_orchestrator.verified_no_cost_providers(self.env):
+        allow_gemini = (
+            "gemini" in jarvis_orchestrator.verified_no_cost_providers(self.env)
+            or str(self.env.get("PMOA_GEMINI_BILLING_DISABLED", "")).lower() == "true"
+            or str(self.env.get("JARVIS_ALLOW_GEMINI_ASK", "")).lower() == "true"
+        )
+        if self.gemini_configured() and allow_gemini:
             instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
             try:
                 answer = self.ask_fn(prompt, env=self.env, system_instruction=instruction)

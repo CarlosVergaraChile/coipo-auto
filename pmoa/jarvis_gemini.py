@@ -10,7 +10,7 @@ DEFAULT_SYSTEM_INSTRUCTION = (
     "Distingue siempre entre hechos verificados, propuestas/inferencias y acciones pendientes. "
     "No afirmes haber ejecutado acciones externas ni inventes datos o resultados."
 )
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-2.5-flash"
 
 
 def _extract_http_error(exc):
