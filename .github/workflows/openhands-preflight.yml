@@ -1,7 +1,5 @@
 name: OpenHands preflight
 on:
-  push:
-    branches: [coipo/openhands-evaluation]
   workflow_dispatch:
 permissions:
   contents: read

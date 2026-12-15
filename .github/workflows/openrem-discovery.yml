@@ -1,7 +1,5 @@
 name: OpenREM 2026 discovery
 on:
-  push:
-    paths: ['.github/workflows/openrem-discovery.yml']
   workflow_dispatch:
 permissions:
   contents: read

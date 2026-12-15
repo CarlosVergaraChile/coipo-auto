@@ -1,7 +1,5 @@
 name: OpenREM targeted extraction
 on:
-  push:
-    paths: ['.github/workflows/openrem-extract.yml']
   workflow_dispatch:
 permissions:
   contents: read

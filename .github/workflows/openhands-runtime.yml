@@ -1,7 +1,5 @@
 name: OpenHands runtime
 on:
-  push:
-    branches: [coipo/openhands-evaluation]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,7 +1,5 @@
 name: Efrain research agents
 on:
-  push:
-    paths: ['.github/workflows/efrain-research.yml']
   workflow_dispatch:
 permissions:
   contents: read

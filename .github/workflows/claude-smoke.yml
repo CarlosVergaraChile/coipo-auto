@@ -1,8 +1,5 @@
 name: Claude API smoke test
 on:
-  push:
-    paths:
-      - '.github/workflows/claude-smoke.yml'
   workflow_dispatch:
 permissions:
   contents: read

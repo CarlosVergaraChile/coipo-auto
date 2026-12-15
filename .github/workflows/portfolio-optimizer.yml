@@ -1,7 +1,5 @@
 name: Portfolio optimizer checks
 on:
-  push:
-    branches: [coipo/portfolio-optimizer]
   pull_request:
     paths: ['pmoa/portfolio_optimizer.py', 'pmoa/scripts/check_portfolio_optimizer.py', '.github/workflows/portfolio-optimizer.yml']
 permissions:
