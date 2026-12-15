@@ -114,7 +114,7 @@ def _call_groq(prompt, system_instruction, env, transport=urlopen):
     model = (env.get("GROQ_MODEL") or DEFAULT_GROQ_MODEL).strip()
     payload = {
         "model": model,
-        "max_tokens": 2048,
+        "max_tokens": 4096,
         "messages": [
             {"role": "system", "content": system_instruction},
             {"role": "user", "content": prompt},

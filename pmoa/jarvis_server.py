@@ -262,6 +262,75 @@ IMPROVE_SCHEMA = {
 }
 
 
+def _load_capability_domains():
+    reg_path = REPO_ROOT / "playbook/functional-capability-registry.json"
+    if not reg_path.is_file():
+        return []
+    try:
+        data = json.loads(reg_path.read_text(encoding="utf-8"))
+        return [
+            f"- {d.get('id', '')}: {d.get('name', '')} ({d.get('status', '')})"
+            for d in (data.get("domains") or [])
+            if isinstance(d, dict) and d.get("id")
+        ]
+    except Exception:
+        return []
+
+
+def _plan_improvement_with_ai(prompt, env):
+    fallback = {
+        "title": prompt[:80],
+        "summary": prompt,
+        "recommended_tools": [],
+        "acceptance_criteria": [
+            "Revisar alcance y autorizaci\u00f3n en GitHub.",
+            "Verificar cambios y pruebas sin credenciales de producci\u00f3n.",
+        ],
+        "target_files": [],
+    }
+    if not (env.get("GROQ_API_KEY") or "").strip():
+        return fallback
+    caps = jarvis_sources.capabilities(env)
+    active = [k for k, v in caps.items() if v] + ["ollama_lenovo_worker", "mcp_gateway"]
+    missing = [k for k, v in caps.items() if not v]
+    domains_txt = "\n".join(_load_capability_domains())
+    sys_inst = (
+        "Eres el arquitecto de JARVIS (COIPO). Tu mandato es INTEGRAR herramientas existentes "
+        "(n8n webhooks, Zapier, HubSpot, Google Drive, OneDrive, Ollama en Lenovo, MCP) antes que programar desde cero, "
+        "sin crear tickets redundantes, respetando zero_extra_cost y privacy_zero_pii_in_github.\n"
+        f"Capacidades activas ahora: {', '.join(active)}.\n"
+        f"Capacidades disponibles para conectar: {', '.join(missing) or 'ninguna pendiente'}.\n"
+        + (f"Dominios del registro funcional:\n{domains_txt}\n" if domains_txt else "")
+        + "Responde UNICAMENTE con un JSON valido con las claves: "
+        '"title" (string <=80 chars), "summary" (string en espanol explicando que herramienta integrar y como), '
+        '"recommended_tools" (lista de strings), "acceptance_criteria" (lista de strings), '
+        '"target_files" (lista de rutas del repo si aplica, o [] si se resuelve via n8n/configuracion).'
+    )
+    try:
+        raw = jarvis_orchestrator.ask_groq(prompt, sys_inst, env=env)
+        if not raw:
+            return fallback
+        start = raw.find("{")
+        end = raw.rfind("}")
+        if start == -1 or end <= start:
+            return fallback
+        parsed = json.loads(raw[start:end + 1])
+        if not isinstance(parsed, dict):
+            return fallback
+        tools = [str(x).strip()[:80] for x in (parsed.get("recommended_tools") or []) if str(x).strip()][:8]
+        criteria = [str(x).strip()[:200] for x in (parsed.get("acceptance_criteria") or []) if str(x).strip()][:8]
+        files = [str(x).strip() for x in (parsed.get("target_files") or []) if str(x).strip()]
+        return {
+            "title": str(parsed.get("title") or prompt)[:80].strip(),
+            "summary": str(parsed.get("summary") or prompt).strip()[:2000],
+            "recommended_tools": tools,
+            "acceptance_criteria": criteria or fallback["acceptance_criteria"],
+            "target_files": files,
+        }
+    except Exception:
+        return fallback
+
+
 class JarvisApp:
     def __init__(
         self,
@@ -651,15 +720,7 @@ class JarvisApp:
         prompt = str(body.get("prompt") or "").strip()
         if not prompt:
             return 400, {"ok": False, "error": "empty_prompt"}
-        plan = {
-            "title": prompt[:80],
-            "summary": prompt,
-            "acceptance_criteria": [
-                "Revisar alcance y autorización en GitHub.",
-                "Verificar cambios y pruebas sin credenciales de producción.",
-            ],
-            "target_files": [],
-        }
+        plan = _plan_improvement_with_ai(prompt, self.env)
 
         safe_set = set(SAFE_IMPROVE_FILES)
         target_files = [f for f in plan.get("target_files", []) if f in safe_set]
@@ -669,6 +730,8 @@ class JarvisApp:
         summary = str(plan.get("summary") or prompt).strip()
         criteria = [str(c).strip() for c in plan.get("acceptance_criteria", []) if str(c).strip()]
         criteria_md = "\n".join(f"- [ ] {c}" for c in criteria) or "- [ ] Pruebas unitarias en verde"
+        tools = [str(t).strip() for t in plan.get("recommended_tools", []) if str(t).strip()]
+        tools_md = ("\n### Herramientas e integraciones sugeridas\n" + "\n".join(f"- {t}" for t in tools) + "\n") if tools else ""
         files_md = "\n".join(f"- `{f}`" for f in target_files)
         issue_body = (
             "## Solicitud de automejora desde JARVIS\n\n"
@@ -676,6 +739,7 @@ class JarvisApp:
             f"**Instrucción original:** {prompt}\n\n"
             "### Criterios de aceptación\n"
             f"{criteria_md}\n\n"
+            f"{tools_md}"
             "### Archivos sugeridos\n"
             f"{files_md}\n"
         )

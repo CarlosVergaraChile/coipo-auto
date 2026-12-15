@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 
@@ -107,6 +107,23 @@ def search_dropbox(query, env=None, transport=urlopen):
     return {"source": "Dropbox", "configured": True, "items": items}
 
 
+def trigger_n8n_webhook(event, payload=None, env=None, transport=urlopen):
+    env = os.environ if env is None else env
+    url = (env.get("N8N_WEBHOOK_URL") or "").strip()
+    if not url:
+        return {"ok": False, "configured": False, "error": "n8n_not_configured"}
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise ValueError("N8N_WEBHOOK_URL must use https://")
+    headers = {"User-Agent": "jarvis-coipo-v02"}
+    token = (env.get("N8N_WEBHOOK_TOKEN") or "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    body = {"event": str(event or "")[:80], "payload": payload if isinstance(payload, dict) else {}}
+    data = _post_json(url, headers, body, transport=transport)
+    return {"ok": True, "configured": True, "response": data}
+
+
 def capabilities(env=None):
     env = os.environ if env is None else env
     has_gdrive_oauth = all(
@@ -122,6 +139,10 @@ def capabilities(env=None):
         "google_drive": bool((env.get("GOOGLE_DRIVE_TOKEN") or "").strip() or has_gdrive_oauth),
         "onedrive": bool((env.get("ONEDRIVE_ACCESS_TOKEN") or "").strip()),
         "dropbox": bool((env.get("DROPBOX_ACCESS_TOKEN") or "").strip()),
+        "groq": bool((env.get("GROQ_API_KEY") or "").strip()),
+        "n8n": bool((env.get("N8N_WEBHOOK_URL") or "").strip()),
+        "zapier": bool((env.get("ZAPIER_WEBHOOK_URL") or "").strip()),
+        "hubspot": bool((env.get("HUBSPOT_ACCESS_TOKEN") or "").strip()),
     }
 
 
