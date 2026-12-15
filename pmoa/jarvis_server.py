@@ -61,6 +61,29 @@ def santiago_now():
     return datetime.now(santiago_tz).strftime("%Y-%m-%d %H:%M:%S %z")
 
 
+DEFAULT_OWNER_PROFILE = {"traits": ["disperso", "posterga comercial", "prefiere tech antes que vender", "ignora agendas", "literal", "probable TEA", "depresion biologica"], "support": ["accion minima concreta", "recordar compromisos", "ayudar a salir y vender", "comunicacion directa y estructurada", "sin sarcasmo ni metaforas", "no sermonear", "ajustar expectativas en baja energia"], "goal": "atender clientes, cuidar identidad, generar ingresos recurrentes"}
+
+DEFAULT_INVESTIGATION_RULES = ("Antes de ejecutar, investigar: leer codigo, docs, web, prensa, GitHub, fuentes oficiales.", "Dimensionar factibilidad: existe, accesible, verificable, costo real, camino.", "Si imposible o costoso: detenerse ANTES, proponer ajustes. El dueno decide.")
+
+def _render_owner_profile(memory):
+    pr = (memory or {}).get("owner_profile") or DEFAULT_OWNER_PROFILE
+    if not isinstance(pr, dict):
+        pr = DEFAULT_OWNER_PROFILE
+    out = ["Perfil aprobado del dueno (adaptar tono y apoyo):"]
+    if pr.get("traits"):
+        out.append("- Rasgos: " + ", ".join(pr["traits"]) + ".")
+    if pr.get("support"):
+        out.append("- Apoyo: " + ", ".join(pr["support"]) + ".")
+    if pr.get("goal"):
+        out.append("- Objetivo: " + pr["goal"] + ".")
+    return "\n".join(out) + "\n"
+
+def _render_investigation_rules():
+    out = ["Reglas de investigacion previa y deteccion de infactibilidad:"]
+    for r in DEFAULT_INVESTIGATION_RULES:
+        out.append("- " + r)
+    return "\n".join(out) + "\n"
+
 def default_memory():
     return {
         "profile": {
@@ -193,6 +216,8 @@ def build_system_instruction(memory, state=None):
         "Reglas permanentes:\n"
         f"{rules}\n"
         + (f"Hechos verificados recientes:\n{facts}\n" if facts else "")
+        + _render_owner_profile(memory)
+        + _render_investigation_rules()
         + "Habla en español ejecutivo, claro y orientado a resultados. No muestres códigos internos, JSON, logs ni nombres de funciones salvo que el usuario lo pida explícitamente.\n"
         "Distingue claramente hechos verificados, propuestas y acciones pendientes.\n"
         "Si el usuario expresa explícitamente una preferencia duradera, regla o hecho importante "
