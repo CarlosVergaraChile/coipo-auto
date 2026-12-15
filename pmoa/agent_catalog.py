@@ -16,3 +16,11 @@ TELEGRAM_AGENTS = ("auto", "system_info", "ollama", "codex", "gemini", "claude",
 BACKEND_PROVIDERS = ("gemini", "claude", "openai", "deepseek", "perplexity")
 
 PAPERCLIP_AGENTS = ("github-actions", "gemini", "codex", "playwright")
+
+
+CAPATAZ_REGISTERABLE_AGENTS = (
+    "antigravity", "gemini", "claude", "codex", "ollama_local",
+    "deepseek", "meta_ai", "work", "perplexity",
+)
+AUTO_EXECUTOR_PREFERENCE = ("ollama", "claude", "codex", "gemini")
+AGY_AGENTS = ("gemini", "claude")
