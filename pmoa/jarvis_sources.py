@@ -142,6 +142,7 @@ def capabilities(env=None):
         "groq": bool((env.get("GROQ_API_KEY") or "").strip()),
         "n8n": bool((env.get("N8N_WEBHOOK_URL") or "").strip()),
         "zapier": bool((env.get("ZAPIER_WEBHOOK_URL") or "").strip()),
+        "zapier_mcp": bool((env.get("ZAPIER_MCP_TOKEN") or "").strip()),
         "hubspot": bool((env.get("HUBSPOT_ACCESS_TOKEN") or "").strip()),
     }
 
