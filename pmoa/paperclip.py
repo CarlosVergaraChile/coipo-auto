@@ -1,3 +1,4 @@
+from pmoa import agent_catalog
 """Trusted local Paperclip board. GitHub owns admission, leases and final results."""
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -9,7 +10,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 PRIORITIES = ("critical", "high", "medium", "low")
 DEFAULT_API_URL = "http://127.0.0.1:3100/api"
-DEFAULT_AGENTS = ("github-actions", "gemini", "codex", "playwright")
+DEFAULT_AGENTS = agent_catalog.PAPERCLIP_AGENTS
 _LOOPBACK_OPENER = build_opener(ProxyHandler({}))
 
 

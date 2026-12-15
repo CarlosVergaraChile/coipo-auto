@@ -189,9 +189,9 @@ def _ollama_models(opener=None, timeout=2.0):
 
 
 def detect_executors(*, loopback_opener=None):
-    from pmoa import jarvis_mission
+    from pmoa import agent_catalog, jarvis_mission
 
-    executors = ["auto", "system_info", "repo_readonly", "mission_ops"]
+    executors = list(agent_catalog.LOCAL_EXECUTORS_BASE)
     caps = {
         "host": socket.gethostname(),
         "os": f"{platform.system()} {platform.release()}",

@@ -15,6 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 from urllib.request import ProxyHandler, Request, build_opener
 
+from pmoa import agent_catalog
 from pmoa import jarvis_mission
 from pmoa import jarvis_opportunities
 from pmoa import jarvis_sources
@@ -690,7 +691,7 @@ MCP_TOOLS = [
             "properties": {
                 "agent": {
                     "type": "string",
-                    "enum": ["auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly", "mission_ops"],
+                    "enum": list(agent_catalog.MCP_DISPATCH_AGENTS),
                     "default": "auto",
                     "description": "Ejecutor local en el Lenovo. 'system_info', 'ollama' y 'mission_ops' responden rápido.",
                 },
@@ -1320,7 +1321,7 @@ class McpGateway:
             if not prompt:
                 return self._tool_result({"ok": False, "error": "empty_prompt"}, is_error=True)
             agent = str(args.get("agent") or "auto").strip()
-            valid_agents = {"auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly", "mission_ops"}
+            valid_agents = set(agent_catalog.MCP_DISPATCH_AGENTS)
             if agent not in valid_agents:
                 return self._tool_result({"ok": False, "error": f"unsupported_agent: {agent}"}, is_error=True)
             work_class = str(args.get("work_class") or "ops").strip().lower()
