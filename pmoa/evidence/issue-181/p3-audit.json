@@ -1,0 +1,16 @@
+{
+  "run_id": "20261213",
+  "verdict": "passed",
+  "reason": "criteria_met",
+  "cross_check": "not_requested",
+  "verified_by": "pmoa.scripts.auditor.inspect_evidence",
+  "commit": "c5ee1cb73196eebf85ad4aff927052f50ccd0814",
+  "evidence": [
+    {
+      "criterion": 0,
+      "path": "implementation-report.json",
+      "sha256": "6bedac527294e780a5f0124e824b69a87ddce7defab419de0288a2d66e2f9fb4",
+      "commit": "c5ee1cb73196eebf85ad4aff927052f50ccd0814"
+    }
+  ]
+}

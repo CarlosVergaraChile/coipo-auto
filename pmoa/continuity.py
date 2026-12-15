@@ -326,6 +326,126 @@ class ContinuityCoordinator:
         self.save()
         return dict(merged)
 
+    def commitment_inventory(self, *, now_ts=None, include_github=False, github_issues=None):
+        """Return an auditable, prioritized view of tracked open commitments."""
+        now = float(self.clock() if now_ts is None else now_ts)
+        open_statuses = {"pending", "locked", "running", "in_progress", "assigned", "blocked",
+                         "interrupted_recoverable", "awaiting_verification", "paused",
+                         "deferred", "needs_approval", "escalated"}
+        inventory = []
+        for tid, task in self.state.get("tasks", {}).items():
+            status = task.get("status", "pending")
+            if status not in open_statuses:
+                continue
+            deadline = task.get("deadline_utc") or task.get("due_at_utc")
+            urgency = 0
+            if deadline:
+                try:
+                    due = datetime.fromisoformat(str(deadline).replace("Z", "+00:00"))
+                    delta_hours = (due.timestamp() - now) / 3600
+                    urgency = 100 if delta_hours < 0 else (80 if delta_hours <= 24 else (40 if delta_hours <= 168 else 0))
+                except (TypeError, ValueError, OverflowError):
+                    deadline = None
+            score = coipo_dispatcher.score_task(task) + urgency
+            inventory.append({
+                "id": str(tid),
+                "source": "continuity_registry",
+                "url": task.get("url"),
+                "title": task.get("title") or str(tid),
+                "status": "paused" if task.get("paused") else status,
+                "owner": task.get("owner"),
+                "next_action": task.get("next_action"),
+                "deadline_utc": deadline,
+                "economic_impact": task.get("economic_impact"),
+                "priority_score": score,
+                "priority_inputs": {
+                    "base_value": task.get("value", 0),
+                    "category": task.get("category"),
+                    "urgency_points": urgency,
+                },
+                "evidence": task.get("evidence"),
+                "blocker": task.get("blocker") or task.get("blocker_reason"),
+                "lease_id": task.get("lease_id"),
+            })
+        remote_status = "not_requested"
+        if include_github:
+            remote_status = "available"
+            if github_issues is None:
+                try:
+                    from pmoa import jarvis_github
+                    token = jarvis_github.github_token()
+                    if not token:
+                        remote_status, github_issues = "github_token_not_configured", []
+                    else:
+                        from pmoa.agent_mailbox import Mailbox
+                        mailbox = Mailbox(jarvis_github.github_repo(), token)
+                        github_issues = list(mailbox._pages("/issues?state=open&sort=created&direction=asc"))
+                except (OSError, RuntimeError, ValueError, TimeoutError):
+                    remote_status, github_issues = "github_read_failed", []
+            local_issue_numbers = {
+                str(task.get("source_issue_number") or task.get("github_issue_number") or tid)
+                for tid, task in self.state.get("tasks", {}).items()
+            }
+            priorities = {0: 1000, 1: 500, 2: 250, 3: 100}
+            for issue in github_issues or []:
+                if not isinstance(issue, dict) or issue.get("state") != "open" or "pull_request" in issue:
+                    continue
+                number = issue.get("number")
+                title = issue.get("title")
+                if type(number) is not int or number < 1 or not isinstance(title, str) or not title.strip():
+                    continue
+                if str(number) in local_issue_numbers:
+                    continue
+                labels = [
+                    label.get("name") for label in issue.get("labels", [])
+                    if isinstance(label, dict) and isinstance(label.get("name"), str)
+                ]
+                match = re.search(r"\bP([0-3])\b", " ".join([title, *labels]), re.IGNORECASE)
+                priority = int(match.group(1)) if match else None
+                assignees = issue.get("assignees") or []
+                due = (issue.get("milestone") or {}).get("due_on")
+                inventory.append({
+                    "id": f"issue-{number}",
+                    "source": "github_issue",
+                    "url": issue.get("html_url"),
+                    "title": title[:256],
+                    "status": "open",
+                    "owner": [a.get("login") for a in assignees if isinstance(a, dict) and a.get("login")],
+                    "labels": labels,
+                    "next_action": None,
+                    "deadline_utc": due,
+                    "economic_impact": None,
+                    "priority_score": priorities.get(priority, 0),
+                    "priority_inputs": {"priority_label": f"P{priority}" if priority is not None else None,
+                                        "economic_impact": "unknown", "urgency_points": 0},
+                    "evidence": None,
+                    "evidence_status": "not_fetched_from_issue",
+                    "blocker": "blocked_label" if any(label.casefold() == "blocked" for label in labels) else None,
+                    "lease_id": None,
+                })
+        inventory.sort(key=lambda item: (-item["priority_score"], item["deadline_utc"] or "9999", item["id"]))
+        improvement_count = sum(1 for item in inventory if item.get("priority_inputs", {}).get("category") == "continuous_improvement")
+        productive_count = sum(1 for item in inventory if item.get("priority_inputs", {}).get("category") == "revenue_deliverable")
+        classified_count = improvement_count + productive_count
+        return {
+            "generated_at_utc": _utc_now(now),
+            "source": "pmoa.continuity_registry.tasks_and_optional_github_issues",
+            "sources": {"continuity_registry": "available", "github_issues": remote_status},
+            "open_commitments": inventory,
+            "count": len(inventory),
+            "github_inventory_status": remote_status,
+            "allocation_target_pct": {"productive_commitments": 80, "continuous_improvement": 20},
+            "allocation_observed": {
+                "productive_commitments": productive_count,
+                "continuous_improvement": improvement_count,
+                "unclassified": len(inventory) - classified_count,
+                "classified_pct": {
+                    "productive_commitments": round(productive_count * 100 / classified_count, 1) if classified_count else None,
+                    "continuous_improvement": round(improvement_count * 100 / classified_count, 1) if classified_count else None,
+                },
+            },
+        }
+
     def assign_task(self, task_id, agent_id, *, ttl_seconds=300, request_id=None):
         """Acquire exclusive fenced lease for ``task_id`` under ``agent_id``."""
         tid = str(task_id)
@@ -428,6 +548,65 @@ class ContinuityCoordinator:
             self.save()
         return {"expired_leases_released": recovered_count, "recovered_task_ids": recovered_tasks}
 
+    def release_task(self, task_id, *, lease_id, fence, reason):
+        """Explicitly release a task lease and make the commitment recoverable."""
+        task = self.state.get("tasks", {}).get(str(task_id))
+        if not task or not isinstance(reason, str) or not reason.strip():
+            return False
+        if task.get("lease_id") != lease_id or task.get("fence") != fence:
+            return False
+        lease = self.heartbeats._state.get("leases", {}).get(lease_id)
+        previous_heartbeat = self.heartbeats._state.get("heartbeats", {}).get(lease.get("agent_id")) if lease else None
+        if not self.heartbeats.release_lease(lease_id, fence):
+            return False
+        if previous_heartbeat and previous_heartbeat.get("state") in {"blocked", "quota"}:
+            self.heartbeats.register_heartbeat(
+                lease["agent_id"], state=previous_heartbeat["state"],
+                ttl_seconds=previous_heartbeat.get("ttl_seconds", 60),
+                reason=previous_heartbeat.get("reason"),
+            )
+        task.update(
+            status="interrupted_recoverable",
+            previous_owner=task.get("owner"),
+            owner=None,
+            lease_id=None,
+            fence=None,
+            lease_release_reason=reason.strip()[:500],
+            recovered_at_utc=_utc_now(self.clock()),
+        )
+        self.save()
+        return True
+
+    def verify_and_close_task(self, task_id, *, evidence_root, commit_sha, run_id):
+        """Run the deterministic P3 auditor and close only on its passed receipt."""
+        task = self.state.get("tasks", {}).get(str(task_id))
+        if not task or task.get("paused") is True or task.get("status") in {"paused", "done", "completed"}:
+            return {"closed": False, "reason": "task_not_closable"}
+        if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
+            return {"closed": False, "reason": "invalid_commit"}
+        if not isinstance(run_id, (str, int)) or not str(run_id).isdigit():
+            return {"closed": False, "reason": "invalid_run_id"}
+        criteria = task.get("acceptance_criteria") or task.get("evidence_criteria") or []
+        from pmoa.scripts.auditor import audit_task
+        evidence, receipt = audit_task(Path(evidence_root).resolve(), criteria, commit_sha, str(run_id))
+        if receipt.get("verdict") != "passed":
+            task["verification"] = receipt
+            task["status"] = "awaiting_verification"
+            self.save()
+            return {"closed": False, "reason": "verification_failed"}
+        final_status = "needs_approval" if task.get("requires_approval") else "completed"
+        task.update(
+            status=final_status,
+            verified_by="pmoa.scripts.auditor.audit_task",
+            verification=receipt,
+            evidence=[dict(item) for item in evidence],
+            completed_at_utc=_utc_now(self.clock()),
+        )
+        self.save()
+        if final_status == "needs_approval":
+            return {"closed": False, "reason": "human_approval_required"}
+        return {"closed": True, "reason": "independent_verification_passed"}
+
     def select_provider(self, task, roster=None, *, now_iso=None, now_ts=None):
         """Route compatible non-critical tasks to local Ollama first; escalate critical work."""
         eval_ts = float(self.clock() if now_ts is None else now_ts)
@@ -466,22 +645,41 @@ class ContinuityCoordinator:
         return {"selected_agent": selected, "route": route, "mode": "cloud_authorized" if selected else "unassigned", "dispatch": plan}
 
     def reassign_blocked_tasks(self, roster=None, *, now_iso=None, now_ts=None):
-        """Reassign tasks held by blocked, quota-exhausted, or disconnected agents when safe."""
+        """Reassign only queued or explicitly/lease-recovered commitments.
+
+        An expired heartbeat is an unknown availability signal, never proof that
+        an in-flight commitment was abandoned. A live task lease always wins.
+        """
         eval_ts = float(self.clock() if now_ts is None else now_ts)
         eval_iso = now_iso or _utc_now(eval_ts)
         source_roster = roster if roster is not None else list(self.state.get("agents", {}).values())
-        statuses = {item["id"]: item["status"] for item in self.detect_disconnected_agents(source_roster, now_ts=eval_ts, now_iso=eval_iso)}
+        statuses = {
+            item["id"]: item["status"]
+            for item in self.detect_disconnected_agents(source_roster, now_ts=eval_ts, now_iso=eval_iso)
+        }
         hb_map = self.heartbeats._state.get("heartbeats", {})
+        active_task_leases = {
+            lease["task_id"] for lease in self.heartbeats._state.get("leases", {}).values()
+            if lease.get("expires_at_ts", 0) > eval_ts
+        }
 
         candidates = []
         skipped_locked = []
         for tid, task in sorted(self.state.get("tasks", {}).items()):
-            owner = task.get("owner")
             t_status = task.get("status")
-            needs_reassign = t_status == "interrupted_recoverable" or (
-                t_status in {"pending", "in_progress", "blocked"} and (not owner or statuses.get(owner) in {"blocked", "quota_exhausted", "disconnected"})
-            )
+            if t_status == "paused" or task.get("paused") is True:
+                skipped_locked.append({"task_id": tid, "reason": "commitment_paused"})
+                continue
+            needs_reassign = t_status in {"pending", "interrupted_recoverable"} and not task.get("owner")
             if not needs_reassign:
+                if t_status in {"in_progress", "blocked", "assigned"}:
+                    skipped_locked.append({
+                        "task_id": tid,
+                        "reason": "active_lease" if tid in active_task_leases else "explicit_release_or_lease_recovery_required",
+                    })
+                continue
+            if tid in active_task_leases:
+                skipped_locked.append({"task_id": tid, "reason": "active_lease"})
                 continue
             if task.get("scope_lock") and statuses.get(task["scope_lock"]) != "active":
                 skipped_locked.append({"task_id": tid, "scope_lock": task["scope_lock"], "reason": "strict_scope_isolation"})
@@ -500,10 +698,13 @@ class ContinuityCoordinator:
         for item in plan["assignments"]:
             tid, new_owner = item["task_id"], item["agent_id"]
             task = self.state["tasks"][tid]
-            old_owner = task.get("owner")
+            old_owner = task.get("owner") or task.get("previous_owner")
+            try:
+                self.assign_task(tid, new_owner, ttl_seconds=300, request_id=f"commitment:{tid}")
+            except OwnershipConflictError:
+                skipped_locked.append({"task_id": tid, "reason": "lease_conflict_deduplicated"})
+                continue
             task["previous_owner"] = old_owner
-            task["owner"] = new_owner
-            task["status"] = "assigned"
             reassigned.append({"task_id": tid, "from": old_owner, "to": new_owner})
 
         if reassigned:
@@ -527,6 +728,7 @@ class ContinuityCoordinator:
     ):
         """Record verifiable execution evidence aligned with LEEME_COIPO traceability."""
         tid = str(task_id)
+        persisted_status = "awaiting_verification" if status == "completed" else status
         entry = {
             "recorded_at_utc": _utc_now(self.clock()),
             "task_id": tid,
@@ -537,7 +739,7 @@ class ContinuityCoordinator:
             "result": result,
             "limitations": limitations,
             "next_decision": next_decision,
-            "status": status,
+            "status": persisted_status,
         }
         if test_summary is not None:
             entry["test_summary"] = test_summary
@@ -552,7 +754,7 @@ class ContinuityCoordinator:
                 "last_result": result,
                 "limitations": limitations,
                 "next_decision": next_decision,
-                "status": status,
+                "status": persisted_status,
                 "progress_pct": progress_pct,
             }
         )
@@ -630,6 +832,8 @@ def main(argv=None):
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--self-test", action="store_true")
     group.add_argument("--status", action="store_true")
+    group.add_argument("--commitments", action="store_true")
+    parser.add_argument("--github", action="store_true", help="Include all open GitHub Issues using existing read access")
     group.add_argument("--verify-restore", metavar="BACKUP_DIR")
     args = parser.parse_args(argv)
 
@@ -641,6 +845,9 @@ def main(argv=None):
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0 if report["ok"] else 1
     coord = ContinuityCoordinator(args.registry)
+    if args.commitments:
+        print(json.dumps(coord.commitment_inventory(include_github=args.github), indent=2, sort_keys=True))
+        return 0
     print(
         json.dumps(
             {
