@@ -167,7 +167,7 @@ class JarvisServerTest(unittest.TestCase):
         self.app.ask_fn = lambda *a, **kw: 1 / 0
         status, data = self.app.handle_ask({"prompt": "pendientes"})
         self.assertEqual(status, 200)
-        self.assertIn("ISSUE-53", data["result"]["answer"])
+        self.assertIn("Estado actual", data["result"]["answer"])
 
     def test_login_ask_auto_memory_crud_and_cors(self):
         status, _, bad = self.request_json("POST", "/api/login", {"passcode": "incorrecta"})
