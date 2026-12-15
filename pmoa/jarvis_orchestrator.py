@@ -93,6 +93,15 @@ def _call_deepseek(prompt, system_instruction, env, transport=urlopen):
     return {"provider": f"DeepSeek ({model})", "text": text.strip()}
 
 
+def ask_deepseek(prompt, system_instruction, env=None, transport=urlopen):
+    """Public wrapper to use DeepSeek as a text-only ask provider."""
+    env = os.environ if env is None else env
+    res = _call_deepseek(prompt, system_instruction, env, transport=transport)
+    if not res:
+        return None
+    return (res.get("text") or "").strip() or None
+
+
 def _call_perplexity(prompt, system_instruction, env, transport=urlopen):
     key = (env.get("PERPLEXITY_API_KEY") or "").strip()
     if not key:

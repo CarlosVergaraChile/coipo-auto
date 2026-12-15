@@ -1,0 +1,18 @@
+"""Single source of truth for COIPO/JARVIS agent and executor names."""
+
+COORDINATION_AGENTS = (
+    "JARVIS", "Dot", "ChatGPT", "Codex", "Gemini CLI", "Gemini", "Claude",
+    "Harvest", "DeepSeek", "Grok", "Manus", "Ollama", "OpenHands", "Playwright", "GitHub Actions",
+)
+AGENT_NAMES = {name.lower().replace(" ", "-"): name for name in COORDINATION_AGENTS}
+
+LOCAL_EXECUTORS_BASE = ("auto", "system_info", "repo_readonly", "mission_ops")
+LOCAL_EXECUTORS_OPTIONAL = ("ollama", "codex", "gemini", "claude")
+LOCAL_EXECUTORS = LOCAL_EXECUTORS_BASE + LOCAL_EXECUTORS_OPTIONAL
+
+MCP_DISPATCH_AGENTS = ("auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly", "mission_ops")
+TELEGRAM_AGENTS = ("auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly")
+
+BACKEND_PROVIDERS = ("gemini", "claude", "openai", "deepseek", "perplexity")
+
+PAPERCLIP_AGENTS = ("github-actions", "gemini", "codex", "playwright")

@@ -5,8 +5,9 @@ import json
 import os
 import time
 from urllib.request import Request, urlopen
+from pmoa import agent_catalog
 
-SUPPORTED_TASK_AGENTS = {"auto", "system_info", "ollama", "codex", "gemini", "claude", "repo_readonly"}
+SUPPORTED_TASK_AGENTS = set(agent_catalog.TELEGRAM_AGENTS)
 MAX_TELEGRAM_TEXT = 4000
 
 

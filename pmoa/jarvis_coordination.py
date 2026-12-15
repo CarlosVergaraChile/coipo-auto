@@ -7,13 +7,10 @@ import re
 import time
 from urllib.parse import quote
 
-from pmoa import jarvis_github
+from pmoa import agent_catalog, jarvis_github
 
-AGENTS = (
-    "JARVIS", "Dot", "ChatGPT", "Codex", "Gemini CLI", "Gemini", "Claude",
-    "Harvest", "DeepSeek", "Grok", "Manus", "Ollama", "OpenHands", "Playwright", "GitHub Actions",
-)
-AGENT_NAMES = {name.lower().replace(" ", "-"): name for name in AGENTS}
+AGENTS = agent_catalog.COORDINATION_AGENTS
+AGENT_NAMES = agent_catalog.AGENT_NAMES
 MODES = {"OFF", "AUTO", "ON"}
 
 

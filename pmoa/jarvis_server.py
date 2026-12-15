@@ -534,6 +534,17 @@ class JarvisApp:
             except Exception:
                 reply = None
         if not reply:
+            allow_deepseek = str(self.env.get("JARVIS_ALLOW_DEEPSEEK_ASK", "")).lower() in ("1", "true", "yes")
+            if allow_deepseek and (self.env.get("DEEPSEEK_API_KEY") or "").strip():
+                instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
+                try:
+                    answer = jarvis_orchestrator.ask_deepseek(prompt, instruction, env=self.env)
+                    if answer:
+                        reply = answer
+                        mode = "deepseek"
+                except Exception:
+                    reply = None
+        if not reply:
             reply = jarvis_console.local_answer(prompt, decisions, work_items, self.github_configured() and not error)
         learned_entries = []
         if learned_pairs:
