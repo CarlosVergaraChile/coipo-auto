@@ -1,0 +1,37 @@
+herramienta,capacidad,estado,evidencia,licencia_verificada,costo_verificado
+JARVIS Cloud Run,orquestacion,operativo,status MCP 2026-12-17 23:19 UTC,pendiente,pendiente
+Lenovo workers,ejecucion,offline,0/3,pendiente,pendiente
+GitHub,control,operativo,creacion rama verificada,pendiente,pendiente
+Drive,conocimiento,documentado,fuentes Gemini,pendiente,pendiente
+Hostinger,hosting,documentado,sitios existentes,pendiente,pendiente
+HubSpot,CRM,pendiente,conector separado; JARVIS false,pendiente,pendiente
+DuckDB,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+DuckDB-Wasm,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Pandera,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Splink,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+PyOD,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+StatsForecast,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+SimPy,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+OR-Tools,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+HiGHS,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Docling,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Presidio,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+DoWhy,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+PM4Py,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+EconML,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+LightGBM,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+QGIS,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+PostGIS,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+OSRM,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+QuantLib,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+numpy-financial,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Ollama,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+llama.cpp,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Metabase,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Superset,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+n8n,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+LangGraph,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+WooCommerce,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Tutor LMS,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+Flow Sandbox,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
+OBS Studio,candidato,identificado,sin prueba en esta entrega,pendiente,pendiente
