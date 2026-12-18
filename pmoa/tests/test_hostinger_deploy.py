@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
@@ -62,9 +63,40 @@ printf 200
 
     def test_confirmation_and_route_are_required(self):
         self.assertEqual(deploy.check_request("finanzas/", "true"), "finanzas")
+        self.assertEqual(deploy.check_request("portfolio/", "true"), "portfolio")
         for route, confirmed in [("finanzas/", "false"), ("../finanzas", "true"), ("/", "true")]:
             with self.subTest(route=route, confirmed=confirmed), self.assertRaises(deploy.Blocked):
                 deploy.check_request(route, confirmed)
+
+    def test_portfolio_packages_the_static_index(self):
+        source = self.root / "portfolio-source"
+        portfolio = source / "portfolio"
+        portfolio.mkdir(parents=True)
+        (portfolio / "index.html").write_text("<!doctype html><title>IDG</title>")
+        archive = self.root / "portfolio.tar"
+
+        deploy.package(source, "portfolio", archive)
+
+        with tarfile.open(archive) as package:
+            self.assertEqual(package.getnames(), ["index.html"])
+            self.assertEqual(package.extractfile("index.html").read(), b"<!doctype html><title>IDG</title>")
+
+    def test_portfolio_route_is_activated_and_verified(self):
+        self.route = "portfolio"
+        self.probes = deploy.ROUTES[self.route][1]
+        portfolio = self.source / self.route
+        portfolio.mkdir(parents=True)
+        (portfolio / "index.html").write_text("<!doctype html><title>IDG</title>")
+        self.tar = self.root / "portfolio.tar"
+        self.digest = deploy.package(self.source, self.route, self.tar)
+        self.live = self.web / self.route
+
+        code, result = self.transaction("ok")
+
+        self.assertEqual(code, 0)
+        self.assertEqual(result["outcome"], "success")
+        self.assertEqual(result["http_probe"], "index.html")
+        self.assertEqual((self.live / "index.html").read_text(), "<!doctype html><title>IDG</title>")
 
     def test_success_keeps_verified_backup_and_existing_files(self):
         existing = self.live / "novis/retained.txt"

@@ -14,6 +14,7 @@ on:
           - salmon/
           - finanzas/
           - cartera/
+          - portfolio/
       approved_sha:
         description: Commit SHA on coipo-auto main approved for publication (merged PR labeled pmoa:production-approved whose body contains HOSTINGER_SOURCE_SHA=<vars.HOSTINGER_SOURCE_SHA>)
         required: true
