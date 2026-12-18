@@ -20,6 +20,7 @@ ROUTES = {
     "salmon": ("salmon", ("index.html",)),
     "finanzas": ("finanzas", ("novis/novis_v16.html", "equifax/index.html")),
     "cartera": ("index.html", ("index.html",)),
+    "portfolio": ("portfolio", ("index.html",)),
     "jarvis": ("jarvis", ("index.html", "styles.css", "app.js")),
 }
 JARVIS_ORIGIN = "https://carlosvergaradelrio.online"

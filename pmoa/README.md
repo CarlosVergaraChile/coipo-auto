@@ -12,7 +12,7 @@ La comprobación cruzada con Gemini es opcional. Requiere la etiqueta `pmoa:audi
 
 ## Workflow manual de Hostinger
 
-Selecciona una ruta administrada y activa `confirm_production` para autorizar el despliegue. El job usa el entorno `hostinger-production`. La configuración pertenece a ese entorno.
+Selecciona una ruta administrada y activa `confirm_production` para autorizar el despliegue. El job usa el entorno `hostinger-production`. La configuración pertenece a ese entorno. La ruta `portfolio/` publica el `portfolio/index.html` del commit fijado en `cartera-staging`.
 
 | Ajuste | Valor esperado |
 |---|---|

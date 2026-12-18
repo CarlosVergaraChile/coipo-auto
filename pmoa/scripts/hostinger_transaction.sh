@@ -51,7 +51,7 @@ trap finish EXIT
 trap 'exit 1' HUP INT TERM
 
 case "$route" in
-    noviseye|idiem|healtheye-preview|salmon|finanzas|cartera) ;;
+    noviseye|idiem|healtheye-preview|salmon|finanzas|cartera|portfolio) ;;
     jarvis)
         [[ "$origin" == https://carlosvergaradelrio.online ]]
         [[ "$web" == "$HOME/domains/carlosvergaradelrio.online/public_html" ]]
