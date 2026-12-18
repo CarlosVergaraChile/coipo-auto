@@ -550,8 +550,20 @@ class LocalTaskExecutor:
             }
 
     def _run_ollama(self, task_id, prompt, models, timeout_s):
+        # Explicit model selector in the first line; preserve legacy default.
+        requested = None
+        if prompt.startswith("MODEL: "):
+            selector, _, prompt = prompt.partition("\n")
+            requested = selector[len("MODEL: "):].strip()
+            if requested not in models:
+                return {
+                    "status": "failed", "executor_used": "ollama",
+                    "exit_code": 1, "output": "", "stderr": "",
+                    "error": f"ollama_model_unavailable: {requested}",
+                    "result_sha256": _sha256_result(task_id, "failed", ""),
+                }
         preferred = ("qwen2.5:1.5b", "qwen2.5:0.5b", "llama3.2:1b")
-        model = next((m for m in preferred if m in models), None)
+        model = requested or next((m for m in preferred if m in models), None)
         if not model:
             model = models[0] if models else "qwen2.5:1.5b"
         body = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
