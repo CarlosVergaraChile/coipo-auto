@@ -1,0 +1,52 @@
+name: Loss audit pilot 224 (DuckDB)
+
+on:
+  push:
+    paths:
+      - "pilots/loss_audit_224/**"
+      - "docs/capabilities/registry.csv"
+      - ".github/workflows/loss-audit-pilot-224.yml"
+  pull_request:
+    paths:
+      - "pilots/loss_audit_224/**"
+      - "docs/capabilities/registry.csv"
+      - ".github/workflows/loss-audit-pilot-224.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install DuckDB (MIT)
+        run: python -m pip install --disable-pip-version-check "duckdb>=1.0"
+
+      - name: Run unit & DuckDB/SQLite parity tests
+        run: python -m unittest discover -s pilots/loss_audit_224 -v
+
+      - name: Verify CLI execution with DuckDB engine and thresholds
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          out = subprocess.check_output(
+              ["python", "-m", "pilots.loss_audit_224.audit_engine", "--engine", "duckdb"],
+              text=True,
+          )
+          data = json.loads(out)
+          assert data["engine_used"] == "duckdb", data
+          assert data["duckdb_version"], data
+          assert data["overall"]["precision"] >= 0.95, data["overall"]
+          assert data["overall"]["recall"] >= 0.95, data["overall"]
+          assert data["overall"]["false_positive_rate"] <= 0.02, data["overall"]
+          print("CI PASS:", data["engine_used"], data["duckdb_version"], data["overall"])
+          PY

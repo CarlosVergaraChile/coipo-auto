@@ -1,0 +1,137 @@
+{
+  "pilot": "COIPO-224-LOSS-AUDIT",
+  "synthetic": true,
+  "seed": 20261219,
+  "engine_used": "duckdb",
+  "engine_version": "2.0.1",
+  "duckdb_version": "2.0.1",
+  "row_counts": {
+    "contracts": 40,
+    "purchase_orders": 876,
+    "invoices_receipts": 862
+  },
+  "metrics_by_rule": {
+    "DUPLICATE_INVOICE": {
+      "findings_count": 10,
+      "expected_count": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 852,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "detected_recoverable_clp": 11630600,
+      "true_recoverable_clp": 11630600
+    },
+    "SPLIT_ORDER_THRESHOLD": {
+      "findings_count": 8,
+      "expected_count": 8,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "tn": 868,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "detected_recoverable_clp": 76852500,
+      "true_recoverable_clp": 76852500
+    },
+    "PRICE_OUTLIER": {
+      "findings_count": 12,
+      "expected_count": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 850,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "detected_recoverable_clp": 4294895,
+      "true_recoverable_clp": 4294895
+    },
+    "QTY_OVERBILLING": {
+      "findings_count": 10,
+      "expected_count": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 852,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "detected_recoverable_clp": 12792500,
+      "true_recoverable_clp": 12792500
+    },
+    "EXPIRED_CONTRACT_BILLING": {
+      "findings_count": 10,
+      "expected_count": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 852,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "detected_recoverable_clp": 1090900,
+      "true_recoverable_clp": 1090900
+    }
+  },
+  "overall": {
+    "total_findings": 50,
+    "total_expected": 50,
+    "tp": 50,
+    "fp": 0,
+    "fn": 0,
+    "tn": 4274,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "detected_recoverable_clp": 106661395,
+    "true_recoverable_clp": 106661395
+  },
+  "manifest_sha256": "20d24917da058d895df95c38d3e75f1553aba10bfb76d74c4d554fb51196aa1c",
+  "findings_sample_keys": {
+    "DUPLICATE_INVOICE": [
+      "INV-DUP-001",
+      "INV-DUP-002",
+      "INV-DUP-003",
+      "INV-DUP-004",
+      "INV-DUP-005"
+    ],
+    "SPLIT_ORDER_THRESHOLD": [
+      "PROV-011|SKU-011|PO-SPL-01-0",
+      "PROV-012|SKU-012|PO-SPL-02-0",
+      "PROV-013|SKU-013|PO-SPL-03-0",
+      "PROV-014|SKU-014|PO-SPL-04-0",
+      "PROV-015|SKU-015|PO-SPL-05-0"
+    ],
+    "PRICE_OUTLIER": [
+      "INV-PRC-001",
+      "INV-PRC-002",
+      "INV-PRC-003",
+      "INV-PRC-004",
+      "INV-PRC-005"
+    ],
+    "QTY_OVERBILLING": [
+      "INV-QTY-001",
+      "INV-QTY-002",
+      "INV-QTY-003",
+      "INV-QTY-004",
+      "INV-QTY-005"
+    ],
+    "EXPIRED_CONTRACT_BILLING": [
+      "INV-EXP-001",
+      "INV-EXP-002",
+      "INV-EXP-003",
+      "INV-EXP-004",
+      "INV-EXP-005"
+    ]
+  }
+}
