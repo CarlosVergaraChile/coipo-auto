@@ -1,0 +1,32 @@
+name: Loss audit web pilot 224 (Node parity)
+
+on:
+  push:
+    paths:
+      - "pilots/loss_audit_224_web/**"
+      - "docs/architecture/VISION_REUSE_MATRIX_224.md"
+      - ".github/workflows/loss-audit-web-224.yml"
+  pull_request:
+    paths:
+      - "pilots/loss_audit_224_web/**"
+      - "docs/architecture/VISION_REUSE_MATRIX_224.md"
+      - ".github/workflows/loss-audit-web-224.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run offline parity, negative control, and security tests
+        run: node pilots/loss_audit_224_web/test_web_parity.mjs
