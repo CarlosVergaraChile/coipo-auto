@@ -20,3 +20,22 @@ class TestRelay(unittest.TestCase):
         self.assertFalse(valid_parent_lease(t,"w","l",10))
         self.assertFalse(valid_parent_lease(t,"x","l",9))
         self.assertFalse(valid_parent_lease(t|dict(status="queued"),"w","l",9))
+
+    def test_seed_to_finish(self):
+        from pmoa.jarvis_relay_pilot import seed_pilot
+        s={}
+        with self.assertRaises(ValueError): seed_pilot(s,0)
+        k=seed_pilot(s,0,authorized=True,local_executor_verified=True)
+        self.assertEqual(seed_pilot(s,1,authorized=True,local_executor_verified=True),k)
+        p=s["tasks"][k]
+        p.update(status="running",worker_id="w",lease_id="l",leased_until_ts=10)
+        self.assertTrue(valid_parent_lease(p,"w","l",2))
+        p.update(status="completed",exit_code=0,output="COIPO_RELAY_OK")
+        child=enqueue_successor(s,p,2)
+        c=s["tasks"][child]
+        c.update(status="running",worker_id="w2",lease_id="l2",leased_until_ts=20)
+        self.assertTrue(valid_parent_lease(c,"w2","l2",3))
+        c.update(status="completed",exit_code=0,output="COIPO_RELAY_DONE")
+        self.assertIsNone(enqueue_successor(s,c,3))
+        self.assertEqual(len(s["tasks"]),2)
+        self.assertTrue(all(t["status"]=="completed" for t in s["tasks"].values()))
