@@ -1219,6 +1219,10 @@ class McpGateway:
             if task.get("lease_id") and lease_id and task.get("lease_id") != lease_id:
                 return (409, {"ok": False, "error": "lease_mismatch"}), False
 
+            from pmoa.jarvis_relay_pilot import valid_parent_lease, enqueue_successor
+            if task.get("relay_plan") and not valid_parent_lease(task, worker_id, lease_id, now):
+                return (409, {"ok": False, "error": "invalid_relay_lease"}), False
+
             output_text = str(body.get("output") or "")
             stderr_text = str(body.get("stderr") or "")
             error_text = str(body.get("error") or "") if body.get("error") else None
@@ -1245,7 +1249,8 @@ class McpGateway:
                 state["workers"][worker_id]["status"] = "idle"
                 state["workers"][worker_id]["last_heartbeat_ts"] = now
                 state["workers"][worker_id]["last_heartbeat_utc"] = utc_now()
-            return (200, {"ok": True, "task_id": task_id, "status": status, "result_sha256": digest}), True
+            successor = enqueue_successor(state, task, now)
+            return (200, {"ok": True, "task_id": task_id, "status": status, "result_sha256": digest, "successor_task_id": successor}), True
 
         code, payload = self.relay.mutate(complete_fn, persist=True)
         return code, payload
