@@ -1,0 +1,17 @@
+name: JARVIS2 relay pilot
+on:
+  push:
+    branches: [jarvis2-relay-pilot]
+    paths: ['pmoa/jarvis_relay_pilot.py', 'pmoa/jarvis_mcp.py', 'pmoa/test_jarvis_relay_pilot.py', '.github/workflows/jarvis2-relay-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m py_compile pmoa/jarvis_mcp.py
+      - run: python3 -m unittest -v pmoa.test_jarvis_relay_pilot
