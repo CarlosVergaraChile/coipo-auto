@@ -220,6 +220,7 @@ def detect_executors(*, loopback_opener=None):
     if agy:
         executors.extend(agent_catalog.AGY_AGENTS)
         caps["agy_path"] = agy
+    caps["stateless_executors"] = [e for e in executors if e != "auto"]
     return executors, caps
 
 
@@ -401,6 +402,17 @@ class LocalTaskExecutor:
             }
         if result.get("status") == "failed":
             self.invalidate_executor_cache()
+        cp = task.get("context_checkpoint")
+        has_tools = "allowed_tools" in task and isinstance(task.get("allowed_tools"), list)
+        if isinstance(cp, dict) or has_tools:
+            meta = result.get("metadata")
+            if not isinstance(meta, dict):
+                meta = {}
+                result["metadata"] = meta
+            if isinstance(cp, dict) and cp.get("sha256"):
+                meta["context_checkpoint_sha256"] = str(cp["sha256"])
+            if has_tools:
+                meta["allowed_tools"] = list(task["allowed_tools"])
         return result
 
     def _choose_auto_executor(self, prompt: str, executors: list) -> str:
@@ -589,6 +601,14 @@ class LocalTaskExecutor:
                     "model": model,
                     "elapsed_seconds": round(time.time() - t0, 3),
                     "eval_count": data.get("eval_count"),
+                    "prompt_eval_count": data.get("prompt_eval_count"),
+                    "total_tokens": (
+                        data.get("prompt_eval_count") + data.get("eval_count")
+                        if isinstance(data.get("prompt_eval_count"), int)
+                        and isinstance(data.get("eval_count"), int)
+                        else None
+                    ),
+                    "fresh_session": True,
                 },
                 "result_sha256": _sha256_result(task_id, "completed", out),
             }

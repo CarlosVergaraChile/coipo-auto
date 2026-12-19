@@ -875,6 +875,42 @@ MCP_TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "jarvis_route_context",
+        "title": "Planificar Enrutamiento Dinámico y Relevo de Contexto",
+        "description": (
+            "Evalúa en modo solo lectura el selector dinámico de proveedores/herramientas mínimas, "
+            "regla de rollover al 70% y sobre de relevo verificable (fresh_session o manual_handoff) "
+            "sobre los workers online actuales, sin mutar permisos ni generar gasto."
+        ),
+        "annotations": {"readOnlyHint": True},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "task_class": {
+                    "type": "string",
+                    "enum": ["analysis", "code", "research", "document", "audit", "repo_inspect", "ops"],
+                },
+                "authorized_tools": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "default": [],
+                },
+                "switches": {
+                    "type": "object",
+                    "default": {},
+                },
+                "used_tokens": {"type": ["integer", "null"]},
+                "limit_tokens": {"type": ["integer", "null"]},
+                "boundary": {"type": "boolean", "default": False},
+                "context_failure": {"type": "boolean", "default": False},
+                "checkpoint_state": {"type": "object"},
+                "target_provider": {"type": "string"},
+            },
+            "required": ["task_class"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -1250,10 +1286,68 @@ class McpGateway:
                 state["workers"][worker_id]["last_heartbeat_ts"] = now
                 state["workers"][worker_id]["last_heartbeat_utc"] = utc_now()
             successor = enqueue_successor(state, task, now)
-            return (200, {"ok": True, "task_id": task_id, "status": status, "result_sha256": digest, "successor_task_id": successor}), True
+            resp_payload = {
+                "ok": True,
+                "task_id": task_id,
+                "status": status,
+                "result_sha256": digest,
+                "successor_task_id": successor,
+            }
+            if successor and successor in state.get("tasks", {}):
+                succ_task = state["tasks"][successor]
+                resp_payload["successor_session_mode"] = succ_task.get("session_mode")
+                succ_cp = succ_task.get("context_checkpoint")
+                if isinstance(succ_cp, dict):
+                    resp_payload["successor_checkpoint_sha256"] = succ_cp.get("sha256")
+            return (200, resp_payload), True
 
         code, payload = self.relay.mutate(complete_fn, persist=True)
         return code, payload
+
+    def seed_isolated_relay_pilot(
+        self,
+        *,
+        authorized=False,
+        task_id="RELAY-PILOT-001",
+        task_class="analysis",
+        authorized_tools=(),
+        provider_switches=None,
+        goal=None,
+        require_live_provider=True,
+    ):
+        """Server-side isolated seed gate; blocked on GCS-backed production relay."""
+        if authorized is not True:
+            raise ValueError("pilot_authorization_required")
+        if self.relay.bucket:
+            raise ValueError("isolated_pilot_blocked_on_gcs_relay")
+
+        from pmoa import jarvis_context_routing, jarvis_relay_pilot
+
+        def seed_fn(state, now):
+            profiles = jarvis_context_routing.profiles_from_workers(
+                state.get("workers") or {}, now_ts=now
+            )
+            ollama_prof = next((p for p in profiles if p["id"] == "ollama"), None)
+            if not ollama_prof or not ollama_prof["available"]:
+                return (None, None), False
+            tid = jarvis_relay_pilot.seed_pilot(
+                state,
+                now,
+                authorized=True,
+                local_executor_verified=True,
+                task_id=task_id,
+                task_class=task_class,
+                authorized_tools=authorized_tools,
+                provider_switches=provider_switches,
+                goal=goal,
+                require_live_provider=require_live_provider,
+            )
+            return (tid, dict(state["tasks"][tid])), True
+
+        tid, task_dict = self.relay.mutate(seed_fn, persist=True)
+        if not tid:
+            raise RuntimeError("no_verified_idle_ollama_worker")
+        return tid, task_dict
 
     # ---- MCP JSON-RPC 2.0 (/mcp) ----
 
@@ -1586,6 +1680,60 @@ class McpGateway:
                 "dedup_key": args.get("dedup_key") or f"mission:{cmd}",
             }
             return self._call_tool("jarvis_dispatch_task", dispatch_args)
+
+        if name == "jarvis_route_context":
+            from pmoa import jarvis_context_routing
+
+            task_class = str(args.get("task_class") or "").strip()
+            authorized_tools = list(args.get("authorized_tools") or [])
+            switches = args.get("switches") if isinstance(args.get("switches"), dict) else {}
+            state = self.relay.read(max_age=2.0)
+            workers = [self._enrich_worker(w, now_ts) for w in state.get("workers", {}).values()]
+            profiles = jarvis_context_routing.profiles_from_workers({"workers": workers}, now_ts=now_ts)
+            try:
+                selected = jarvis_context_routing.select(
+                    task_class,
+                    profiles,
+                    authorized_tools,
+                    switches=switches,
+                )
+            except ValueError as exc:
+                return self._tool_result({"ok": False, "error": str(exc)}, is_error=True)
+
+            should_rollover = jarvis_context_routing.rollover(
+                args.get("used_tokens"),
+                args.get("limit_tokens"),
+                boundary=bool(args.get("boundary")),
+                context_failure=bool(args.get("context_failure")),
+            )
+            cp_state = args.get("checkpoint_state")
+            handoff = None
+            if isinstance(cp_state, dict):
+                try:
+                    cp = jarvis_context_routing.checkpoint(cp_state)
+                except ValueError as exc:
+                    return self._tool_result({"ok": False, "error": str(exc)}, is_error=True)
+                target_id = str(args.get("target_provider") or "").strip()
+                if target_id:
+                    target_prof = next(
+                        (p for p in profiles if p["id"] == target_id),
+                        {"id": target_id, "fresh_session": False},
+                    )
+                    handoff = jarvis_context_routing.build_handoff(cp, target_prof, selected_tools=())
+                elif selected is not None:
+                    sel_prof = next(p for p in profiles if p["id"] == selected["provider"])
+                    handoff = jarvis_context_routing.build_handoff(
+                        cp, sel_prof, selected_tools=selected["tools"]
+                    )
+            return self._tool_result({
+                "ok": True,
+                "task_class": task_class,
+                "selected": selected,
+                "rollover_recommended": should_rollover,
+                "profiles": profiles,
+                "handoff": handoff,
+                "server_time_utc": utc_now(),
+            })
 
         return self._tool_result({"ok": False, "error": f"unknown_tool: {name}"}, is_error=True)
 
