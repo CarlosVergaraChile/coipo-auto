@@ -1,0 +1,44 @@
+{
+  "pilot": "COIPO-224-LOSS-AUDIT-WEB",
+  "parity_vs_duckdb_2_0_1": "EXACT_PASS",
+  "row_counts": {
+    "contracts": 40,
+    "purchase_orders": 876,
+    "invoices_receipts": 862
+  },
+  "total_findings": 50,
+  "total_recoverable_clp": 106661395,
+  "metrics_by_rule": {
+    "DUPLICATE_INVOICE": {
+      "findings_count": 10,
+      "detected_recoverable_clp": 11630600
+    },
+    "SPLIT_ORDER_THRESHOLD": {
+      "findings_count": 8,
+      "detected_recoverable_clp": 76852500
+    },
+    "PRICE_OUTLIER": {
+      "findings_count": 12,
+      "detected_recoverable_clp": 4294895
+    },
+    "QTY_OVERBILLING": {
+      "findings_count": 10,
+      "detected_recoverable_clp": 12792500
+    },
+    "EXPIRED_CONTRACT_BILLING": {
+      "findings_count": 10,
+      "detected_recoverable_clp": 1090900
+    }
+  },
+  "clean_control_findings": 0,
+  "html_bytes": 215367,
+  "html_sha256": "2175726f5d5603e0d118f17b192b06fc9bd394055da27929907d8e9ce22f6bdd",
+  "security_invariants": {
+    "external_scripts": 0,
+    "cdn_urls": 0,
+    "fetch_calls": 0,
+    "inline_favicon": true,
+    "xss_escape_ok": true,
+    "csv_injection_neutralized": true
+  }
+}
