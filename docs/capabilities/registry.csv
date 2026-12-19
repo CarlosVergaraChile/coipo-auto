@@ -1,0 +1,37 @@
+herramienta,familia,capacidad,estado,version_verificada,licencia_verificada,costo_incremental,evidencia,productos_beneficiados
+JARVIS Cloud Run,orquestacion,orquestacion,operativo,pendiente,pendiente,pendiente,status MCP 2026-12-17 23:19 UTC,COIPO/JARVIS
+Lenovo workers,ejecucion,ejecucion,operativo,local worker Windows,pendiente,0 USD (hardware propio),online en sesiones 2026-12-19 (baseline 2026-12-17 era offline 0/3),COIPO/JARVIS
+GitHub,control,control,operativo,hosted,SaaS propietario (free tier),0 USD (plan actual),creacion rama/PR/Actions verificada,Todos
+Drive,conocimiento,conocimiento,documentado,Google Workspace,SaaS propietario,pendiente,fuentes y entregables privados,Todos
+Hostinger,hosting,hosting,documentado,plan existente,SaaS propietario,0 USD incremental (prepago),sitios existentes ingenieriadegestion.cl,Portafolio/Demos
+HubSpot,CRM,CRM,pendiente,pendiente,SaaS propietario (free/pago),pendiente,conector separado; JARVIS false,Comercial
+DuckDB,analitica_sql,motor_sql_embebido,probado,2.0.1,MIT,0 USD,pilots/loss_audit_224 (unittest + paridad SQLite3 + CI),Auditoría pérdidas Salud/Acuicultura/Logística
+DuckDB-Wasm,analitica_sql,sql_en_navegador,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Demos CSV locales sin backend
+Pandera,calidad_datos,validacion_esquemas,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Ingesta datos Salud/REM/compras
+Splink,calidad_datos,deduplicacion_entidades,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Auditoría proveedores/convenios
+PyOD,anomalias_ml,deteccion_anomalias,identificado,pendiente,BSD-2-Clause,0 USD,sin prueba en esta entrega,Auditoría compras y prestaciones
+StatsForecast,pronostico,series_temporales,identificado,pendiente,Apache-2.0,0 USD,sin prueba en esta entrega,HealthEye/AquaEye/demanda
+SimPy,simulacion,simulacion_eventos_discretos,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,HealthEye/PostalEye
+OR-Tools,optimizacion,optimizacion_combinatoria,identificado,pendiente,Apache-2.0,0 USD,sin prueba en esta entrega,Programación turnos/rutas/pabellones
+HiGHS,optimizacion,solver_milp_lp,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Optimización prescriptiva transversal
+Docling,documental,extraccion_pdf_tablas,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Ingesta licitaciones y contratos
+Presidio,privacidad,desidentificacion_pii,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega (adaptar RUT Chile),Ley 21.719 transversal
+DoWhy,causalidad,inferencia_causal,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Evaluación de impacto Salud/Operaciones
+PM4Py,procesos,mineria_procesos,identificado,pendiente,Apache-2.0 (verificar modulos AGPL),0 USD (nucleo abierto),sin prueba en esta entrega,Flujos clínicos y administrativos
+EconML,causalidad,efectos_tratamiento_heterogeneos,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Evaluación intervenciones
+LightGBM,ml_tabular,clasificacion_regresion,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Scoring riesgo operacional
+QGIS,geoespacial,sig_escritorio,identificado,pendiente,GPL-2.0-or-later,0 USD,sin prueba en esta entrega,Data Centers / Salud territorial
+PostGIS,geoespacial,bd_espacial,identificado,pendiente,GPL-2.0-or-later,0 USD,sin prueba en esta entrega,Rutas y cobertura regional
+OSRM,geoespacial,enrutamiento_vial,identificado,pendiente,BSD-2-Clause,0 USD,sin prueba en esta entrega,PostalEye / logística
+QuantLib,finanzas,valoracion_financiera,identificado,pendiente,BSD-3-Clause,0 USD,sin prueba en esta entrega,Evaluación CAPEX/cobertura
+numpy-financial,finanzas,flujos_van_tir,identificado,pendiente,BSD-3-Clause,0 USD,sin prueba en esta entrega,BodegaCapex / Pre-CAPEX
+Ollama,ia_local,inferencia_llm_local,documentado,local 127.0.0.1:11434,MIT,0 USD (hardware propio),verificado aparte en pilotes locales; fuera de scope #224,Preclasificación JSON determinista
+llama.cpp,ia_local,inferencia_llm_cpp,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Alternativa inferencia local
+Metabase,bi,tableros_bi,identificado,pendiente,AGPL-3.0 (OSS),0 USD (self-host),sin prueba en esta entrega,Dashboards cliente
+Superset,bi,tableros_bi,identificado,pendiente,Apache-2.0,0 USD (self-host),sin prueba en esta entrega,Dashboards institucionales
+n8n,automatizacion,workflows_integracion,identificado,pendiente,Sustainable Use License (source-available),0 USD (self-host CE),sin prueba en esta entrega,Integraciones CRM/alertas
+LangGraph,orquestacion,grafos_agentes,identificado,pendiente,MIT,0 USD,sin prueba en esta entrega,Evaluación orquestación
+WooCommerce,comercio,checkout_pedidos,identificado,pendiente,GPL-3.0,0 USD (core),sin prueba en esta entrega (ver lab #226),Canal comercial IDG
+Tutor LMS,comercio,lms_cursos,identificado,pendiente,GPL-2.0-or-later (free),0 USD (free),sin prueba en esta entrega (ver lab #226),Curso asincrónico Lean
+Flow Sandbox,comercio,pasarela_pago_sandbox,documentado,API/plugin WooCommerce,propietaria (comision por venta),0 USD en sandbox,validacion documental en #226,Cobro B2C Chile
+OBS Studio,contenidos,grabacion_video,identificado,pendiente,GPL-2.0-or-later,0 USD,sin prueba en esta entrega,Producción curso Lean Salud
