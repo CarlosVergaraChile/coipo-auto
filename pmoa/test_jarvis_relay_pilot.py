@@ -516,6 +516,182 @@ class TestRelayHandlerIntegration(unittest.TestCase):
         self.assertIsNone(enqueue_successor(state, p, 1001.0))
         self.assertEqual(p.get("relay_blocked_reason"), "no_eligible_provider")
 
+    def test_child_result_fencing_sprint22_audit(self):
+        fake = _FakeOllamaExecutor(["COIPO_RELAY_OK", "COIPO_RELAY_DONE"])
+        worker = self._make_worker(fake)
+        worker.send_heartbeat("idle")
+        self.app.mcp_gateway.seed_isolated_relay_pilot(authorized=True)
+        step1 = worker.run_once()
+        child_id = step1["ack"]["successor_task_id"]
+
+        # Child still queued -> rejected 409 invalid_relay_lease
+        st_q, body_q = self._post(
+            "/api/worker/result",
+            {"worker_id": "w-pilot-1", "task_id": child_id, "lease_id": "fake", "status": "completed", "exit_code": 0, "output": "X"},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(st_q, 409)
+        self.assertEqual(body_q["error"], "invalid_relay_lease")
+
+        # Claim child
+        _, poll = self._post(
+            "/api/worker/poll",
+            {"worker_id": "w-pilot-1", "host": "H", "executors": ["ollama"], "capabilities": {"zero_extra_cost": True, "ollama_models": ["qwen2.5:1.5b"], "stateless_executors": ["ollama"]}},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(poll["task"]["task_id"], child_id)
+        lease_id = poll["task"]["lease_id"]
+
+        # Empty lease rejected
+        st_m, body_m = self._post(
+            "/api/worker/result",
+            {"worker_id": "w-pilot-1", "task_id": child_id, "lease_id": "", "status": "completed", "exit_code": 0, "output": "X"},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(st_m, 409)
+        self.assertEqual(body_m["error"], "invalid_relay_lease")
+
+        # Worker mismatch rejected
+        st_w, body_w = self._post(
+            "/api/worker/result",
+            {"worker_id": "w-other", "task_id": child_id, "lease_id": lease_id, "status": "completed", "exit_code": 0, "output": "X"},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(st_w, 409)
+        self.assertEqual(body_w["error"], "worker_mismatch")
+
+        # Expired lease rejected
+        self.clock_now[0] = float(poll["task"]["leased_until_ts"]) + 10.0
+        st_e, body_e = self._post(
+            "/api/worker/result",
+            {"worker_id": "w-pilot-1", "task_id": child_id, "lease_id": lease_id, "status": "completed", "exit_code": 0, "output": "X"},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(st_e, 409)
+        self.assertEqual(body_e["error"], "invalid_relay_lease")
+
+        # Valid finish accepted, duplicate rejected
+        self.clock_now[0] = float(poll["task"]["leased_until_ts"]) - 10.0
+        st_ok, _ = self._post(
+            "/api/worker/result",
+            {"worker_id": "w-pilot-1", "task_id": child_id, "lease_id": lease_id, "status": "completed", "exit_code": 0, "output": "COIPO_RELAY_DONE"},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(st_ok, 200)
+        st_dup, body_dup = self._post(
+            "/api/worker/result",
+            {"worker_id": "w-pilot-1", "task_id": child_id, "lease_id": lease_id, "status": "completed", "exit_code": 0, "output": "COIPO_RELAY_DONE"},
+            self.env["JARVIS_WORKER_TOKEN"],
+        )
+        self.assertEqual(st_dup, 409)
+        self.assertEqual(body_dup["error"], "task_already_finished")
+
+    def test_quota_fallback_parse_agy_and_compact_prompt(self):
+        raw_usage = (
+            "Gemini Models\tWeekly Limit Remaining\t97%\t2026-12-26T16:47:40Z\n"
+            "Gemini Models\tFive Hour Limit Remaining\t89%\t2026-12-19T22:10:29Z\n"
+            "Claude and GPT models\tWeekly Limit Remaining\t15%\t2026-12-20T01:17:09Z\n"
+            "Claude and GPT models\tFive Hour Limit Remaining\t87%\t2026-12-19T22:47:06Z\n"
+        )
+        parsed = routing.parse_agy_usage(raw_usage)
+        self.assertEqual(parsed["gemini"], {"weekly_pct": 97, "five_hour_pct": 89})
+        self.assertEqual(parsed["claude"], {"weekly_pct": 15, "five_hour_pct": 87})
+        self.assertEqual(routing.parse_agy_usage(""), {})
+
+        low_q = dict(id="a", available=True, zero_extra_cost=True, capabilities=[], quota_remaining_pct=5)
+        exh = dict(id="b", available=True, zero_extra_cost=True, capabilities=[], quota_exhausted=True)
+        ok_p = dict(id="c", available=True, zero_extra_cost=True, capabilities=[], quota_remaining_pct=50, skills=["lean"])
+        self.assertEqual(routing.select("analysis", [low_q, exh, ok_p], [])["provider"], "c")
+        self.assertIsNone(routing.select("analysis", [ok_p], [], required_skills=["missing"]))
+        self.assertEqual(routing.select("analysis", [ok_p], [], required_skills=["lean"])["provider"], "c")
+
+        cp = routing.checkpoint(_sample_state(decisions="long " * 80, pending="more " * 80))
+        compact = routing.compact_checkpoint_prompt(cp, "Reply OK")
+        self.assertGreater(compact["chars_saved"], 0)
+        self.assertIn(cp["sha256"][:12], compact["prompt"])
+
+    def test_executor_tool_scoping_and_dispatch_checkpoint_validation(self):
+        exec_obj = jarvis_local_worker.LocalTaskExecutor(repo_root=Path(__file__).resolve().parents[1])
+        denied = exec_obj.execute({"task_id": "T-SCOPE", "agent": "repo_readonly", "prompt": "git_status", "allowed_tools": []})
+        self.assertEqual(denied["status"], "failed")
+        self.assertIn("tool_not_authorized_for_task", denied["error"])
+
+        cp = routing.checkpoint(_sample_state())
+        st_ok, resp_ok = self._post(
+            "/mcp",
+            {
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {
+                    "name": "jarvis_dispatch_task",
+                    "arguments": {
+                        "agent": "repo_readonly",
+                        "prompt": "git_status",
+                        "wait_seconds": 0,
+                        "allowed_tools": ["repo_read"],
+                        "context_checkpoint": cp,
+                    },
+                },
+            },
+            self.env["JARVIS_MCP_TOKEN"],
+        )
+        self.assertEqual(st_ok, 200)
+        t = resp_ok["result"]["structuredContent"]["task"]
+        self.assertEqual(t["allowed_tools"], ["repo_read"])
+        self.assertEqual(t["context_checkpoint"]["sha256"], cp["sha256"])
+
+        bad_cp = dict(cp, payload="{}")
+        st_bad, resp_bad = self._post(
+            "/mcp",
+            {
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {
+                    "name": "jarvis_dispatch_task",
+                    "arguments": {"agent": "ollama", "prompt": "hi", "wait_seconds": 0, "context_checkpoint": bad_cp},
+                },
+            },
+            self.env["JARVIS_MCP_TOKEN"],
+        )
+        self.assertEqual(st_bad, 200)
+        self.assertTrue(resp_bad["result"]["isError"])
+
+    def test_cross_provider_autonomous_two_step_chain(self):
+        class _CrossFakeExec(_FakeOllamaExecutor):
+            def execute(self, task):
+                if task.get("agent") == "repo_readonly":
+                    out = "## jarvis2-relay-pilot"
+                    return {
+                        "status": "completed",
+                        "executor_used": "repo_readonly",
+                        "exit_code": 0,
+                        "output": out,
+                        "stderr": "",
+                        "error": None,
+                        "metadata": {"allowed_tools": list(task.get("allowed_tools") or [])},
+                        "result_sha256": jarvis_local_worker._sha256_result(task["task_id"], "completed", out),
+                    }
+                return super().execute(task)
+
+        fake = _CrossFakeExec(["COIPO_CROSS_PROVIDER_OK"])
+        worker = self._make_worker(fake)
+        worker.send_heartbeat("idle")
+        parent_id, _ = self.app.mcp_gateway.seed_isolated_relay_pilot(authorized=True, mode="cross_provider")
+        step1 = worker.run_once()
+        self.assertEqual(step1["task_id"], parent_id)
+        child_id = step1["ack"]["successor_task_id"]
+        self.assertIsNotNone(child_id)
+        step2 = worker.run_once()
+        self.assertEqual(step2["task_id"], child_id)
+        self.assertEqual(step2["outcome"]["output"], "COIPO_CROSS_PROVIDER_OK")
+        state = self.app.mcp_gateway.relay.read(max_age=0.0)
+        self.assertEqual(len(state["tasks"]), 2)
+        self.assertEqual(state["tasks"][parent_id]["executor_used"], "repo_readonly")
+        self.assertTrue(state["tasks"][child_id]["executor_used"].startswith("ollama:"))
+        self.assertGreater(state["tasks"][child_id]["compact_prompt_metrics"]["chars_saved"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

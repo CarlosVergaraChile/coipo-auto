@@ -190,6 +190,29 @@ def _ollama_models(opener=None, timeout=2.0):
         return []
 
 
+def probe_agy_quotas(agy_path, runner=subprocess.run, timeout=8):
+    """Query `agy usage` without leaking secrets; return parsed quota dict or {}."""
+    if not agy_path:
+        return {}
+    from pmoa import jarvis_context_routing
+
+    try:
+        proc = runner(
+            [agy_path, "usage"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            env=sanitized_subprocess_env(),
+        )
+        if proc.returncode == 0 and (proc.stdout or "").strip():
+            return jarvis_context_routing.parse_agy_usage(proc.stdout)
+    except Exception:
+        return {}
+    return {}
+
+
 def detect_executors(*, loopback_opener=None):
     from pmoa import agent_catalog, jarvis_mission
 
@@ -377,6 +400,26 @@ class LocalTaskExecutor:
         selected = agent
         if agent == "auto":
             selected = self._choose_auto_executor(prompt, executors)
+
+        raw_allowed = task.get("allowed_tools")
+        if isinstance(raw_allowed, list):
+            allowed_set = {str(t).strip() for t in raw_allowed if str(t).strip()}
+            required_tool = {
+                "repo_readonly": "repo_read",
+                "codex": "repo_read",
+                "mission_ops": "repo_read",
+            }.get(selected)
+            if required_tool and required_tool not in allowed_set:
+                return {
+                    "status": "failed",
+                    "executor_used": selected,
+                    "exit_code": 2,
+                    "output": "",
+                    "stderr": "",
+                    "error": f"tool_not_authorized_for_task: {required_tool}",
+                    "metadata": {"allowed_tools": sorted(allowed_set)},
+                    "result_sha256": _sha256_result(task_id, "failed", ""),
+                }
 
         if selected == "system_info":
             result = self._run_system_info(task_id, executors, caps)

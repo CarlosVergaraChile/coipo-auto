@@ -14,6 +14,8 @@ from pmoa import jarvis_context_routing
 
 INITIAL_PROMPT = "Reply exactly COIPO_RELAY_OK. No tools or actions."
 SUCCESSOR_PROMPT = "Reply exactly COIPO_RELAY_DONE. No tools or actions."
+CROSS_PROVIDER_STEP1_PROMPT = "git_status"
+CROSS_PROVIDER_STEP2_INSTRUCTION = "Reply exactly COIPO_CROSS_PROVIDER_OK. No tools or actions."
 
 
 def _utc_now():
@@ -34,6 +36,20 @@ def valid_parent_lease(task, worker_id, lease_id, now):
     )
 
 
+valid_relay_lease = valid_parent_lease
+
+
+def is_relay_managed_task(task) -> bool:
+    """Return True for both parent and child relay tasks requiring strict lease fencing."""
+    if not isinstance(task, dict):
+        return False
+    return bool(
+        task.get("relay_plan")
+        or task.get("parent_task_id")
+        or task.get("source") == "relay-pilot"
+    )
+
+
 def seed_pilot(
     state,
     now,
@@ -46,24 +62,64 @@ def seed_pilot(
     provider_switches=None,
     goal=None,
     require_live_provider=False,
+    mode="ollama_chain",
 ):
     """Explicit server-side seed; not exposed to public requests."""
     if authorized is not True or local_executor_verified is not True:
         raise ValueError("pilot authorization or local executor missing")
+    if mode not in ("ollama_chain", "cross_provider"):
+        raise ValueError(f"unsupported pilot mode: {mode}")
     if task_class not in jarvis_context_routing.NEEDS:
         raise ValueError(f"unknown task class: {task_class}")
     tasks = state.setdefault("tasks", {})
     key = str(task_id)
     if key not in tasks:
-        pilot_goal = goal or "Demonstrate bounded two-step Ollama relay with verified context rollover"
+        if mode == "cross_provider":
+            pilot_goal = goal or "Demonstrate autonomous cross-provider chain (repo_readonly -> ollama) with compact checkpoint"
+            step1_agent = "repo_readonly"
+            step1_prompt = CROSS_PROVIDER_STEP1_PROMPT
+            step1_tools = ["repo_read"]
+            relay_plan = dict(
+                remaining=1,
+                enabled=True,
+                budget_verified=True,
+                mode="cross_provider",
+                expected_exit_code=0,
+                task_class="analysis",
+                authorized_tools=list(authorized_tools),
+                provider_switches=dict(provider_switches or {}),
+                require_live_provider=bool(require_live_provider),
+                goal=pilot_goal,
+            )
+            pending_text = "Complete step 1 (repo_readonly git_status) and auto-enqueue step 2 (ollama compact checkpoint)."
+            next_text = "Execute step 1 on eligible repo_readonly worker."
+        else:
+            pilot_goal = goal or "Demonstrate bounded two-step Ollama relay with verified context rollover"
+            step1_agent = "ollama"
+            step1_prompt = INITIAL_PROMPT
+            step1_tools = []
+            relay_plan = dict(
+                remaining=1,
+                enabled=True,
+                budget_verified=True,
+                mode="ollama_chain",
+                task_class=task_class,
+                authorized_tools=list(authorized_tools),
+                provider_switches=dict(provider_switches or {}),
+                require_live_provider=bool(require_live_provider),
+                goal=pilot_goal,
+            )
+            pending_text = "Complete step 1 (COIPO_RELAY_OK) and auto-enqueue step 2 (COIPO_RELAY_DONE)."
+            next_text = "Execute step 1 on eligible local Ollama worker."
+
         initial_cp = jarvis_context_routing.checkpoint(
             {
                 "goal": pilot_goal,
                 "constraints": "Zero extra cost; no production or main changes; bounded max 2 tasks; no secrets.",
-                "decisions": "Server-owned successor transition with exact lease and deterministic SHA-256 checkpoint.",
+                "decisions": "Server-owned successor transition with exact lease (parent & child) and SHA-256 checkpoint.",
                 "evidence": f"seed:{key}",
-                "pending": "Complete step 1 (COIPO_RELAY_OK) and auto-enqueue step 2 (COIPO_RELAY_DONE).",
-                "next_action": "Execute step 1 on eligible local Ollama worker.",
+                "pending": pending_text,
+                "next_action": next_text,
                 "approvals": "Carlos authorized isolated Lenovo pilot.",
                 "budget": "zero_extra_cost_verified",
             }
@@ -71,9 +127,9 @@ def seed_pilot(
         tasks[key] = dict(
             task_id=key,
             source="relay-pilot",
-            agent="ollama",
+            agent=step1_agent,
             work_class="ops",
-            prompt=INITIAL_PROMPT,
+            prompt=step1_prompt,
             working_dir="",
             dedup_key=key,
             timeout_seconds=30,
@@ -86,18 +142,9 @@ def seed_pilot(
             leased_until_ts=None,
             created_at_ts=now,
             updated_at_ts=now,
-            allowed_tools=[],
+            allowed_tools=step1_tools,
             context_checkpoint=initial_cp,
-            relay_plan=dict(
-                remaining=1,
-                enabled=True,
-                budget_verified=True,
-                task_class=task_class,
-                authorized_tools=list(authorized_tools),
-                provider_switches=dict(provider_switches or {}),
-                require_live_provider=bool(require_live_provider),
-                goal=pilot_goal,
-            ),
+            relay_plan=relay_plan,
         )
     return key
 
@@ -110,7 +157,13 @@ def enqueue_successor(state, parent, now):
         return None
     if plan.get("budget_verified") is not True or plan.get("enabled") is not True:
         return None
-    if (parent.get("output") or "").strip() != "COIPO_RELAY_OK":
+    mode = plan.get("mode") or "ollama_chain"
+    parent_output = (parent.get("output") or "").strip()
+    if mode == "cross_provider":
+        # Never interpret agent output as instructions; only check deterministic non-empty success.
+        if not parent_output:
+            return None
+    elif parent_output != "COIPO_RELAY_OK":
         return None
 
     child_id = "RELAY-" + hashlib.sha256(parent["task_id"].encode("utf-8")).hexdigest()[:24]
@@ -157,19 +210,32 @@ def enqueue_successor(state, parent, now):
             "decisions": f"Step 1 completed on {parent.get('worker_id') or 'worker'}; auto-enqueued {child_id}.",
             "evidence": f"parent:{parent['task_id']};result_sha256:{parent.get('result_sha256') or 'none'}",
             "pending": f"Execute {child_id} and terminate chain (remaining=0).",
-            "next_action": f"Execute step 2 (COIPO_RELAY_DONE) via {selected_agent}.",
+            "next_action": f"Execute step 2 via {selected_agent}.",
             "approvals": "Carlos authorized isolated Lenovo pilot.",
             "budget": "zero_extra_cost_verified",
         }
     )
     handoff = jarvis_context_routing.resume(cp, selected_profile)
+    compact_meta = None
+    if mode == "cross_provider":
+        compact_info = jarvis_context_routing.compact_checkpoint_prompt(
+            cp, CROSS_PROVIDER_STEP2_INSTRUCTION
+        )
+        child_prompt = compact_info["prompt"]
+        compact_meta = {
+            "compact_chars": compact_info["compact_chars"],
+            "full_payload_chars": compact_info["full_payload_chars"],
+            "chars_saved": compact_info["chars_saved"],
+        }
+    else:
+        child_prompt = SUCCESSOR_PROMPT
 
     tasks[child_id] = dict(
         task_id=child_id,
         source="relay-pilot",
         agent=selected_agent,
         work_class="ops",
-        prompt=SUCCESSOR_PROMPT,
+        prompt=child_prompt,
         working_dir="",
         dedup_key=child_id,
         timeout_seconds=30,
@@ -192,11 +258,13 @@ def enqueue_successor(state, parent, now):
         rollover_triggered=should_rollover,
         rollover_reason=rollover_reason,
         context_checkpoint=cp,
+        compact_prompt_metrics=compact_meta,
         routing_decision={
             "provider": selected_agent,
             "tools": list(selected_tools),
             "session_mode": handoff["mode"],
             "task_class": task_class,
+            "mode": mode,
         },
     )
     return child_id
@@ -235,6 +303,7 @@ def _summarize_task(task):
         "rollover_triggered": task.get("rollover_triggered"),
         "rollover_reason": task.get("rollover_reason"),
         "routing_decision": task.get("routing_decision"),
+        "compact_prompt_metrics": task.get("compact_prompt_metrics"),
         "context_checkpoint_sha256": cp.get("sha256") if cp else None,
         "metadata": {
             k: meta.get(k)
@@ -284,10 +353,12 @@ def run_isolated_pilot(
     restart_mid_chain=False,
     timeout_seconds=90.0,
     include_cross_provider_check=False,
+    cross_provider_chain=False,
 ):
-    """Execute the isolated live two-step Ollama relay pilot on 127.0.0.1."""
+    """Execute the isolated live two-step relay pilot on 127.0.0.1."""
     from pmoa import jarvis_local_worker
 
+    pilot_mode = "cross_provider" if cross_provider_chain else "ollama_chain"
     started_utc = _utc_now()
     worker_token = f"ephemeral-wrk-{secrets.token_hex(16)}"
     mcp_token = f"ephemeral-mcp-{secrets.token_hex(16)}"
@@ -304,6 +375,7 @@ def run_isolated_pilot(
     report = {
         "ok": False,
         "started_at_utc": started_utc,
+        "pilot_mode": pilot_mode,
         "mode": "restart_mid_chain" if restart_mid_chain else "continuous_worker",
         "initial_orders_dispatched": 0,
         "restart_performed": False,
@@ -335,16 +407,32 @@ def run_isolated_pilot(
             snap = app.mcp_gateway._call_tool("jarvis_list_workers", {})["structuredContent"]
             profiles = jarvis_context_routing.profiles_from_workers(snap)
             ollama_profile = next((p for p in profiles if p["id"] == "ollama"), None)
+            raw_execs, raw_caps = worker.executor.get_executors()
+            agy_quotas = jarvis_local_worker.probe_agy_quotas(raw_caps.get("agy_path"))
             report["worker_snapshot"] = {
                 "worker_id": "lenovo-pilot-slot-1",
                 "ollama_profile": ollama_profile,
                 "executors": sorted(p["id"] for p in profiles if p["available"]),
+                "agy_quotas": agy_quotas,
+                "provider_availability": {
+                    "ollama": bool(ollama_profile and ollama_profile["available"]),
+                    "gemini_cli": "gemini" in raw_execs,
+                    "claude_cli": "claude" in raw_execs,
+                    "codex_cli": "codex" in raw_execs,
+                    "deepseek_connector": False,
+                    "perplexity_connector": False,
+                    "grok_connector": False,
+                    "manus_connector": False,
+                },
             }
             if not ollama_profile or not ollama_profile["available"]:
                 raise RuntimeError("ollama_executor_unavailable_on_loopback")
 
             # Dispatch exactly ONE initial order via server-side isolated seed gate.
-            parent_id, _ = app.mcp_gateway.seed_isolated_relay_pilot(authorized=True)
+            parent_id, _ = app.mcp_gateway.seed_isolated_relay_pilot(
+                authorized=True,
+                mode=pilot_mode,
+            )
             report["initial_orders_dispatched"] = 1
 
             if restart_mid_chain:
@@ -404,39 +492,99 @@ def run_isolated_pilot(
                 len(tasks_map) == 2
                 and enqueue_successor(final_state, child_task or {}, time.time()) is None
             )
-            checks = {
-                "initial_order_count_is_1": report["initial_orders_dispatched"] == 1,
-                "exactly_two_tasks": len(tasks_map) == 2,
-                "no_third_task": no_third,
-                "parent_completed_exact": (
+            if cross_provider_chain:
+                parent_ok = (
                     parent_task is not None
                     and parent_task.get("status") == "completed"
                     and parent_task.get("exit_code") == 0
-                    and (parent_task.get("output") or "").strip() == "COIPO_RELAY_OK"
-                    and str(parent_task.get("executor_used") or "").startswith("ollama:")
+                    and parent_task.get("executor_used") == "repo_readonly"
+                    and bool((parent_task.get("output") or "").strip())
                     and bool(parent_task.get("result_sha256"))
-                ),
-                "child_completed_exact": (
+                )
+                child_ok = (
                     child_task is not None
                     and child_task.get("parent_task_id") == parent_id
                     and child_task.get("status") == "completed"
                     and child_task.get("exit_code") == 0
-                    and (child_task.get("output") or "").strip() == "COIPO_RELAY_DONE"
+                    and (child_task.get("output") or "").strip() == "COIPO_CROSS_PROVIDER_OK"
                     and str(child_task.get("executor_used") or "").startswith("ollama:")
                     and bool(child_task.get("result_sha256"))
-                ),
-                "checkpoint_sha256_verified": cp_verified,
-                "checkpoint_links_parent_result": cp_links_parent,
-                "child_session_mode_fresh": (
-                    child_task is not None and child_task.get("session_mode") == "fresh_session"
-                ),
-                "child_minimal_tools_empty": (
-                    child_task is not None and child_task.get("allowed_tools") == []
-                ),
-                "child_rollover_triggered": (
-                    child_task is not None and child_task.get("rollover_triggered") is True
-                ),
-            }
+                )
+                child_fenced_after = (
+                    app.mcp_gateway.handle_worker_result(
+                        {
+                            "worker_id": "lenovo-pilot-slot-1",
+                            "task_id": expected_child_id,
+                            "lease_id": "",
+                            "status": "completed",
+                            "exit_code": 0,
+                            "output": "REPLAY",
+                        }
+                    )[0]
+                    == 409
+                )
+                compact_ok = bool(
+                    child_task
+                    and isinstance(child_task.get("compact_prompt_metrics"), dict)
+                    and child_task["compact_prompt_metrics"].get("chars_saved", 0) > 0
+                )
+                checks = {
+                    "initial_order_count_is_1": report["initial_orders_dispatched"] == 1,
+                    "exactly_two_tasks": len(tasks_map) == 2,
+                    "no_third_task": no_third,
+                    "parent_completed_exact": parent_ok,
+                    "child_completed_exact": child_ok,
+                    "distinct_executors_cross_provider": (
+                        parent_ok and child_ok and parent_task.get("executor_used") != child_task.get("executor_used")
+                    ),
+                    "checkpoint_sha256_verified": cp_verified,
+                    "checkpoint_links_parent_result": cp_links_parent,
+                    "compact_prompt_saved_chars": compact_ok,
+                    "child_session_mode_fresh": (
+                        child_task is not None and child_task.get("session_mode") == "fresh_session"
+                    ),
+                    "child_minimal_tools_empty": (
+                        child_task is not None and child_task.get("allowed_tools") == []
+                    ),
+                    "child_rollover_triggered": (
+                        child_task is not None and child_task.get("rollover_triggered") is True
+                    ),
+                    "child_replay_rejected_409": child_fenced_after,
+                }
+            else:
+                checks = {
+                    "initial_order_count_is_1": report["initial_orders_dispatched"] == 1,
+                    "exactly_two_tasks": len(tasks_map) == 2,
+                    "no_third_task": no_third,
+                    "parent_completed_exact": (
+                        parent_task is not None
+                        and parent_task.get("status") == "completed"
+                        and parent_task.get("exit_code") == 0
+                        and (parent_task.get("output") or "").strip() == "COIPO_RELAY_OK"
+                        and str(parent_task.get("executor_used") or "").startswith("ollama:")
+                        and bool(parent_task.get("result_sha256"))
+                    ),
+                    "child_completed_exact": (
+                        child_task is not None
+                        and child_task.get("parent_task_id") == parent_id
+                        and child_task.get("status") == "completed"
+                        and child_task.get("exit_code") == 0
+                        and (child_task.get("output") or "").strip() == "COIPO_RELAY_DONE"
+                        and str(child_task.get("executor_used") or "").startswith("ollama:")
+                        and bool(child_task.get("result_sha256"))
+                    ),
+                    "checkpoint_sha256_verified": cp_verified,
+                    "checkpoint_links_parent_result": cp_links_parent,
+                    "child_session_mode_fresh": (
+                        child_task is not None and child_task.get("session_mode") == "fresh_session"
+                    ),
+                    "child_minimal_tools_empty": (
+                        child_task is not None and child_task.get("allowed_tools") == []
+                    ),
+                    "child_rollover_triggered": (
+                        child_task is not None and child_task.get("rollover_triggered") is True
+                    ),
+                }
             if restart_mid_chain:
                 checks["server_restarted_mid_chain"] = report["restart_performed"] is True
 
@@ -573,6 +721,7 @@ def main(argv=None):
     parser.add_argument("--evidence-dir", default="")
     parser.add_argument("--restart-mid-chain", action="store_true")
     parser.add_argument("--include-cross-provider-check", action="store_true")
+    parser.add_argument("--cross-provider-chain", action="store_true")
     parser.add_argument("--timeout-seconds", type=float, default=90.0)
     args = parser.parse_args(argv)
 
@@ -583,6 +732,7 @@ def main(argv=None):
         restart_mid_chain=args.restart_mid_chain,
         timeout_seconds=args.timeout_seconds,
         include_cross_provider_check=args.include_cross_provider_check,
+        cross_provider_chain=args.cross_provider_chain,
     )
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report.get("ok") else 1

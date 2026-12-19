@@ -62,19 +62,57 @@ def contains_secret(text) -> bool:
     return any(pattern.search(raw) for pattern in _SECRET_PATTERNS)
 
 
-def select(task, providers, authorized, *, switches=None):
+def parse_agy_usage(raw_text) -> dict:
+    """Parse real `agy usage` output into per-provider remaining quota percentages.
+
+    Returns {} when output is empty or unparseable; never fabricates quotas.
+    """
+    quotas = {}
+    for line in str(raw_text or "").splitlines():
+        m = re.match(
+            r"^\s*(Gemini Models|Claude and GPT models)\s+(Weekly Limit Remaining|Five Hour Limit Remaining)\s+(\d{1,3})%",
+            line.strip(),
+            re.IGNORECASE,
+        )
+        if not m:
+            continue
+        family, window, pct_str = m.group(1).lower(), m.group(2).lower(), m.group(3)
+        agent = "gemini" if "gemini" in family else "claude"
+        key = "weekly_pct" if "weekly" in window else "five_hour_pct"
+        pct = max(0, min(100, int(pct_str)))
+        quotas.setdefault(agent, {})[key] = pct
+    return quotas
+
+
+def _numeric_quota(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def select(
+    task,
+    providers,
+    authorized,
+    *,
+    switches=None,
+    min_quota_pct=10,
+    required_skills=(),
+    required_connectors=(),
+):
     """Select the first eligible zero-extra-cost provider with minimal tools.
 
     Fail-closed on unknown task class, missing tool authorization, unknown
-    switch values, unavailable providers, or unverified zero_extra_cost.
-    OFF excludes a provider; ON is prioritized ahead of AUTO while preserving
-    caller/catalog order within each tier.
+    switch values, exhausted/low quota, missing required skills/connectors,
+    unavailable providers, or unverified zero_extra_cost.
     """
     if task not in NEEDS:
         raise ValueError("unknown task class")
     required = set(NEEDS[task])
     if not required <= set(authorized or ()):
         return None
+    req_skills = set(required_skills or ())
+    req_connectors = set(required_connectors or ())
     switch_map = switches if isinstance(switches, dict) else {}
     on_tier = []
     auto_tier = []
@@ -84,6 +122,15 @@ def select(task, providers, authorized, *, switches=None):
             continue
         sw = str(switch_map.get(pid, "AUTO")).upper()
         if sw not in VALID_SWITCHES or sw == "OFF":
+            continue
+        if provider.get("quota_exhausted") is True:
+            continue
+        q_pct = _numeric_quota(provider.get("quota_remaining_pct"))
+        if q_pct is not None and q_pct < float(min_quota_pct):
+            continue
+        if req_skills and not req_skills <= set(provider.get("skills", ())):
+            continue
+        if req_connectors and not req_connectors <= set(provider.get("connectors", ())):
             continue
         if (
             provider.get("available") is True
@@ -184,6 +231,30 @@ def build_handoff(record, provider, *, selected_tools=()):
     return {**resumed, "handoff_text": handoff_text}
 
 
+def compact_checkpoint_prompt(record, instruction):
+    """Build a minimal verified checkpoint prompt to cut redundant token spend."""
+    state = verify_checkpoint(record)
+    digest_short = record["sha256"][:12]
+    prompt = (
+        f"CHECKPOINT {digest_short}\n"
+        f"Goal: {state['goal']}\n"
+        f"Constraints: {state['constraints']}\n"
+        f"Evidence: {state['evidence']}\n"
+        f"Next: {state['next_action']}\n"
+        f"Budget: {state['budget']}\n"
+        f"Task: {str(instruction or '').strip()}"
+    )
+    full_chars = len(record["payload"])
+    compact_chars = len(prompt)
+    return {
+        "prompt": prompt,
+        "checkpoint_sha256": record["sha256"],
+        "compact_chars": compact_chars,
+        "full_payload_chars": full_chars,
+        "chars_saved": max(0, full_chars - compact_chars),
+    }
+
+
 def _extract_workers(snapshot):
     if not isinstance(snapshot, dict):
         return []
@@ -241,25 +312,44 @@ def profiles_from_workers(snapshot, *, now_ts=None, online_ttl_s=90.0):
             eligible.append(w)
         available = bool(eligible)
         fresh = False
+        quota_remaining_pct = None
+        quota_exhausted = False
         if available:
+            quota_vals = []
             for w in eligible:
                 wcaps = w.get("capabilities") if isinstance(w.get("capabilities"), dict) else {}
                 stateless = wcaps.get("stateless_executors") or ()
                 if wcaps.get("fresh_session") is True or agent in stateless:
                     fresh = True
-                    break
-        result.append(
-            {
-                "id": agent,
-                "available": available,
-                "zero_extra_cost": available,
-                "capabilities": list(caps_needed),
-                "fresh_session": fresh,
-                "eligible_worker_ids": sorted(
-                    str(w.get("worker_id") or "") for w in eligible if w.get("worker_id")
-                ),
-            }
-        )
+                pquotas = wcaps.get("provider_quotas")
+                if isinstance(pquotas, dict) and isinstance(pquotas.get(agent), dict):
+                    aq = pquotas[agent]
+                    if aq.get("exhausted") is True:
+                        quota_exhausted = True
+                    nums = [
+                        _numeric_quota(aq.get(k))
+                        for k in ("weekly_pct", "five_hour_pct", "remaining_pct")
+                    ]
+                    nums = [n for n in nums if n is not None]
+                    if nums:
+                        quota_vals.append(min(nums))
+            if quota_vals:
+                quota_remaining_pct = min(quota_vals)
+        profile = {
+            "id": agent,
+            "available": available,
+            "zero_extra_cost": available,
+            "capabilities": list(caps_needed),
+            "fresh_session": fresh,
+            "eligible_worker_ids": sorted(
+                str(w.get("worker_id") or "") for w in eligible if w.get("worker_id")
+            ),
+        }
+        if quota_remaining_pct is not None:
+            profile["quota_remaining_pct"] = quota_remaining_pct
+        if quota_exhausted:
+            profile["quota_exhausted"] = True
+        result.append(profile)
     return result
 
 

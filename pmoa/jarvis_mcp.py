@@ -733,6 +733,15 @@ MCP_TOOLS = [
                     "default": 2,
                     "description": "Máximo de intentos antes de marcar lease_expired_max_attempts.",
                 },
+                "allowed_tools": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Lista opcional de herramientas autorizadas para ejecución con alcance mínimo (fail-closed).",
+                },
+                "context_checkpoint": {
+                    "type": "object",
+                    "description": "Checkpoint SHA-256 opcional validado y libre de secretos para relevo entre sesiones/proveedores.",
+                },
             },
             "required": ["prompt"],
             "additionalProperties": False,
@@ -1255,8 +1264,12 @@ class McpGateway:
             if task.get("lease_id") and lease_id and task.get("lease_id") != lease_id:
                 return (409, {"ok": False, "error": "lease_mismatch"}), False
 
-            from pmoa.jarvis_relay_pilot import valid_parent_lease, enqueue_successor
-            if task.get("relay_plan") and not valid_parent_lease(task, worker_id, lease_id, now):
+            from pmoa.jarvis_relay_pilot import (
+                is_relay_managed_task,
+                valid_relay_lease,
+                enqueue_successor,
+            )
+            if is_relay_managed_task(task) and not valid_relay_lease(task, worker_id, lease_id, now):
                 return (409, {"ok": False, "error": "invalid_relay_lease"}), False
 
             output_text = str(body.get("output") or "")
@@ -1314,12 +1327,15 @@ class McpGateway:
         provider_switches=None,
         goal=None,
         require_live_provider=True,
+        mode="ollama_chain",
     ):
         """Server-side isolated seed gate; blocked on GCS-backed production relay."""
         if authorized is not True:
             raise ValueError("pilot_authorization_required")
         if self.relay.bucket:
             raise ValueError("isolated_pilot_blocked_on_gcs_relay")
+        if mode not in ("ollama_chain", "cross_provider"):
+            raise ValueError(f"unsupported_pilot_mode: {mode}")
 
         from pmoa import jarvis_context_routing, jarvis_relay_pilot
 
@@ -1330,6 +1346,10 @@ class McpGateway:
             ollama_prof = next((p for p in profiles if p["id"] == "ollama"), None)
             if not ollama_prof or not ollama_prof["available"]:
                 return (None, None), False
+            if mode == "cross_provider":
+                repo_prof = next((p for p in profiles if p["id"] == "repo_readonly"), None)
+                if not repo_prof or not repo_prof["available"]:
+                    return (None, None), False
             tid = jarvis_relay_pilot.seed_pilot(
                 state,
                 now,
@@ -1341,12 +1361,13 @@ class McpGateway:
                 provider_switches=provider_switches,
                 goal=goal,
                 require_live_provider=require_live_provider,
+                mode=mode,
             )
             return (tid, dict(state["tasks"][tid])), True
 
         tid, task_dict = self.relay.mutate(seed_fn, persist=True)
         if not tid:
-            raise RuntimeError("no_verified_idle_ollama_worker")
+            raise RuntimeError("no_verified_idle_ollama_worker" if mode == "ollama_chain" else "no_verified_idle_cross_provider_worker")
         return tid, task_dict
 
     # ---- MCP JSON-RPC 2.0 (/mcp) ----
@@ -1434,6 +1455,19 @@ class McpGateway:
             wait_s = max(0.0, min(MAX_WAIT_SECONDS, float(args.get("wait_seconds") if args.get("wait_seconds") is not None else 20.0)))
             working_dir = str(args.get("working_dir") or "").strip()
             dedup_key = str(args.get("dedup_key") or "").strip()[:120]
+            allowed_tools = args.get("allowed_tools")
+            if allowed_tools is not None:
+                if not isinstance(allowed_tools, list) or not all(isinstance(x, str) for x in allowed_tools):
+                    return self._tool_result({"ok": False, "error": "invalid_allowed_tools"}, is_error=True)
+                allowed_tools = [x.strip() for x in allowed_tools if x.strip()][:20]
+            context_cp = args.get("context_checkpoint")
+            if context_cp is not None:
+                from pmoa import jarvis_context_routing
+
+                try:
+                    jarvis_context_routing.verify_checkpoint(context_cp)
+                except ValueError as exc:
+                    return self._tool_result({"ok": False, "error": str(exc)}, is_error=True)
             task_id = f"TASK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(3)}"
 
             def enqueue_fn(state, now):
@@ -1473,6 +1507,10 @@ class McpGateway:
                     "updated_at_ts": now,
                     "updated_at_utc": utc_now(),
                 }
+                if allowed_tools is not None:
+                    task["allowed_tools"] = list(allowed_tools)
+                if context_cp is not None:
+                    task["context_checkpoint"] = dict(context_cp)
                 state.setdefault("tasks", {})[task_id] = task
                 return {"task": dict(task), "deduplicated": False}, True
 
