@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "started_at_utc": "2026-12-19T18:27:10Z",
+  "mode": "continuous_worker",
+  "initial_orders_dispatched": 1,
+  "restart_performed": false,
+  "total_tasks": 2,
+  "tasks": [
+    {
+      "task_id": "RELAY-PILOT-001",
+      "parent_task_id": null,
+      "source": "relay-pilot",
+      "agent": "ollama",
+      "executor_used": "ollama:qwen2.5:1.5b",
+      "status": "completed",
+      "exit_code": 0,
+      "output": "COIPO_RELAY_OK",
+      "error": null,
+      "worker_id": "lenovo-pilot-slot-1",
+      "elapsed_seconds": 5.844,
+      "result_sha256": "94bfb2ea6dd577c7d92c0e589016e67c40e6d072c038454d233217e97fc0a4f1",
+      "allowed_tools": [],
+      "session_mode": null,
+      "rollover_triggered": null,
+      "rollover_reason": null,
+      "routing_decision": null,
+      "context_checkpoint_sha256": "d8d7852a523249c04f73881ad5ac021ea0ebc8c97a7d19818643da51ae42f63d",
+      "metadata": {
+        "model": "qwen2.5:1.5b",
+        "elapsed_seconds": 5.826,
+        "prompt_eval_count": 43,
+        "eval_count": 7,
+        "total_tokens": 50,
+        "fresh_session": true,
+        "context_checkpoint_sha256": "d8d7852a523249c04f73881ad5ac021ea0ebc8c97a7d19818643da51ae42f63d",
+        "allowed_tools": []
+      },
+      "created_at_utc": null,
+      "completed_at_utc": "2026-12-19T18:27:16Z"
+    },
+    {
+      "task_id": "RELAY-6ee54a7cb0b8d180d6031b21",
+      "parent_task_id": "RELAY-PILOT-001",
+      "source": "relay-pilot",
+      "agent": "ollama",
+      "executor_used": "ollama:qwen2.5:1.5b",
+      "status": "completed",
+      "exit_code": 0,
+      "output": "COIPO_RELAY_DONE",
+      "error": null,
+      "worker_id": "lenovo-pilot-slot-1",
+      "elapsed_seconds": 0.75,
+      "result_sha256": "45df7f3654e35be4df733313445b72b9e3d5f1d8eadb2475364e9d6e029600ce",
+      "allowed_tools": [],
+      "session_mode": "fresh_session",
+      "rollover_triggered": true,
+      "rollover_reason": "task_boundary",
+      "routing_decision": {
+        "provider": "ollama",
+        "tools": [],
+        "session_mode": "fresh_session",
+        "task_class": "analysis"
+      },
+      "context_checkpoint_sha256": "0650587f3c6b295d46cefe1e500167ca02c9c279aae5ead5ac5b3857323f1f72",
+      "metadata": {
+        "model": "qwen2.5:1.5b",
+        "elapsed_seconds": 0.744,
+        "prompt_eval_count": 43,
+        "eval_count": 7,
+        "total_tokens": 50,
+        "fresh_session": true,
+        "context_checkpoint_sha256": "0650587f3c6b295d46cefe1e500167ca02c9c279aae5ead5ac5b3857323f1f72",
+        "allowed_tools": []
+      },
+      "created_at_utc": null,
+      "completed_at_utc": "2026-12-19T18:27:17Z"
+    }
+  ],
+  "checks": {
+    "initial_order_count_is_1": true,
+    "exactly_two_tasks": true,
+    "no_third_task": true,
+    "parent_completed_exact": true,
+    "child_completed_exact": true,
+    "checkpoint_sha256_verified": true,
+    "checkpoint_links_parent_result": true,
+    "child_session_mode_fresh": true,
+    "child_minimal_tools_empty": true,
+    "child_rollover_triggered": true
+  },
+  "worker_snapshot": {
+    "worker_id": "lenovo-pilot-slot-1",
+    "ollama_profile": {
+      "id": "ollama",
+      "available": true,
+      "zero_extra_cost": true,
+      "capabilities": [],
+      "fresh_session": true,
+      "eligible_worker_ids": [
+        "lenovo-pilot-slot-1"
+      ]
+    },
+    "executors": [
+      "claude",
+      "codex",
+      "gemini",
+      "mission_ops",
+      "ollama",
+      "repo_readonly",
+      "system_info"
+    ]
+  },
+  "completed_at_utc": "2026-12-19T18:27:18Z"
+}
