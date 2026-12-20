@@ -190,6 +190,29 @@ def _ollama_models(opener=None, timeout=2.0):
         return []
 
 
+def probe_agy_quotas(agy_path, runner=subprocess.run, timeout=8):
+    """Query `agy usage` without leaking secrets; return parsed quota dict or {}."""
+    if not agy_path:
+        return {}
+    from pmoa import jarvis_context_routing
+
+    try:
+        proc = runner(
+            [agy_path, "usage"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            env=sanitized_subprocess_env(),
+        )
+        if proc.returncode == 0 and (proc.stdout or "").strip():
+            return jarvis_context_routing.parse_agy_usage(proc.stdout)
+    except Exception:
+        return {}
+    return {}
+
+
 def detect_executors(*, loopback_opener=None):
     from pmoa import agent_catalog, jarvis_mission
 
@@ -220,6 +243,7 @@ def detect_executors(*, loopback_opener=None):
     if agy:
         executors.extend(agent_catalog.AGY_AGENTS)
         caps["agy_path"] = agy
+    caps["stateless_executors"] = [e for e in executors if e != "auto"]
     return executors, caps
 
 
@@ -377,6 +401,26 @@ class LocalTaskExecutor:
         if agent == "auto":
             selected = self._choose_auto_executor(prompt, executors)
 
+        raw_allowed = task.get("allowed_tools")
+        if isinstance(raw_allowed, list):
+            allowed_set = {str(t).strip() for t in raw_allowed if str(t).strip()}
+            required_tool = {
+                "repo_readonly": "repo_read",
+                "codex": "repo_read",
+                "mission_ops": "repo_read",
+            }.get(selected)
+            if required_tool and required_tool not in allowed_set:
+                return {
+                    "status": "failed",
+                    "executor_used": selected,
+                    "exit_code": 2,
+                    "output": "",
+                    "stderr": "",
+                    "error": f"tool_not_authorized_for_task: {required_tool}",
+                    "metadata": {"allowed_tools": sorted(allowed_set)},
+                    "result_sha256": _sha256_result(task_id, "failed", ""),
+                }
+
         if selected == "system_info":
             result = self._run_system_info(task_id, executors, caps)
         elif selected == "repo_readonly":
@@ -401,6 +445,17 @@ class LocalTaskExecutor:
             }
         if result.get("status") == "failed":
             self.invalidate_executor_cache()
+        cp = task.get("context_checkpoint")
+        has_tools = "allowed_tools" in task and isinstance(task.get("allowed_tools"), list)
+        if isinstance(cp, dict) or has_tools:
+            meta = result.get("metadata")
+            if not isinstance(meta, dict):
+                meta = {}
+                result["metadata"] = meta
+            if isinstance(cp, dict) and cp.get("sha256"):
+                meta["context_checkpoint_sha256"] = str(cp["sha256"])
+            if has_tools:
+                meta["allowed_tools"] = list(task["allowed_tools"])
         return result
 
     def _choose_auto_executor(self, prompt: str, executors: list) -> str:
@@ -589,6 +644,14 @@ class LocalTaskExecutor:
                     "model": model,
                     "elapsed_seconds": round(time.time() - t0, 3),
                     "eval_count": data.get("eval_count"),
+                    "prompt_eval_count": data.get("prompt_eval_count"),
+                    "total_tokens": (
+                        data.get("prompt_eval_count") + data.get("eval_count")
+                        if isinstance(data.get("prompt_eval_count"), int)
+                        and isinstance(data.get("eval_count"), int)
+                        else None
+                    ),
+                    "fresh_session": True,
                 },
                 "result_sha256": _sha256_result(task_id, "completed", out),
             }

@@ -1,0 +1,143 @@
+{
+  "ok": true,
+  "started_at_utc": "2026-12-19T18:36:24Z",
+  "pilot_mode": "cross_provider",
+  "mode": "continuous_worker",
+  "initial_orders_dispatched": 1,
+  "restart_performed": false,
+  "total_tasks": 2,
+  "tasks": [
+    {
+      "task_id": "RELAY-PILOT-001",
+      "parent_task_id": null,
+      "source": "relay-pilot",
+      "agent": "repo_readonly",
+      "executor_used": "repo_readonly",
+      "status": "completed",
+      "exit_code": 0,
+      "output": "## jarvis2-relay-pilot...origin/jarvis2-relay-pilot\n M pmoa/jarvis_context_routing.py\n M pmoa/jarvis_local_worker.py\n M pmoa/jarvis_mcp.py\n M pmoa/jarvis_relay_pilot.py\n M pmoa/test_jarvis_relay_pilot.py",
+      "error": null,
+      "worker_id": "lenovo-pilot-slot-1",
+      "elapsed_seconds": 0.08,
+      "result_sha256": "67949cf2409525ca7a92a8cdcbe5b319865814a70b3ee87ba0453d3f0b1d4a22",
+      "allowed_tools": [
+        "repo_read"
+      ],
+      "session_mode": null,
+      "rollover_triggered": null,
+      "rollover_reason": null,
+      "routing_decision": null,
+      "compact_prompt_metrics": null,
+      "context_checkpoint_sha256": "7175db8ce03dccd454fc3567aa577a53cb6a10b29b369873078ca62d5b1f29ab",
+      "metadata": {
+        "context_checkpoint_sha256": "7175db8ce03dccd454fc3567aa577a53cb6a10b29b369873078ca62d5b1f29ab",
+        "allowed_tools": [
+          "repo_read"
+        ]
+      },
+      "created_at_utc": null,
+      "completed_at_utc": "2026-12-19T18:36:29Z"
+    },
+    {
+      "task_id": "RELAY-6ee54a7cb0b8d180d6031b21",
+      "parent_task_id": "RELAY-PILOT-001",
+      "source": "relay-pilot",
+      "agent": "ollama",
+      "executor_used": "ollama:qwen2.5:1.5b",
+      "status": "completed",
+      "exit_code": 0,
+      "output": "COIPO_CROSS_PROVIDER_OK",
+      "error": null,
+      "worker_id": "lenovo-pilot-slot-1",
+      "elapsed_seconds": 6.192,
+      "result_sha256": "2ba05afcbdb0a7058eeb6eb3b6d811abd68ad90a3e83e4b86b968f07184a2fd4",
+      "allowed_tools": [],
+      "session_mode": "fresh_session",
+      "rollover_triggered": true,
+      "rollover_reason": "task_boundary",
+      "routing_decision": {
+        "provider": "ollama",
+        "tools": [],
+        "session_mode": "fresh_session",
+        "task_class": "analysis",
+        "mode": "cross_provider"
+      },
+      "compact_prompt_metrics": {
+        "compact_chars": 461,
+        "full_payload_chars": 652,
+        "chars_saved": 191
+      },
+      "context_checkpoint_sha256": "a2b2f98c3b3fc46d4d5853a8765911ae3573467c09d44a5fa2d99d589f27793b",
+      "metadata": {
+        "model": "qwen2.5:1.5b",
+        "elapsed_seconds": 6.172,
+        "prompt_eval_count": 199,
+        "eval_count": 8,
+        "total_tokens": 207,
+        "fresh_session": true,
+        "context_checkpoint_sha256": "a2b2f98c3b3fc46d4d5853a8765911ae3573467c09d44a5fa2d99d589f27793b",
+        "allowed_tools": []
+      },
+      "created_at_utc": null,
+      "completed_at_utc": "2026-12-19T18:36:35Z"
+    }
+  ],
+  "checks": {
+    "initial_order_count_is_1": true,
+    "exactly_two_tasks": true,
+    "no_third_task": true,
+    "parent_completed_exact": true,
+    "child_completed_exact": true,
+    "distinct_executors_cross_provider": true,
+    "checkpoint_sha256_verified": true,
+    "checkpoint_links_parent_result": true,
+    "compact_prompt_saved_chars": true,
+    "child_session_mode_fresh": true,
+    "child_minimal_tools_empty": true,
+    "child_rollover_triggered": true,
+    "child_replay_rejected_409": true
+  },
+  "worker_snapshot": {
+    "worker_id": "lenovo-pilot-slot-1",
+    "ollama_profile": {
+      "id": "ollama",
+      "available": true,
+      "zero_extra_cost": true,
+      "capabilities": [],
+      "fresh_session": true,
+      "eligible_worker_ids": [
+        "lenovo-pilot-slot-1"
+      ]
+    },
+    "executors": [
+      "claude",
+      "codex",
+      "gemini",
+      "mission_ops",
+      "ollama",
+      "repo_readonly",
+      "system_info"
+    ],
+    "agy_quotas": {
+      "gemini": {
+        "weekly_pct": 96,
+        "five_hour_pct": 84
+      },
+      "claude": {
+        "weekly_pct": 15,
+        "five_hour_pct": 87
+      }
+    },
+    "provider_availability": {
+      "ollama": true,
+      "gemini_cli": true,
+      "claude_cli": true,
+      "codex_cli": true,
+      "deepseek_connector": false,
+      "perplexity_connector": false,
+      "grok_connector": false,
+      "manus_connector": false
+    }
+  },
+  "completed_at_utc": "2026-12-19T18:36:36Z"
+}
