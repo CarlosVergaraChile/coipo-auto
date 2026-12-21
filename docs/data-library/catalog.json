@@ -194,6 +194,33 @@
       ]
     },
     {
+      "id": "openrem-hec-111101-a21-e-2025",
+      "products": [
+        "HealthEye",
+        "QxFlow"
+      ],
+      "source_name": "HEC 111101 · REM A21-E 2025 · agregado mensual",
+      "institution": "DEIS/MINSAL · consulta vía OpenREM (servicio independiente)",
+      "period": "2025-01 a 2025-12",
+      "coverage": "Hospital El Carmen de Maipú, código DEIS 111101; 12 totales mensuales, sin desgloses.",
+      "frequency": "Mensual, extracto fijo",
+      "variables_and_units": "Programadas, intervenidas y suspendidas (conteos).",
+      "dictionary_or_guide": "https://repositoriodeis.minsal.cl/ContenidoSitioWeb2020/REM/2025/SERIE/Manual%20Series%20REM%202025%20-2026%20SERIE%20A%20-BS-BM-%20DV1.2.pdf#page=360",
+      "limitations": "Conteos del extracto OpenREM, no conciliados con el HEC; no son movimientos SIGTE ni insumos importables en HealthEye Visual. No inferir cobertura clínica ni validar el indicador 2026.",
+      "verification_status": "VERIFICADO_PARCIAL_EXTRACTO_AGREGADO",
+      "license_status": "Consulta de datos abiertos; no se republica el archivo fuente.",
+      "portal_url": "https://openrem.lapapista.cl/descargas_avanzadas",
+      "artifacts": [
+        {
+          "filename": "HEC_2025_REM_A21E_agregado_mensual.csv",
+          "url": "https://drive.google.com/file/d/1M1Q6SSXsSpAn-JxcI86tfiikNWJQM4iM/view?usp=drivesdk",
+          "size_bytes": 394,
+          "sha256": "e816cfe5ea0b35adfe4822c75bb77c483d512e3372301eb47dd5ccd0bbc9129b",
+          "note": "Copia derivada de uso como referencia histórica; sin datos personales, sin estratos y con 12 filas."
+        }
+      ]
+    },
+    {
       "id": "deis-rem-a21-2026",
       "products": [
         "QxFlow",
