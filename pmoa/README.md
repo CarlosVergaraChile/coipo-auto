@@ -1,5 +1,13 @@
 # PMOA v1.2
 
+## Gestión de compromisos
+
+`python -m pmoa.continuity --commitments --github` imprime el inventario priorizado de tareas locales y Issues abiertos de GitHub usando el token de lectura ya configurado. Capataz actualiza la misma vista en su ciclo periódico; sin token, publica `github_token_not_configured` y conserva el inventario local. Incluye responsable, próxima acción, vencimiento, evidencia y bloqueos cuando esos datos están disponibles; los ausentes permanecen desconocidos. La puntuación combina valor/beneficio comercial ya usado por `coipo_dispatcher`, prioridades P0–P3 declaradas y urgencia determinista según vencimiento. Informa composición observada cuando hay categorías conocidas y mantiene el objetivo de 80% producción y 20% mejora continua.
+
+Una tarea en ejecución solo puede recuperarse cuando su lease vence o se libera explícitamente con su `lease_id` y `fence`. Un heartbeat vencido por sí solo no autoriza reasignación. Las tareas pausadas quedan fuera del despacho; `plan_dispatch` mantiene las restricciones de cuota verificada, costo cero, capacidad y aislamiento de alcance. La reasignación vuelve a adquirir un lease cercado con request id determinista, para evitar ejecuciones duplicadas.
+
+`record_result` registra el resultado como `awaiting_verification`. Para cerrar, el flujo llama `ContinuityCoordinator.verify_and_close_task(...)`, que ejecuta el auditor P3 local sobre los criterios y archivos de evidencia, calcula SHA-256 y exige un commit válido y veredicto `passed`. El acuse de CI, un nombre de agente o un resultado del ejecutor no sustituyen esta auditoría.
+
 `python3 pmoa/scripts/cockpit.py` genera `pmoa/state/cockpit_summary.json` a partir de `pmoa/state/tasks.json`. El router también publica este resumen como artefacto por ejecución, con el estado del Issue procesado. El contador de correcciones excluye el intento inicial. El máximo total es de tres intentos.
 
 Para solicitar aprobación, agrega `"requires_approval": true` a la especificación de la tarea en el bloque `pmoa` del Issue. Tras verificar la evidencia, el router deja una sola solicitud pendiente por Issue. Una persona con permiso de escritura, mantenimiento o administración puede aplicar `pmoa:approved` o `pmoa:rejected`. El comentario registra su usuario, la decisión y el intento. Si hay otro ciclo, vuelve a aplicar la etiqueta cuando aparezca la nueva solicitud. La aprobación cierra la tarea con la evidencia verificada. El rechazo la devuelve a pendiente para el próximo ciclo o la escala si consumió los tres intentos.

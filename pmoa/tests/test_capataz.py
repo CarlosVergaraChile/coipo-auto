@@ -63,6 +63,8 @@ class CapatazTests(unittest.TestCase):
             now[0] = 2015.0
             s1 = capataz.sync_telemetry(reg, cockpit, tasks, run_id="cycle-1", now_ts=now[0], cycle_number=1)
             g1 = {g["agent_id"]: g for g in s1["agent_gauges"]}["claude"]
+            self.assertEqual(s1["commitment_portfolio"]["count"], 1)
+            self.assertEqual(s1["commitment_portfolio"]["open_commitments"][0]["id"], "129-audit")
             self.assertEqual(s1["last_run_id"], "cycle-1")
             self.assertEqual(s1["board_summary"]["total_wip"], 1)
             self.assertEqual(g1["wip_count"], 1)
