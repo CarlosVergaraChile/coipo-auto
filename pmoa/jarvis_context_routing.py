@@ -5,6 +5,7 @@ Does not modify account connectors, permissions, or invoke paid APIs.
 """
 from hashlib import sha256
 import json
+import math
 import re
 import time
 
@@ -40,6 +41,10 @@ EXECUTOR_CAPABILITIES = (
     ("mission_ops", ("repo_read",)),
     ("system_info", ()),
 )
+
+# Only these known local executors can operate without a provider quota.
+# Unknown and remote executors require an explicit, valid remaining quota.
+UNMETERED_LOCAL_EXECUTORS = frozenset(("ollama", "repo_readonly", "system_info"))
 
 _SECRET_PATTERNS = (
     re.compile(r"gho_[A-Za-z0-9_]{8,}"),
@@ -79,7 +84,9 @@ def parse_agy_usage(raw_text) -> dict:
         family, window, pct_str = m.group(1).lower(), m.group(2).lower(), m.group(3)
         agent = "gemini" if "gemini" in family else "claude"
         key = "weekly_pct" if "weekly" in window else "five_hour_pct"
-        pct = max(0, min(100, int(pct_str)))
+        pct = int(pct_str)
+        if pct > 100:
+            continue
         quotas.setdefault(agent, {})[key] = pct
     return quotas
 
@@ -87,7 +94,7 @@ def parse_agy_usage(raw_text) -> dict:
 def _numeric_quota(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value)
+    return float(value) if 0 <= value <= 100 and math.isfinite(value) else None
 
 
 def select(
@@ -103,7 +110,7 @@ def select(
     """Select the first eligible zero-extra-cost provider with minimal tools.
 
     Fail-closed on unknown task class, missing tool authorization, unknown
-    switch values, exhausted/low quota, missing required skills/connectors,
+    switch values, exhausted/low/unknown metered quota, missing required skills/connectors,
     unavailable providers, or unverified zero_extra_cost.
     """
     if task not in NEEDS:
@@ -126,6 +133,11 @@ def select(
         if provider.get("quota_exhausted") is True:
             continue
         q_pct = _numeric_quota(provider.get("quota_remaining_pct"))
+        if q_pct is None and (
+            pid not in UNMETERED_LOCAL_EXECUTORS
+            or provider.get("quota_remaining_pct") is not None
+        ):
+            continue
         if q_pct is not None and q_pct < float(min_quota_pct):
             continue
         if req_skills and not req_skills <= set(provider.get("skills", ())):
@@ -274,15 +286,14 @@ def _worker_is_eligible(worker, *, now_ts, online_ttl_s):
         return False
     if caps.get("memory_guard_active") is True:
         return False
-    if "online" in worker:
-        online = worker.get("online") is True
-    elif worker.get("last_heartbeat_ts") is not None:
-        ref_now = time.time() if now_ts is None else float(now_ts)
-        age = max(0.0, ref_now - float(worker.get("last_heartbeat_ts") or 0.0))
-        online = age <= float(online_ttl_s)
-    else:
-        online = False
-    if not online:
+    if "online" in worker and worker.get("online") is not True:
+        return False
+    heartbeat = worker.get("last_heartbeat_ts")
+    if isinstance(heartbeat, bool) or not isinstance(heartbeat, (int, float)):
+        return False
+    ref_now = time.time() if now_ts is None else float(now_ts)
+    age = ref_now - heartbeat
+    if not (0 <= age <= float(online_ttl_s)):
         return False
     eff_status = worker.get("effective_status")
     if eff_status is None:
@@ -316,24 +327,28 @@ def profiles_from_workers(snapshot, *, now_ts=None, online_ttl_s=90.0):
         quota_exhausted = False
         if available:
             quota_vals = []
+            quota_unknown = False
             for w in eligible:
                 wcaps = w.get("capabilities") if isinstance(w.get("capabilities"), dict) else {}
                 stateless = wcaps.get("stateless_executors") or ()
                 if wcaps.get("fresh_session") is True or agent in stateless:
                     fresh = True
                 pquotas = wcaps.get("provider_quotas")
+                known = False
                 if isinstance(pquotas, dict) and isinstance(pquotas.get(agent), dict):
                     aq = pquotas[agent]
                     if aq.get("exhausted") is True:
                         quota_exhausted = True
-                    nums = [
-                        _numeric_quota(aq.get(k))
-                        for k in ("weekly_pct", "five_hour_pct", "remaining_pct")
-                    ]
-                    nums = [n for n in nums if n is not None]
-                    if nums:
+                    nums = [_numeric_quota(aq[k]) for k in
+                            ("weekly_pct", "five_hour_pct", "remaining_pct") if k in aq]
+                    if nums and all(n is not None for n in nums):
                         quota_vals.append(min(nums))
-            if quota_vals:
+                        known = True
+                if not known:
+                    quota_unknown = True
+            # The relay claim is provider-based, not worker-bound: one known
+            # quota must not mask an unknown quota on another eligible worker.
+            if quota_vals and not quota_unknown:
                 quota_remaining_pct = min(quota_vals)
         profile = {
             "id": agent,

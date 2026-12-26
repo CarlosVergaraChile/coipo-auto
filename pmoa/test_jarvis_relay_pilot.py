@@ -24,6 +24,12 @@ def _sample_state(**overrides):
     return base
 
 
+def _live_ollama(now=1):
+    return {"worker_id": "w", "status": "idle", "last_heartbeat_ts": now,
+            "executors": ["ollama"],
+            "capabilities": {"zero_extra_cost": True, "ollama_models": ["test"]}}
+
+
 class TestRelay(unittest.TestCase):
     def setUp(self):
         self.p = dict(
@@ -33,7 +39,7 @@ class TestRelay(unittest.TestCase):
             output="COIPO_RELAY_OK",
             relay_plan=dict(remaining=1, budget_verified=True, enabled=True),
         )
-        self.s = {"tasks": {"p": self.p}}
+        self.s = {"tasks": {"p": self.p}, "workers": {"w": _live_ollama()}}
 
     def test_chain(self):
         k = enqueue_successor(self.s, self.p, 1)
@@ -52,6 +58,18 @@ class TestRelay(unittest.TestCase):
         ):
             self.assertIsNone(enqueue_successor(self.s, self.p | patch, 1))
 
+    def test_no_successor_without_current_eligible_telemetry(self):
+        for workers in ({}, {"w": _live_ollama(-100)},
+                        {"w": _live_ollama() | {"online": False}},
+                        {"w": _live_ollama() | {"capabilities": {}}},
+                        {"w": _live_ollama() | {"executors": ["repo_readonly"]}}):
+            with self.subTest(workers=workers):
+                p = self.p | {"relay_plan": self.p["relay_plan"] | {"require_live_provider": False}}
+                state = {"tasks": {"p": p}, "workers": workers}
+                self.assertIsNone(enqueue_successor(state, p, 1))
+                self.assertEqual(len(state["tasks"]), 1)
+                self.assertEqual(p["relay_blocked_reason"], "no_eligible_provider")
+
     def test_lease(self):
         t = dict(status="running", lease_id="l", worker_id="w", leased_until_ts=10)
         self.assertTrue(valid_parent_lease(t, "w", "l", 9))
@@ -61,7 +79,7 @@ class TestRelay(unittest.TestCase):
         self.assertFalse(valid_parent_lease(t | dict(status="queued"), "w", "l", 9))
 
     def test_seed_to_finish(self):
-        s = {}
+        s = {"workers": {"w": _live_ollama()}}
         with self.assertRaises(ValueError):
             seed_pilot(s, 0)
         k = seed_pilot(s, 0, authorized=True, local_executor_verified=True)
@@ -88,6 +106,7 @@ class TestContextRouting(unittest.TestCase):
             zero_extra_cost=True,
             capabilities=["repo_read", "sandbox_test", "web_read"],
             fresh_session=True,
+            quota_remaining_pct=80,
         )
         self.assertEqual(
             routing.select("code", [p], ["repo_read", "sandbox_test", "web_read"]),
@@ -103,12 +122,33 @@ class TestContextRouting(unittest.TestCase):
             routing.select("unknown_class", [p], [])
 
     def test_switches_off_auto_on_and_fallback(self):
-        a = dict(id="a", available=True, zero_extra_cost=True, capabilities=[])
-        b = dict(id="b", available=True, zero_extra_cost=True, capabilities=[])
+        a = dict(id="a", available=True, zero_extra_cost=True, capabilities=[], quota_remaining_pct=80)
+        b = dict(id="b", available=True, zero_extra_cost=True, capabilities=[], quota_remaining_pct=80)
         self.assertEqual(routing.select("analysis", [a, b], [], switches={"a": "OFF"})["provider"], "b")
         self.assertEqual(routing.select("analysis", [a, b], [], switches={"b": "ON"})["provider"], "b")
         self.assertIsNone(routing.select("analysis", [a, b], [], switches={"a": "BOGUS", "b": "OFF"}))
         self.assertIsNone(routing.select("analysis", [b | dict(zero_extra_cost=None)], []))
+
+    def test_unknown_or_invalid_metered_quota_fails_closed(self):
+        for provider in ("codex", "gemini", "claude", "unclassified"):
+            p = dict(id=provider, available=True, zero_extra_cost=True, capabilities=[])
+            for value in (None, True, "90", float("nan"), float("inf"), -1, 101, 9):
+                with self.subTest(provider=provider, quota=value):
+                    self.assertIsNone(routing.select("analysis", [p | {"quota_remaining_pct": value}], [],
+                                                       switches={provider: "ON"}))
+            self.assertIsNotNone(routing.select("analysis", [p | {"quota_remaining_pct": 10}], []))
+        local = dict(id="ollama", available=True, zero_extra_cost=True, capabilities=[])
+        self.assertIsNotNone(routing.select("analysis", [local], []))
+
+    def test_unknown_quota_on_other_worker_cannot_be_masked(self):
+        w1 = _live_ollama() | {"executors": ["codex"], "capabilities": {
+            "zero_extra_cost": True, "provider_quotas": {"codex": {"remaining_pct": 80}}}}
+        w2 = _live_ollama() | {"worker_id": "w2", "executors": ["codex"],
+                              "capabilities": {"zero_extra_cost": True}}
+        profiles = routing.profiles_from_workers({"workers": [w1, w2]}, now_ts=1)
+        self.assertIsNone(routing.select("code", profiles, ["repo_read", "sandbox_test"]))
+        profiles = routing.profiles_from_workers({"workers": [w1]}, now_ts=1)
+        self.assertEqual(routing.select("code", profiles, ["repo_read", "sandbox_test"])["provider"], "codex")
 
     def test_rollover_thresholds(self):
         self.assertFalse(routing.rollover(69, 100))
@@ -161,6 +201,9 @@ class TestContextRouting(unittest.TestCase):
         for bad in (
             dict(status="running:T1"),
             dict(last_heartbeat_ts=now - 200),
+            dict(last_heartbeat_ts=now - 200, online=True),
+            dict(last_heartbeat_ts=None, online=True),
+            dict(last_heartbeat_ts=now + 100, online=True),
             dict(capabilities={"zero_extra_cost": True, "memory_guard_active": True}),
             dict(capabilities={}),
         ):
@@ -515,6 +558,26 @@ class TestRelayHandlerIntegration(unittest.TestCase):
         p.update(status="completed", exit_code=0, output="COIPO_RELAY_OK")
         self.assertIsNone(enqueue_successor(state, p, 1001.0))
         self.assertEqual(p.get("relay_blocked_reason"), "no_eligible_provider")
+
+    def test_seed_and_claim_revalidate_provider(self):
+        fake = _FakeOllamaExecutor(["COIPO_RELAY_OK"])
+        worker = self._make_worker(fake)
+        worker.send_heartbeat("idle")
+        gateway = self.app.mcp_gateway
+        with self.assertRaises(ValueError):
+            gateway.seed_isolated_relay_pilot(authorized=True, require_live_provider=False)
+        with self.assertRaises(RuntimeError):
+            gateway.seed_isolated_relay_pilot(authorized=True, provider_switches={"ollama": "OFF"})
+        parent_id, _ = gateway.seed_isolated_relay_pilot(authorized=True)
+        # Worker loses its verified zero-cost status after seeding but before claiming.
+        _, poll = self._post("/api/worker/poll",
+            {"worker_id": "w-pilot-1", "host": "H", "executors": ["ollama"], "capabilities": {}},
+            self.env["JARVIS_WORKER_TOKEN"])
+        self.assertIsNone(poll["task"])
+        worker.send_heartbeat("idle")
+        step = worker.run_once()
+        self.assertEqual(step["task_id"], parent_id)
+        self.assertIsNotNone(step["ack"]["successor_task_id"])
 
     def test_child_result_fencing_sprint22_audit(self):
         fake = _FakeOllamaExecutor(["COIPO_RELAY_OK", "COIPO_RELAY_DONE"])

@@ -1201,6 +1201,24 @@ class McpGateway:
                     continue
                 if not (t.get("agent") == "auto" or t.get("agent") in executors):
                     continue
+                # A bounded relay may only be claimed on the isolated store by
+                # a currently eligible, zero-cost local executor. Seed-time
+                # eligibility alone is insufficient if capabilities changed.
+                from pmoa.jarvis_relay_pilot import is_relay_managed_task
+                if is_relay_managed_task(t):
+                    from pmoa import jarvis_context_routing
+                    agent = t.get("agent")
+                    if self.relay.bucket or agent not in ("ollama", "repo_readonly"):
+                        continue
+                    profiles = jarvis_context_routing.profiles_from_workers(
+                        {"workers": [worker_rec]}, now_ts=now)
+                    task_class = "repo_inspect" if agent == "repo_readonly" else "analysis"
+                    selected = jarvis_context_routing.select(
+                        task_class, [p for p in profiles if p["id"] == agent],
+                        t.get("allowed_tools") or (),
+                    )
+                    if selected is None:
+                        continue
                 wc = t.get("work_class") or "ops"
                 if wc == "idle_improvement" and (
                     has_priority_queued or idle_improvement_running or ram_blocked_for_idle
@@ -1334,6 +1352,8 @@ class McpGateway:
             raise ValueError("pilot_authorization_required")
         if self.relay.bucket:
             raise ValueError("isolated_pilot_blocked_on_gcs_relay")
+        if require_live_provider is not True:
+            raise ValueError("live_provider_required")
         if mode not in ("ollama_chain", "cross_provider"):
             raise ValueError(f"unsupported_pilot_mode: {mode}")
 
@@ -1343,12 +1363,16 @@ class McpGateway:
             profiles = jarvis_context_routing.profiles_from_workers(
                 state.get("workers") or {}, now_ts=now
             )
-            ollama_prof = next((p for p in profiles if p["id"] == "ollama"), None)
-            if not ollama_prof or not ollama_prof["available"]:
+            ollama_selected = jarvis_context_routing.select(
+                "analysis", [p for p in profiles if p["id"] == "ollama"], (),
+                switches=provider_switches)
+            if not ollama_selected:
                 return (None, None), False
             if mode == "cross_provider":
-                repo_prof = next((p for p in profiles if p["id"] == "repo_readonly"), None)
-                if not repo_prof or not repo_prof["available"]:
+                repo_selected = jarvis_context_routing.select(
+                    "repo_inspect", [p for p in profiles if p["id"] == "repo_readonly"],
+                    ("repo_read",), switches=provider_switches)
+                if not repo_selected:
                     return (None, None), False
             tid = jarvis_relay_pilot.seed_pilot(
                 state,

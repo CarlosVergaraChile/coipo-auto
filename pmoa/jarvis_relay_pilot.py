@@ -61,7 +61,7 @@ def seed_pilot(
     authorized_tools=(),
     provider_switches=None,
     goal=None,
-    require_live_provider=False,
+    require_live_provider=True,
     mode="ollama_chain",
 ):
     """Explicit server-side seed; not exposed to public requests."""
@@ -174,27 +174,23 @@ def enqueue_successor(state, parent, now):
     task_class = plan.get("task_class") or "analysis"
     authorized_tools = tuple(plan.get("authorized_tools") or ())
     switches = plan.get("provider_switches") if isinstance(plan.get("provider_switches"), dict) else {}
-    require_live = plan.get("require_live_provider") is True
     workers_map = state.get("workers")
 
-    if workers_map or require_live:
-        profiles = jarvis_context_routing.profiles_from_workers(workers_map or {}, now_ts=now)
-        selected = jarvis_context_routing.select(
-            task_class,
-            profiles,
-            authorized_tools,
-            switches=switches,
-        )
-        if selected is None:
-            parent["relay_blocked_reason"] = "no_eligible_provider"
-            return None
-        selected_agent = selected["provider"]
-        selected_tools = selected["tools"]
-        selected_profile = next(p for p in profiles if p["id"] == selected_agent)
-    else:
-        selected_agent = "ollama"
-        selected_tools = []
-        selected_profile = {"id": "ollama", "fresh_session": False}
+    # This bounded pilot's second prompt is a local Ollama instruction.
+    # Other executors are not interchangeable with that prompt, and remote
+    # agents are outside the authorized isolated pilot. Always require live
+    # telemetry, including for legacy plans carrying require_live_provider=False.
+    profiles = [p for p in jarvis_context_routing.profiles_from_workers(
+        workers_map or {}, now_ts=now) if p["id"] == "ollama"]
+    selected = jarvis_context_routing.select(
+        task_class, profiles, authorized_tools, switches=switches,
+    )
+    if selected is None:
+        parent["relay_blocked_reason"] = "no_eligible_provider"
+        return None
+    selected_agent = selected["provider"]
+    selected_tools = selected["tools"]
+    selected_profile = next(p for p in profiles if p["id"] == selected_agent)
 
     parent_meta = parent.get("metadata") if isinstance(parent.get("metadata"), dict) else {}
     used_tokens = parent_meta.get("total_tokens")
