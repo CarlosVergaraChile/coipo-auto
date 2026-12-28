@@ -55,6 +55,8 @@ let session = {
   token: "",
   busy: false,
   githubConnected: false,
+  messages: [],
+  lastRoute: null,
 };
 
 function isValidBackendUrl(raw) {
@@ -516,6 +518,12 @@ function formatResultAnswer(answer, fields = resultFields(answer)) {
 function renderResult(item) {
   const card = document.createElement("article");
   card.className = "item-card";
+  if (typeof item.routing?.summary === "string") {
+    const routeInfo = document.createElement("p");
+    routeInfo.className = "item-explanation";
+    routeInfo.textContent = item.routing.summary;
+    card.appendChild(routeInfo);
+  }
   const fields = resultFields(item.answer);
   const answerText = formatResultAnswer(item.answer, fields);
   const answerEl = document.createElement(fields ? "div" : "p");
@@ -793,14 +801,17 @@ async function refreshOrchestra(action) {
     } : { method: "GET" });
     if (session.token !== token) return;
     renderOrchestra(response.orchestra);
-    orchestraStatus.textContent = action ? "Modo guardado." : "Estado consultado.";
+    const route = response.orchestra.last_route || session.lastRoute;
+    const routeSummary = typeof route?.summary === "string" ? " · " + route.summary : "";
+    orchestraStatus.textContent = (action ? "Modo guardado." : "Estado consultado.") + routeSummary;
   } catch (error) {
     if (session.token !== token) return;
     orchestraAgents.replaceChildren();
     orchestraQueue.replaceChildren();
-    orchestraStatus.textContent = error.message === "coordination_not_configured"
+    const routeSummary = typeof session.lastRoute?.summary === "string" ? " · " + session.lastRoute.summary : "";
+    orchestraStatus.textContent = (error.message === "coordination_not_configured"
       ? "El almacén de coordinación está sin configurar."
-      : "No se pudo comprobar el estado de la orquesta.";
+      : "No se pudo comprobar el estado de la orquesta.") + routeSummary;
   } finally {
     if (session.token === token) orchestraVerify.disabled = false;
   }
@@ -832,6 +843,8 @@ connectBtn.addEventListener("click", async () => {
     });
     passcodeInput.value = "";
     session.token = login.token;
+    session.messages = [];
+    session.lastRoute = null;
     session.githubConnected = Boolean(login.github_connected);
     const state = await apiRequest("/api/state", { method: "GET" });
     applyServerState(state);
@@ -862,6 +875,8 @@ connectBtn.addEventListener("click", async () => {
 disconnectBtn.addEventListener("click", () => {
   session.token = "";
   session.githubConnected = false;
+  session.messages = [];
+  session.lastRoute = null;
   pendingRequests.clear();
   passcodeInput.value = "";
   disconnectBtn.hidden = true;
@@ -918,11 +933,24 @@ sendBtn.addEventListener("click", async () => {
 
   try {
     if (!pendingRequests.has(prompt)) pendingRequests.set(prompt, crypto.randomUUID());
+    const token = session.token;
+    const userMessage = { role: "user", content: naturalSpanishPrompt(prompt) };
+    const messages = [...session.messages, userMessage];
     const data = await apiRequest("/api/ask", {
       method: "POST",
-      body: JSON.stringify({ prompt: naturalSpanishPrompt(prompt), request_id: pendingRequests.get(prompt) }),
+      body: JSON.stringify({ prompt: userMessage.content, messages, request_id: pendingRequests.get(prompt) }),
     });
-    if (!data.retryable) pendingRequests.delete(prompt);
+    if (session.token !== token) return;
+    if (!data.retryable) {
+      pendingRequests.delete(prompt);
+      if (typeof data.result?.answer === "string" && data.result.answer.trim()) {
+        session.messages = [...messages, { role: "assistant", content: data.result.answer }];
+      }
+    }
+    if (typeof data.result?.routing?.summary === "string") {
+      session.lastRoute = data.result.routing;
+      orchestraStatus.textContent = data.result.routing.summary;
+    }
     const current = Array.from(resultsList.querySelectorAll("article"));
     if (current.length === 0) resultsList.replaceChildren();
     resultsList.prepend(renderResult(data.result));
@@ -933,10 +961,12 @@ sendBtn.addEventListener("click", async () => {
       clearAndAppendText(workList, data.work_items, "No hay encargos en curso.", renderWork);
     }
     instruction.value = "";
-    setInstructionMessage("Aquí tienes lo que encontré.", false);
+    setInstructionMessage(typeof data.result?.routing?.summary === "string" ? data.result.routing.summary : "Aquí tienes lo que encontré.", false);
   } catch (err) {
     if (err.status === 401) {
       session.token = "";
+      session.messages = [];
+      session.lastRoute = null;
       disconnectBtn.hidden = true;
       memoryPanel.hidden = true;
       connectionStatus.textContent = "Sesión expirada. Vuelve a conectar.";

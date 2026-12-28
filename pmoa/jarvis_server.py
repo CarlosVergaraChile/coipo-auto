@@ -20,6 +20,7 @@ from pmoa import jarvis_mcp
 from pmoa import jarvis_mission
 from pmoa import jarvis_opportunities
 from pmoa import jarvis_orchestrator
+from pmoa import llm_router
 from pmoa import jarvis_sources
 from pmoa import jarvis_telegram
 from pmoa import jarvis_zapier_mcp
@@ -479,6 +480,16 @@ class JarvisApp:
             payload["github_error"] = github_error
         return 200, payload
 
+    def _orchestra_snapshot(self, coordination_state):
+        snapshot = jarvis_coordination.snapshot(coordination_state)
+        state = load_json(self.state_file, default_state)
+        for record in reversed(state.get("results", [])):
+            routing = record.get("routing")
+            if isinstance(routing, dict):
+                snapshot["last_route"] = llm_router.public_metadata(routing)
+                break
+        return snapshot
+
     def handle_orchestra(self, body=None):
         store = self.coordination_store
         if not store.configured:
@@ -486,10 +497,10 @@ class JarvisApp:
         try:
             if body is None:
                 state, _ = store.read()
-                return 200, {"ok": True, "orchestra": jarvis_coordination.snapshot(state)}
+                return 200, {"ok": True, "orchestra": self._orchestra_snapshot(state)}
             state, changed = store.mutate(jarvis_coordination.operation_for(body, store.check_issue))
             return 200, {
-                "ok": True, "changed": changed, "orchestra": jarvis_coordination.snapshot(state),
+                "ok": True, "changed": changed, "orchestra": self._orchestra_snapshot(state),
             }
         except jarvis_coordination.InvalidAction as exc:
             return 400, {"ok": False, "error": str(exc)}
@@ -624,9 +635,11 @@ class JarvisApp:
         }
 
     def handle_ask(self, body):
-        prompt = str(body.get("prompt") or "").strip()
-        if not prompt:
-            return 400, {"ok": False, "error": "empty_prompt"}
+        try:
+            history = llm_router.request_history(body)
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
+        prompt = history[-1][1]
         reply = jarvis_console.dispatch(prompt, body.get("request_id"), self.env)
         if reply is not None:
             return 200, {
@@ -639,11 +652,6 @@ class JarvisApp:
         memory = load_memory(self.memory_file, default_memory, self.env, self.load_gist_fn, self.save_gist_fn)
         learned_pairs = []
         mode = "local"
-        allow_gemini = (
-            "gemini" in jarvis_orchestrator.verified_no_cost_providers(self.env)
-            or str(self.env.get("PMOA_GEMINI_BILLING_DISABLED", "")).lower() == "true"
-            or str(self.env.get("JARVIS_ALLOW_GEMINI_ASK", "")).lower() == "true"
-        )
         llm_prompt = _prompt_with_github_context(prompt, decisions, work_items)
         if jarvis_zapier_mcp.zapier_mcp_token(self.env) and any(
             k in prompt.lower() for k in ("zapier", "mcp", "herramient", "hubspot", "integr")
@@ -655,42 +663,24 @@ class JarvisApp:
                     llm_prompt += "\n\n[HERRAMIENTAS ZAPIER MCP DISPONIBLES]: " + ", ".join(z_tools)
             except Exception:
                 pass
-        if self.gemini_configured() and allow_gemini:
-            instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
-            try:
-                answer = self.ask_fn(llm_prompt, env=self.env, system_instruction=instruction)
-                reply, learned_pairs = extract_memory_tags(answer)
-                if reply:
-                    mode = "gemini"
-            except Exception:
-                reply = None
-        if not reply:
-            if (self.env.get("GROQ_API_KEY") or "").strip():
-                instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
-                try:
-                    ans = jarvis_orchestrator.ask_groq(llm_prompt, instruction, env=self.env)
-                    clean_ans, pairs = extract_memory_tags(ans)
-                    if clean_ans:
-                        reply = clean_ans
-                        learned_pairs = pairs
-                        mode = "groq"
-                except Exception:
-                    reply = None
-        if not reply:
-            allow_deepseek = str(self.env.get("JARVIS_ALLOW_DEEPSEEK_ASK", "")).lower() in ("1", "true", "yes")
-            if allow_deepseek and (self.env.get("DEEPSEEK_API_KEY") or "").strip():
-                instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
-                try:
-                    answer = jarvis_orchestrator.ask_deepseek(llm_prompt, instruction, env=self.env)
-                    clean_ans, pairs = extract_memory_tags(answer)
-                    if clean_ans:
-                        reply = clean_ans
-                        learned_pairs = pairs
-                        mode = "deepseek"
-                except Exception:
-                    reply = None
+        instruction = build_system_instruction(memory, {"decisions": decisions, "work_items": work_items})
+        messages = [{"role": "system", "content": instruction}]
+        messages.extend({"role": role, "content": content} for role, content in history[:-1])
+        messages.append({"role": "user", "content": llm_prompt})
+        routed = llm_router.route(
+            messages, env=self.env,
+            legacy_gemini_ask=self.ask_fn if self.ask_fn is not jarvis_gemini.ask else None,
+        )
+        routing = llm_router.public_metadata(routed)
+        if routed["answer"]:
+            reply, learned_pairs = extract_memory_tags(routed["answer"])
+            if reply:
+                mode = routed["mode"]
         if not reply:
             reply = jarvis_console.local_answer(prompt, decisions, work_items, self.github_configured() and not error)
+            if routed["mode"] != "local":
+                routing.update(mode="local", provider=None, model=None, fallback=True,
+                               summary="Respuesta local · el proveedor no devolvió contenido utilizable")
         learned_entries = []
         if learned_pairs:
             existing = {f.get("text", "").strip().lower() for f in memory.get("facts", [])}
@@ -713,6 +703,7 @@ class JarvisApp:
             "prompt": prompt,
             "answer": reply,
             "mode": mode,
+            "routing": routing,
             "created_at": utc_now(),
         }
         state.setdefault("results", []).append(record)
@@ -721,6 +712,7 @@ class JarvisApp:
         return 200, {
             "ok": True,
             "result": record,
+            "routing": routing,
             "learned_memory": learned_entries,
             "memory_facts": memory.get("facts", [])[-30:],
             "decisions": decisions,
