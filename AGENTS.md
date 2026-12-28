@@ -10,6 +10,9 @@
 - No modifiques producción ni ejecutes despliegues de producción sin autorización humana explícita para ese despliegue. Los cambios deben revisarse y superar las comprobaciones definidas antes de proponerse para producción.
 - No expongas secretos en código, Issues, registros ni evidencias.
 
+## Mantenimiento de estilos JARVIS
+- Toda edición de `jarvis/styles.css` debe consolidar y actualizar las reglas existentes y sus tokens en lugar de acumular bloques al final del archivo. Elimina reglas obsoletas y overrides contradictorios, verifica CSP, clases dinámicas y responsive antes de proponer cambios.
+
 ## Evidencia y auditoría P3
 - Guarda la evidencia de cada encargo en `pmoa/evidence/issue-<N>/`, donde `<N>` es el número de Issue. Mantén las rutas dentro de ese directorio.
 - La auditoría P3 predeterminada es determinista: comprueba los criterios de aceptación y la evidencia, y registra un SHA-256 para cada archivo verificado junto con el commit correspondiente.

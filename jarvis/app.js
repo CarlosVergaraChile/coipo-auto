@@ -1,6 +1,7 @@
 "use strict";
 
 const connectionStatus = document.getElementById("connection-status");
+const connectionStatusCopy = connectionStatus.querySelector(".availability-copy") || connectionStatus;
 const authPanel = document.getElementById("auth-panel");
 const backendUrlInput = document.getElementById("backend-url");
 const passcodeInput = document.getElementById("access-passcode");
@@ -836,7 +837,7 @@ connectBtn.addEventListener("click", async () => {
     const state = await apiRequest("/api/state", { method: "GET" });
     applyServerState(state);
 
-    connectionStatus.textContent = "Conectado al servidor privado.";
+    connectionStatusCopy.textContent = "Conectado al servidor privado.";
     connectionStatus.className = "availability connected";
     disconnectBtn.hidden = false;
     memoryPanel.hidden = false;
@@ -849,7 +850,7 @@ connectBtn.addEventListener("click", async () => {
     setAuthMessage("Sesión activa.", false);
   } catch (err) {
     session.token = "";
-    connectionStatus.textContent = "Sin conexión al servidor privado.";
+    connectionStatusCopy.textContent = "Sin conexión al servidor privado.";
     connectionStatus.className = "availability";
     memoryPanel.hidden = true;
     setAuthMessage(`Error de conexión: ${err.message}`, true);
@@ -877,7 +878,7 @@ disconnectBtn.addEventListener("click", () => {
   if (missionKaizenBox) missionKaizenBox.replaceChildren();
   if (missionPreviewWrap) missionPreviewWrap.hidden = true;
   if (missionStatusEl) missionStatusEl.textContent = "";
-  connectionStatus.textContent = "Sesión cerrada.";
+  connectionStatusCopy.textContent = "Sesión cerrada.";
   connectionStatus.className = "availability";
   setAuthMessage("Desconectado.", false);
   updateButtons();
@@ -939,7 +940,7 @@ sendBtn.addEventListener("click", async () => {
       session.token = "";
       disconnectBtn.hidden = true;
       memoryPanel.hidden = true;
-      connectionStatus.textContent = "Sesión expirada. Vuelve a conectar.";
+      connectionStatusCopy.textContent = "Sesión expirada. Vuelve a conectar.";
       connectionStatus.className = "availability";
     }
     setInstructionMessage("No se pudo completar la solicitud. Inténtalo de nuevo.", true);
