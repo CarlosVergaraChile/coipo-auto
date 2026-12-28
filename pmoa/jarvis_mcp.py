@@ -297,34 +297,65 @@ class RelayStore:
                 return result
 
             for attempt in range(4):
-                if attempt == 0 and self._cache_state is not None and not persist:
+                now = float(self.clock())
+                reused_cache = (
+                    attempt == 0 and not persist and self._cache_state is not None
+                    and 0 <= now - self._cache_fetched_ts < DEFAULT_GCS_READ_CACHE_S
+                )
+                if reused_cache:
                     state = json.loads(json.dumps(self._cache_state))
                     gen = self._cache_generation
+                    fetched_ts = self._cache_fetched_ts
                 else:
                     state, gen = self._gcs_read()
+                    fetched_ts = now
                 self._merge_live_heartbeats(state)
+                # Only worker telemetry may be held in RAM. A claim, lease
+                # renewal, requeue, result, or other durable change must never
+                # be returned to the caller until its generation CAS succeeds.
+                before = None if persist else json.dumps(
+                    {k: v for k, v in state.items() if k != "workers"}, sort_keys=True)
                 result, changed = fn(state, now)
-                self._record_live_heartbeats(state)
+                if not persist and changed and before != json.dumps(
+                    {k: v for k, v in state.items() if k != "workers"}, sort_keys=True
+                ):
+                    # A task can become visible between the poll preview and
+                    # this mutation. Re-evaluate against fresh durable state;
+                    # do not return the speculative claim or its lease.
+                    persist = True
+                    continue
                 if not changed:
                     self._cache_state = state
                     self._cache_generation = gen
-                    self._cache_fetched_ts = now
+                    self._cache_fetched_ts = fetched_ts
                     return result
-                _prune_relay_state(state, now)
-                self._cache_state = state
-                self._cache_fetched_ts = now
                 if not persist:
+                    self._record_live_heartbeats(state)
+                    self._cache_state = state
+                    self._cache_generation = gen
+                    # RAM activity is not a durable read; keep the original
+                    # cache age, so a busy poll loop cannot hide another
+                    # instance's newly queued tasks indefinitely.
+                    self._cache_fetched_ts = fetched_ts
                     self._gcs_writes_skipped += 1
                     self._cond.notify_all()
                     return result
+                _prune_relay_state(state, now)
                 try:
                     new_gen = self._gcs_write(state, gen)
                     self._gcs_writes += 1
+                    self._record_live_heartbeats(state)
+                    self._cache_state = state
+                    self._cache_fetched_ts = float(self.clock())
                     self._cache_generation = new_gen
                     self._cond.notify_all()
                     return result
-                except HTTPError as exc:
-                    if exc.code == 412 and attempt < 3:
+                except Exception as exc:
+                    # Never expose an uncommitted lease or heartbeat from a
+                    # failed CAS/write. Force the next read to use durable state.
+                    self._cache_state = None
+                    self._cache_fetched_ts = 0.0
+                    if isinstance(exc, HTTPError) and exc.code == 412 and attempt < 3:
                         continue
                     raise
             raise RuntimeError("relay_concurrency_conflict")
@@ -941,6 +972,8 @@ class McpGateway:
         self.clock = clock
         self.relay = RelayStore(env=app.env, relay_file=relay_file, clock=clock)
         self.oauth = OAuthProvider(app, self.relay)
+        self._relay_refresh_lock = threading.Lock()
+        self._relay_refresh_seen = {}
         self.mission_repo_root = Path(mission_repo_root) if mission_repo_root else jarvis_opportunities.DEFAULT_REPO_ROOT
         self.mission_controller = jarvis_mission.MissionController(
             self.mission_repo_root,
@@ -1032,9 +1065,12 @@ class McpGateway:
                 active_tid = status.split(":", 1)[1].strip()
                 t = state.get("tasks", {}).get(active_tid)
                 if t and t.get("status") == "running" and t.get("worker_id") == worker_id:
-                    t["leased_until_ts"] = max(float(t.get("leased_until_ts") or 0.0), now_ts + 90.0)
-                    t["updated_at_ts"] = now_ts
-                    t["updated_at_utc"] = utc_now()
+                    # Do not trigger a durable task write when the lease
+                    # already covers this keepalive's requested window.
+                    if now_ts + 90.0 > float(t.get("leased_until_ts") or 0.0):
+                        t["leased_until_ts"] = now_ts + 90.0
+                        t["updated_at_ts"] = now_ts
+                        t["updated_at_utc"] = utc_now()
             queued = sum(1 for t in state.get("tasks", {}).values() if t.get("status") == "queued")
             return {"ok": True, "queued_count": queued, "server_time_utc": utc_now()}, True
 
@@ -1074,8 +1110,12 @@ class McpGateway:
                 and float(avail_ram) < float(min_ram)
             )
 
-        # Read cached state first to avoid GCS Class A/B ops on empty queues.
-        cached = self.relay.read(max_age=DEFAULT_GCS_READ_CACHE_S)
+        # A signed successor receipt from the just-completed parent may
+        # bypass a stale queue on another instance exactly once per instance.
+        # Ordinary worker polling retains the existing cache and cadence.
+        refresh = self.relay.bucket and self._consume_relay_refresh_receipt(
+            worker_id, body.get("relay_refresh_receipt"))
+        cached = self.relay.read(max_age=0.0 if refresh else DEFAULT_GCS_READ_CACHE_S)
         now_ts = float(self.clock())
         tasks_map = cached.get("tasks", {})
         cached_idle_running = any(
@@ -1256,10 +1296,27 @@ class McpGateway:
         if requeued_now:
             # Additive, informational only: task selection and claim semantics are unchanged.
             res["requeued"] = [dict(item) for item in requeued_now]
-        # Ensure real GCS persist if a task was claimed even when cache missed
-        if res.get("task") and not (persist_hb or has_claimable):
-            self.relay.mutate(lambda s, _n: (None, True), persist=True)
+        # RelayStore promotes any task mutation to generation-fenced durable
+        # persistence before returning; no follow-up no-op write is needed.
         return 200, res
+
+    def _consume_relay_refresh_receipt(self, worker_id, token):
+        if not isinstance(token, str) or not token or len(token) > 1024:
+            return False
+        details = _verify_payload(self.app.signing_secret, "relay_refresh", token)
+        now = time.time()
+        if not details or details.get("worker_id") != worker_id or not details.get("successor"):
+            return False
+        exp = details.get("exp")
+        if not isinstance(exp, (int, float)) or isinstance(exp, bool) or not now < exp <= now + 30.0:
+            return False
+        key = _sha256_hex(token)
+        with self._relay_refresh_lock:
+            self._relay_refresh_seen = {k: until for k, until in self._relay_refresh_seen.items() if until > now}
+            if key in self._relay_refresh_seen or len(self._relay_refresh_seen) >= 256:
+                return False
+            self._relay_refresh_seen[key] = exp
+            return True
 
     def handle_worker_result(self, body):
         if not isinstance(body, dict):
@@ -1327,6 +1384,12 @@ class McpGateway:
             if successor and successor in state.get("tasks", {}):
                 succ_task = state["tasks"][successor]
                 resp_payload["successor_session_mode"] = succ_task.get("session_mode")
+                resp_payload["relay_refresh_receipt"] = _sign_payload(
+                    self.app.signing_secret, "relay_refresh", {
+                        "worker_id": worker_id, "successor": successor,
+                        "exp": time.time() + 30.0,
+                    },
+                )
                 succ_cp = succ_task.get("context_checkpoint")
                 if isinstance(succ_cp, dict):
                     resp_payload["successor_checkpoint_sha256"] = succ_cp.get("sha256")

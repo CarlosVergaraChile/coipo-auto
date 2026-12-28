@@ -816,6 +816,7 @@ class OutboundWorkerClient:
         self._last_loop_ts = time.time()
         self._consecutive_failures = 0
         self._stop_requested = False
+        self._next_relay_receipt = None
 
     def notify_activity(self, now_ts=None):
         self._last_activity_ts = float(now_ts) if now_ts is not None else time.time()
@@ -952,15 +953,16 @@ class OutboundWorkerClient:
             }
 
         executors, caps = self._get_executors()
-        poll_res = self._post_json(
-            "/api/worker/poll",
-            {
+        poll_payload = {
                 "worker_id": self.worker_id,
                 "host": caps["host"],
                 "executors": executors,
                 "capabilities": self._capabilities_payload(caps, available_ram_mb=avail_mb),
-            },
-        )
+        }
+        if self._next_relay_receipt:
+            poll_payload["relay_refresh_receipt"] = self._next_relay_receipt
+        poll_res = self._post_json("/api/worker/poll", poll_payload)
+        self._next_relay_receipt = None
         if self._consecutive_failures > 0:
             logging.info("Worker %s recovered after %d failed poll(s)", self.worker_id, self._consecutive_failures)
         self._consecutive_failures = 0
@@ -1007,6 +1009,8 @@ class OutboundWorkerClient:
         }
         report_t0 = time.monotonic()
         ack = self._post_result_with_retry(report)
+        if ack.get("ok") and ack.get("successor_task_id") and isinstance(ack.get("relay_refresh_receipt"), str):
+            self._next_relay_receipt = ack["relay_refresh_receipt"]
         report_s = round(time.monotonic() - report_t0, 3)
         self._last_activity_ts = time.time()
         self._last_loop_ts = time.time()

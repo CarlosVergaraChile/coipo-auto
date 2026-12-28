@@ -267,6 +267,170 @@ class _FakeResp:
         return False
 
 
+class TestGcsMultiInstance(unittest.TestCase):
+    """Two independent gateways share a generation-fenced, in-memory GCS double."""
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.clock = [1000.]
+        self.backend = jarvis_mcp._default_relay_state()
+        self.gen = 1
+        self.writes = 0
+        self.reads = 0
+        self.lock = threading.RLock()
+        self.env = {
+            "JARVIS_ACCESS_TOKEN": "test-only",
+            "JARVIS_MCP_TOKEN": "test-only",
+            "JARVIS_WORKER_TOKEN": "test-only",
+            "JARVIS_SIGNING_SECRET": "test-signing-secret-not-production",
+        }
+        self.a = self._gateway("a")
+        self.b = self._gateway("b")
+        self.w = {"worker_id": "slot-a", "host": "test", "executors": ["system_info"],
+                  "capabilities": {"zero_extra_cost": True}}
+
+    def _read(self):
+        with self.lock:
+            self.reads += 1
+            return json.loads(json.dumps(self.backend)), self.gen
+
+    def _write(self, state, gen):
+        with self.lock:
+            if gen != self.gen:
+                raise HTTPError("https://example.test", 412, "stale generation", {}, None)
+            self.backend = json.loads(json.dumps(state))
+            self.gen += 1
+            self.writes += 1
+            return self.gen
+
+    def _gateway(self, name):
+        app = jarvis_server.JarvisApp(env=self.env,
+                state_file=self.root / f"{name}-state.json",
+                memory_file=self.root / f"{name}-memory.json",
+                relay_file=self.root / f"{name}-relay.json", mcp_clock=lambda: self.clock[0])
+        gw = app.mcp_gateway
+        gw.relay.bucket = "mock-only"
+        gw.relay._gcs_read = self._read
+        gw.relay._gcs_write = self._write
+        return gw
+
+    def _enqueue(self, gateway, key):
+        reply = gateway._call_tool("jarvis_dispatch_task", {
+            "agent": "system_info", "prompt": "diagnostic", "wait_seconds": 0, "dedup_key": key})
+        return reply["structuredContent"]["task"]["task_id"]
+
+    def test_frequent_ram_heartbeats_do_not_hide_remote_queue_forever(self):
+        self.assertIsNone(self.a.handle_worker_poll(self.w)[1]["task"])
+        self.clock[0] += 1
+        task_id = self._enqueue(self.b, "remote")
+        writes_before = self.writes
+        for offset in range(15, 120, 15):
+            self.clock[0] = 1000. + offset
+            self.assertIsNone(self.a.handle_worker_poll(self.w)[1]["task"])
+        self.assertEqual(self.writes, writes_before)
+        self.clock[0] = 1121.
+        claimed = self.a.handle_worker_poll(self.w)[1]["task"]
+        self.assertIsNotNone(claimed)
+        self.assertEqual(claimed["task_id"], task_id)
+        self.assertEqual(self.backend["tasks"][task_id]["lease_id"], claimed["lease_id"])
+
+    def test_cache_preview_race_must_commit_claim_before_returning(self):
+        self.a.handle_worker_poll(self.w)
+        self.clock[0] += 1
+        original_mutate = self.a.relay.mutate
+        added = []
+        def interleave(fn, *, persist=True):
+            if not persist and not added:
+                added.append(self._enqueue(self.b, "interleaved"))
+                self.a.relay.read(max_age=0.)
+            return original_mutate(fn, persist=persist)
+        self.a.relay.mutate = interleave
+        claim = self.a.handle_worker_poll(self.w)[1]["task"]
+        self.assertIsNotNone(claim)
+        self.assertEqual(claim["task_id"], added[0])
+        durable = self.backend["tasks"][added[0]]
+        self.assertEqual(durable["status"], "running")
+        self.assertEqual(durable["lease_id"], claim["lease_id"])
+        w2 = self.w | {"worker_id": "slot-b"}
+        self.assertIsNone(self.b.handle_worker_poll(w2)[1]["task"])
+
+    def test_failed_cas_never_publishes_speculative_claim(self):
+        tid = self._enqueue(self.b, "cas-failure")
+        self.a.relay.read(max_age=0.)
+        def fail(_state, _gen):
+            raise HTTPError("https://example.test", 412, "forced conflict", {}, None)
+        self.a.relay._gcs_write = fail
+        with self.assertRaises(HTTPError):
+            self.a.handle_worker_poll(self.w)
+        self.assertEqual(self.backend["tasks"][tid]["status"], "queued")
+        self.assertEqual(self.a.relay.read(max_age=120.)["tasks"][tid]["status"], "queued")
+        self.assertNotIn("slot-a", self.a.relay._live_heartbeats)
+
+    def test_two_instances_compete_for_one_task_and_one_wins(self):
+        tid = self._enqueue(self.b, "concurrent")
+        barrier = threading.Barrier(2)
+        for gw in (self.a, self.b):
+            def first_write_only(write):
+                first = [True]
+                def synchronized(state, gen):
+                    if first[0]:
+                        first[0] = False
+                        barrier.wait(timeout=3.)
+                    return write(state, gen)
+                return synchronized
+            gw.relay._gcs_write = first_write_only(gw.relay._gcs_write)
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            a = pool.submit(self.a.handle_worker_poll, self.w)
+            b = pool.submit(self.b.handle_worker_poll, self.w | {"worker_id": "slot-b"})
+            responses = [a.result(timeout=5.)[1]["task"], b.result(timeout=5.)[1]["task"]]
+        claims = [t for t in responses if t]
+        self.assertEqual(len(claims), 1)
+        self.assertEqual(claims[0]["task_id"], tid)
+        self.assertEqual(self.backend["tasks"][tid]["lease_id"], claims[0]["lease_id"])
+        self.assertEqual(self.backend["tasks"][tid]["attempt"], 1)
+
+    def test_running_heartbeat_extends_lease_durably(self):
+        tid = self._enqueue(self.b, "renew")
+        claim = self.a.handle_worker_poll(self.w)[1]["task"]
+        self.assertEqual(claim["task_id"], tid)
+        hb = self.w | {"status": f"running:{tid}"}
+        writes_before = self.writes
+        self.clock[0] += 5.
+        self.assertEqual(self.a.handle_worker_heartbeat(hb)[0], 200)
+        self.assertEqual(self.writes, writes_before)
+        self.clock[0] += 60.
+        self.assertEqual(self.a.handle_worker_heartbeat(hb)[0], 200)
+        renewed = self.backend["tasks"][tid]["leased_until_ts"]
+        self.assertGreater(renewed, claim["leased_until_ts"])
+        self.clock[0] = claim["leased_until_ts"] + 1.
+        self.assertIsNone(self.b.handle_worker_poll(self.w | {"worker_id": "slot-b"})[1]["task"])
+        self.assertEqual(self.backend["tasks"][tid]["lease_id"], claim["lease_id"])
+        self.assertEqual(self.backend["tasks"][tid]["requeue_count"], 0)
+
+    def test_signed_relay_receipt_bypasses_stale_cache_without_extra_polling(self):
+        self.a.handle_worker_poll(self.w)
+        self.clock[0] += 1.
+        tid = self._enqueue(self.b, "hinted")
+        secret = self.a.app.signing_secret
+        token = jarvis_mcp._sign_payload(secret, "relay_refresh", {
+            "worker_id": self.w["worker_id"], "successor": tid, "exp": time.time() + 29.})
+        foreign = jarvis_mcp._sign_payload(secret, "relay_refresh", {
+            "worker_id": "other", "successor": tid, "exp": time.time() + 29.})
+        for invalid in ("forged", foreign):
+            self.assertIsNone(self.a.handle_worker_poll(self.w | {"relay_refresh_receipt": invalid})[1]["task"])
+        claimed = self.a.handle_worker_poll(self.w | {"relay_refresh_receipt": token})[1]["task"]
+        self.assertEqual(claimed["task_id"], tid)
+        self.assertEqual(self.backend["tasks"][tid]["lease_id"], claimed["lease_id"])
+        self.assertFalse(self.a._consume_relay_refresh_receipt(self.w["worker_id"], token))
+        self.assertEqual(self.a.handle_worker_result({"worker_id": self.w["worker_id"],
+            "task_id": tid, "lease_id": claimed["lease_id"], "status": "completed", "exit_code": 0, "output": "ok"})[0], 200)
+        reads_before = self.reads
+        self.assertIsNone(self.a.handle_worker_poll(self.w | {"relay_refresh_receipt": token})[1]["task"])
+        self.assertEqual(self.reads, reads_before)
+
+
 class TestRelayHandlerIntegration(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -342,10 +506,21 @@ class TestRelayHandlerIntegration(unittest.TestCase):
         self.assertIsNotNone(child_id)
         self.assertEqual(step1["ack"]["successor_session_mode"], "fresh_session")
         self.assertTrue(step1["ack"]["successor_checkpoint_sha256"])
+        receipt = step1["ack"]["relay_refresh_receipt"]
+        self.assertEqual(worker._next_relay_receipt, receipt)
 
+        posts = []
+        original_post = worker._post_json
+        def capture(path, body, *args, **kwargs):
+            if path == "/api/worker/poll":
+                posts.append(body)
+            return original_post(path, body, *args, **kwargs)
+        worker._post_json = capture
         step2 = worker.run_once()
         self.assertEqual(step2["task_id"], child_id)
         self.assertIsNone(step2["ack"]["successor_task_id"])
+        self.assertEqual(posts[0]["relay_refresh_receipt"], receipt)
+        self.assertIsNone(worker._next_relay_receipt)
 
         state = self.app.mcp_gateway.relay.read(max_age=0.0)
         self.assertEqual(len(state["tasks"]), 2)
