@@ -16,9 +16,10 @@
     {
       "id": "market_and_competitive_intelligence",
       "name": "Investigación de mercados y competencia",
-      "linked_issues": [132, 163],
+      "linked_issues": [132, 163, 244],
       "existing_verified_assets": [
         "coipo-auto#163 (Perplexity verificación pública sin PII de cargos y canales institucionales)",
+        "TRIGGERcmd: transporte ChatGPT a agente Windows verificado con diagnóstico y devolución de investigación pública Perplexity (#244)",
         "docs/data-library/catalog.json (fuentes públicas DEIS, SISS, Sernapesca, INE, UPU)",
         "docs/commercial/cartera-50-organizaciones-chile.md"
       ],
@@ -28,6 +29,12 @@
           "source": "coipo-mailbox-v1 (#132, #163)",
           "enabled": false,
           "verification": "bounded_by_quota_and_public_only"
+        },
+        {
+          "id": "triggercmd-fixed-command-transport",
+          "source": "pmoa/triggercmd_transport.py (#244)",
+          "enabled": false,
+          "verification": "direct_chatgpt_transport_verified_local_adapter_mock_tested_pending_separate_auth"
         }
       ],
       "dmaic_verification_gate": [
