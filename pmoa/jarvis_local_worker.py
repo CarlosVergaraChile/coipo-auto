@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import threading
+from tempfile import TemporaryDirectory
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
@@ -48,6 +49,8 @@ SENSITIVE_ENV_VARS = {
     "ANTHROPIC_API_KEY",
     "DEEPSEEK_API_KEY",
     "PMOA_GEMINI_FREE_TIER_KEY",
+    "PERPLEXITY_API_KEY",
+    "PPLX_API_KEY",
 }
 
 REPO_READONLY_COMMANDS = {
@@ -66,7 +69,7 @@ REPO_READONLY_COMMANDS = {
 }
 
 
-from pmoa import agent_catalog
+from pmoa import agent_catalog, perplexity_cli
 
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -216,6 +219,10 @@ def detect_executors(*, loopback_opener=None):
     if codex:
         executors.append("codex")
         caps["codex_path"] = codex
+    pplx = perplexity_cli.executable()
+    if pplx:
+        executors.append(perplexity_cli.AGENT)
+        caps["perplexity_cli_mode"] = "cloud_explicit_only"
     agy = _agy_executable()
     if agy:
         executors.extend(agent_catalog.AGY_AGENTS)
@@ -387,6 +394,8 @@ class LocalTaskExecutor:
             result = self._run_ollama(task_id, prompt, caps.get("ollama_models") or [], timeout_s)
         elif selected == "codex":
             result = self._run_codex(task_id, prompt, caps.get("codex_path"), cwd, timeout_s)
+        elif selected == perplexity_cli.AGENT:
+            result = self._run_perplexity_cli(task_id, prompt, working_dir, timeout_s)
         elif selected in ("gemini", "claude"):
             result = self._run_agy(task_id, selected, prompt, caps.get("agy_path"), cwd, timeout_s)
         else:
@@ -645,6 +654,38 @@ class LocalTaskExecutor:
                 "error": f"codex_error: {exc}",
                 "result_sha256": _sha256_result(task_id, "failed", ""),
             }
+
+    def _run_perplexity_cli(self, task_id, prompt, working_dir, timeout_s):
+        def result(status, error, exit_code=1, output="", metadata=None):
+            return {"status": status, "executor_used": perplexity_cli.AGENT,
+                    "exit_code": exit_code, "output": output, "stderr": "",
+                    "error": error, "metadata": metadata or {},
+                    "result_sha256": _sha256_result(task_id, status, output)}
+        # This is a separate explicit executor, not a route around Codex controls.
+        if working_dir:
+            return result("failed", "perplexity_cli_cloud_only_no_working_dir")
+        path = perplexity_cli.executable()  # recheck enablement and expiry, not cached heartbeat
+        seconds = perplexity_cli.cli_timeout(timeout_s)
+        if not path or seconds < 5:
+            return result("failed", "perplexity_cli_disabled_unavailable_or_expired")
+        if not prompt:
+            return result("failed", "empty_prompt")
+        try:
+            with TemporaryDirectory(prefix="coipo-pplx-") as safe_cwd:
+                proc = self._run_subprocess_bounded(
+                    perplexity_cli.command(path, seconds),
+                    input_text=perplexity_cli.instruction(prompt), cwd=safe_cwd,
+                    timeout=min(timeout_s, seconds + 15), env=sanitized_subprocess_env())
+            output, completed, metadata = perplexity_cli.parse_events(proc.stdout)
+            metadata["requires_manual_review_before_retry"] = True
+            if proc.returncode == 0 and completed and output:
+                return result("completed", None, 0, output, metadata)
+            # Partial results are not a successful completion. A run may remain active.
+            return result("failed", f"perplexity_cli_exit={proc.returncode}:check_session_no_retry",
+                          proc.returncode or 1, output, metadata)
+        except Exception as exc:
+            # Never include subprocess args or potentially sensitive diagnostics.
+            return result("failed", f"perplexity_cli_{type(exc).__name__}:check_session_no_retry")
 
     def _run_agy(self, task_id, agent, prompt, agy_path, cwd, timeout_s):
         if not agy_path:

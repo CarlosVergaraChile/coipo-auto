@@ -15,7 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 from urllib.request import ProxyHandler, Request, build_opener
 
-from pmoa import agent_catalog
+from pmoa import agent_catalog, perplexity_cli
 from pmoa import jarvis_mission
 from pmoa import jarvis_opportunities
 from pmoa import jarvis_sources
@@ -684,7 +684,7 @@ MCP_TOOLS = [
         "title": "Ejecutar Encargo en Worker Lenovo",
         "description": (
             "Encola y opcionalmente espera el resultado de un encargo ejecutado directamente en el Lenovo por el worker saliente, "
-            "sin pasar por Antigravity ni GitHub. Soporta agent='auto', 'system_info', 'ollama', 'codex', 'gemini', 'claude', 'repo_readonly'."
+            "sin pasar por Antigravity ni GitHub. Soporta agent='auto', 'system_info', 'ollama', 'codex', 'gemini', 'claude', 'repo_readonly', 'perplexity_cli' (temporal y explícito)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1096,7 +1096,7 @@ class McpGateway:
             for t in tasks.values():
                 if t.get("status") == "running" and float(t.get("leased_until_ts") or 0.0) < now:
                     attempts = int(t.get("attempt") or 1)
-                    max_attempts = int(t.get("max_attempts") or 2)
+                    max_attempts = 1 if t.get("agent") == perplexity_cli.AGENT else int(t.get("max_attempts") or 2)
                     prev_worker_id = t.get("worker_id")
                     prev_lease_id = t.get("lease_id")
                     # Keep the expired owner attributable after the lease fields are cleared.
@@ -1125,6 +1125,14 @@ class McpGateway:
                         t["error"] = "lease_expired_max_attempts"
                         t["completed_at_ts"] = now
                         t["completed_at_utc"] = utc_now()
+
+            # Expired promotional work must not sit queued or be started later.
+            if not perplexity_cli.promotion_open():
+                for t in tasks.values():
+                    if t.get("agent") == perplexity_cli.AGENT and t.get("status") == "queued":
+                        t.update(status="failed", error="perplexity_cli_promo_expired",
+                                 completed_at_ts=now, completed_at_utc=utc_now(),
+                                 updated_at_ts=now, updated_at_utc=utc_now())
 
             # Enforce strict single-lease exclusivity per worker/slot ID
             active_for_slot = next(
@@ -1155,6 +1163,11 @@ class McpGateway:
                 if t.get("status") != "queued":
                     continue
                 if not (t.get("agent") == "auto" or t.get("agent") in executors):
+                    continue
+                if t.get("agent") == perplexity_cli.AGENT and any(
+                    other.get("agent") == perplexity_cli.AGENT and other.get("status") == "running"
+                    for other in tasks.values()
+                ):
                     continue
                 wc = t.get("work_class") or "ops"
                 if wc == "idle_improvement" and (
@@ -1335,6 +1348,18 @@ class McpGateway:
             wait_s = max(0.0, min(MAX_WAIT_SECONDS, float(args.get("wait_seconds") if args.get("wait_seconds") is not None else 20.0)))
             working_dir = str(args.get("working_dir") or "").strip()
             dedup_key = str(args.get("dedup_key") or "").strip()[:120]
+            if agent == perplexity_cli.AGENT:
+                if not perplexity_cli.promotion_open():
+                    return self._tool_result({"ok": False, "error": "perplexity_cli_promo_expired"}, is_error=True)
+                if working_dir or work_class == "idle_improvement":
+                    return self._tool_result({"ok": False, "error": "perplexity_cli_explicit_cloud_only"}, is_error=True)
+                if timeout_s < 20:
+                    return self._tool_result({"ok": False, "error": "perplexity_cli_timeout_too_short"}, is_error=True)
+                if len(prompt) > 12000:
+                    return self._tool_result({"ok": False, "error": "perplexity_cli_prompt_too_long"}, is_error=True)
+                max_attempts = 1
+                # Identical prompt cannot be resubmitted, even after an uncertain failure.
+                dedup_key = "pplx:" + hashlib.sha256(prompt.encode("utf-8")).hexdigest()
             task_id = f"TASK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(3)}"
 
             def enqueue_fn(state, now):
@@ -1342,12 +1367,20 @@ class McpGateway:
                     existing = next(
                         (
                             t for t in state.get("tasks", {}).values()
-                            if t.get("dedup_key") == dedup_key and t.get("status") in ("queued", "running")
+                            if t.get("dedup_key") == dedup_key and (
+                                (agent == perplexity_cli.AGENT and t.get("agent") == agent)
+                                or t.get("status") in ("queued", "running")
+                            )
                         ),
                         None,
                     )
                     if existing is not None:
                         return {"task": dict(existing), "deduplicated": True}, False
+                if agent == perplexity_cli.AGENT and any(
+                    t.get("agent") == agent and t.get("status") in ("queued", "running")
+                    for t in state.get("tasks", {}).values()
+                ):
+                    return {"error": "perplexity_cli_existing_task_review_first"}, False
                 task = {
                     "task_id": task_id,
                     "source": "chatgpt-mcp",
@@ -1378,6 +1411,8 @@ class McpGateway:
                 return {"task": dict(task), "deduplicated": False}, True
 
             enqueued = self.relay.mutate(enqueue_fn, persist=True)
+            if enqueued.get("error"):
+                return self._tool_result({"ok": False, "error": enqueued["error"]}, is_error=True)
             created = enqueued["task"]
             actual_task_id = created["task_id"]
             if enqueued["deduplicated"]:
